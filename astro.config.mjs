@@ -16,5 +16,9 @@ export default defineConfig({
     ssr: {
       external: ["node:fs", "node:path"],
     },
+    // CSP não permite data: nem script inline
+    build: {
+      assetsInlineLimit: 0,
+    },
   },
 });

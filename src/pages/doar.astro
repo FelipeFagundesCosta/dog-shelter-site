@@ -2,14 +2,12 @@
 import Publico from "../layouts/Publico.astro";
 import { lerSettings, pixCompleto } from "../lib/settings";
 import { montarPayload } from "../lib/pix";
-import { renderSVG } from "uqr";
 
 const s = await lerSettings(Astro.locals.runtime.env.DB);
 const ok = pixCompleto(s);
 const payload = ok
   ? montarPayload({ chave: s.pix_chave!, nome: s.pix_nome!, cidade: s.pix_cidade! })
   : "";
-const svg = ok ? renderSVG(payload) : "";
 ---
 
 <Publico title="Doar — Cão Quixote" description="Doação por PIX ao Cão Quixote.">
@@ -26,12 +24,7 @@ const svg = ok ? renderSVG(payload) : "";
           <button type="button" class="cta" id="copiar-chave">Copiar chave</button>
         </p>
         <p class="payload-oculto" hidden id="payload-pix">{payload}</p>
-        <img
-          src={`data:image/svg+xml,${encodeURIComponent(svg)}`}
-          width="280"
-          height="280"
-          alt="QR Code PIX da doação"
-        />
+        <img src="/doar/qr" width="280" height="280" alt="QR Code PIX da doação" />
         <script>
           import "../scripts/copiar.ts";
         </script>
