@@ -45,16 +45,51 @@ const listaCaes = caes.results ?? [];
     fetchpriority="high"
   />
   <section class="hero-home miolo">
-    <h1>Seus livros parados podem ser mais úteis do que você imagina!</h1>
+    <div class="hero-titulo-linha">
+      <svg
+        class="hero-tracos"
+        width="34"
+        height="40"
+        viewBox="0 0 34 40"
+        fill="none"
+        stroke="#D35013"
+        stroke-width="4"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M4 6 16 14"></path>
+        <path d="M2 22H16"></path>
+        <path d="M4 36 16 30"></path>
+      </svg>
+      <h1>Seus livros parados podem ser mais úteis do que você imagina!</h1>
+      <svg
+        class="hero-tracos"
+        width="34"
+        height="40"
+        viewBox="0 0 34 40"
+        fill="none"
+        stroke="#D35013"
+        stroke-width="4"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M30 6 18 14"></path>
+        <path d="M32 22H18"></path>
+        <path d="M30 36 18 30"></path>
+      </svg>
+    </div>
     <hr class="fio fio-hero" />
     <div class="hero-grade">
       <div class="hero-chamada">
-        <p class="lead">Todo dinheiro arrecadado vira</p>
-        <hr class="fio" />
-        <p class="kicker">
-          <Icone nome="paw" tamanho={40} cor="var(--laranja)" />
+        <p class="hero-lead">
+          Aqui você doa, a gente vende e algum animal comunitário se beneficia!
         </p>
-        <p class="lead causa">
+        <hr class="fio" />
+        <p class="hero-vira">
+          <Icone nome="paw" tamanho={40} cor="var(--marinho)" />
+          Todo dinheiro arrecadado vira
+        </p>
+        <p class="causa">
           <span class="marca-texto"
             >alimentação, castração, medicação &amp; cuidados básicos!</span
           >
@@ -202,37 +237,46 @@ const listaCaes = caes.results ?? [];
   {
     mesDestaque && (
       <section class="miolo secao-pad">
-        <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--laranja)" /> Transparência</p>
-        <h2>Para onde vai cada real</h2>
-        <p>Destaques de {mesAnoBr(mesDestaque.ano, mesDestaque.mes)}</p>
-        <div class="cartao">
-          <BarrasMes mes={mesDestaque} />
+        <div class="grade-transp">
+          <div>
+            <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--laranja)" /> Transparência</p>
+            <h2>Para onde vai cada real</h2>
+            <p>Destaques de {mesAnoBr(mesDestaque.ano, mesDestaque.mes)}</p>
+            <p>
+              <a class="btn btn-fantasma" href="/transparencia">
+                Ver relatório de {mesAnoBr(mesDestaque.ano, mesDestaque.mes)}
+              </a>
+              <a class="btn btn-marinho btn-espaco" href="/doar">Doe via PIX</a>
+            </p>
+          </div>
+          <div class="cartao cartao-transp">
+            <BarrasMes mes={mesDestaque} />
+          </div>
         </div>
-        <p>
-          <a class="btn btn-fantasma" href="/transparencia">
-            Ver relatório de {mesAnoBr(mesDestaque.ano, mesDestaque.mes)}
-          </a>
-          <a class="btn btn-marinho btn-espaco">Doe via PIX</a>
-        </p>
       </section>
     )
   }
 
   {
     settings.whatsapp_e164 && (
-      <section class="miolo megafone-box">
-        <Icone nome="mega" tamanho={96} cor="var(--marinho)" />
-        <p class="texto">
-          Tem livros parados em casa? <span class="marca-texto">nos chama e traz pra gente!</span>
-        </p>
-        <a
-          class="btn btn-prim"
-          href={`https://wa.me/${settings.whatsapp_e164}`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Chamar no WhatsApp (sai do site)
-        </a>
+      <section class="miolo megafone">
+        <div class="megafone-box">
+          <span class="icone-mega" aria-hidden="true">
+            <Icone nome="mega" tamanho={96} cor="var(--marinho)" />
+          </span>
+          <p class="texto">
+            Dá uma olhada aí na estante e, se tiver algum livro em boas condições,{" "}
+            <span class="marca-texto grito">nos chama e traz pra gente!</span>
+          </p>
+          <a
+            class="btn btn-prim"
+            href={`https://wa.me/${settings.whatsapp_e164}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Chamar no WhatsApp (sai do site)
+          </a>
+        </div>
       </section>
     )
   }

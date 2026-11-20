@@ -51,9 +51,9 @@ if (Astro.request.method === "POST") {
     <label for="nome">Nome</label>
     <input class="campo" id="nome" name="nome" value={cao.nome as string} required />
     <label for="historia">História</label>
-    <textarea id="historia" name="historia" rows="6" required>{cao.historia}</textarea>
+    <textarea class="campo" id="historia" name="historia" rows="6" required>{cao.historia}</textarea>
     <label for="custeado">Custeado</label>
-    <textarea id="custeado" name="custeado" rows="3" required>{cao.custeado}</textarea>
+    <textarea class="campo" id="custeado" name="custeado" rows="3" required>{cao.custeado}</textarea>
     <label for="ordem">Ordem</label>
     <input class="campo" id="ordem" name="ordem" type="number" value={String(cao.ordem)} />
     <label><input class="campo" name="publicado" type="checkbox" value="1" checked={cao.publicado === 1} /> Publicado</label>

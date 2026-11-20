@@ -77,10 +77,14 @@ const meses = await listarPorMes(db);
         {m.itens.map((i) => (
           <li>
             {i.descricao} ({centavosParaReais(i.valor_centavos)})
-            <form method="post" action={`/admin/transparencia/${i.id}/excluir`} style="display:inline">
+            <form
+              class="form-linha"
+              method="post"
+              action={`/admin/transparencia/${i.id}/excluir`}
+            >
               <input type="hidden" name="csrf" value={csrf} />
               <input type="hidden" name="confirmar" value="sim" />
-              <button type="submit">Excluir</button>
+              <button type="submit" class="btn btn-perigo">Excluir</button>
             </form>
           </li>
         ))}

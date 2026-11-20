@@ -32,6 +32,7 @@
 - Botão `#botao-menu`: 44×44, borda 1,5 px `--marinho`, raio 12, fundo `--creme-claro`, só abaixo de 1024 px. `aria-controls="menu-principal"`. `aria-expanded` começa `false`. `aria-label` "Abrir menu" ou "Fechar menu".
 - Painel aberto: fundo `--creme`, links Nunito 700 18 px, separados por fio 1 px `--marinho`, mais "Doe via PIX", mais o CTA.
 - Cabeçalho fechado (faixa + barra) abaixo de 1024 px: altura computada ≤ 140 px.
+- Abaixo de 1024 px, `#menu-principal` sem a classe `aberto` fica `display: none` na folha principal, na primeira pintura, sem esperar a classe `js`. Sem JavaScript, `public/menu-sem-js.css` (ligada só por `<noscript><link rel="stylesheet">`) devolve `display: flex`. A classe `aberto` continua abrindo o menu.
 - Fio de 2 px `--marinho` na base do cabeçalho, de ponta a ponta.
 
 ## Rodapé
@@ -42,6 +43,7 @@
 - Fio 1 px `--boina`. Copyright Nunito 13 `--pessego` com link Privacidade na mesma cor.
 - Sempre há um link "Doe via PIX" para `/doar`, Nunito 700 `--pessego`, na linha de copyright ou logo acima dela.
 - Item de contato ausente não é renderizado e não usa a frase "Ainda não informado".
+- Exceção só em `/catalogo`: faixa compacta, padding 28 px 96 px (lateral 20 px abaixo de 768), uma linha, Nunito 13 px `--pessego`. À esquerda o copyright; à direita os contatos que existirem no cadastro (sem telefone inventado) e o link "Doe via PIX". Sem a grade de logo + duas colunas. Nas outras rotas o rodapé completo permanece.
 
 ## Teclado
 

@@ -121,9 +121,9 @@ Estrutura obrigatória (o auditor procura `header button[aria-controls]` e `head
 </header>
 ```
 
-`src/scripts/menu.ts` é importado por `<script>` do componente (Astro emite módulo em `/_astro/`, compatível com `script-src 'self'`). Ao carregar: `document.documentElement.classList.add("js")`. O botão alterna a classe `aberto` na `nav`, `aria-expanded` e o `aria-label` ("Abrir menu" / "Fechar menu"), troca o ícone para "x" e escuta Esc. Clique num link fecha.
+`src/scripts/menu.ts` é importado por `<script>` do componente (Astro emite módulo em `/_astro/`, compatível com `script-src 'self'`). O botão alterna a classe `aberto` na `nav`, `aria-expanded` e o `aria-label` ("Abrir menu" / "Fechar menu"), troca o ícone para "x" e escuta Esc. Clique num link fecha. A classe `js` no `<html>` pode continuar sendo marcada, mas **não** controla o `display` inicial do menu.
 
-CSS: abaixo de 1024 px, `html.js nav` sem `.aberto` fica `display: none`. Sem a classe `js` (script não rodou), a nav permanece visível. Em ≥1024 px o botão é `display: none` e a nav é flexível, independente de `js`.
+CSS (correção do ciclo 2, D1): abaixo de 1024 px, `#menu-principal:not(.aberto)` fica `display: none` na folha principal, desde a primeira pintura. Esperar o módulo para esconder o menu desloca o `main` (~0,39 de CLS) e derruba o Lighthouse de `/` e `/contato` abaixo de 0,90. Em ≥1024 px a nav é flexível e o botão é `display: none`. Sem JavaScript, `Publico.astro` inclui no fim do `<head>` um `<noscript><link rel="stylesheet" href="/menu-sem-js.css"></noscript>`. Essa folha em `public/menu-sem-js.css` só recoloca `display: flex` no menu abaixo de 1024 px. `style-src 'self'` em `src/middleware.ts` descarta `<style>` e o atributo `style`; não ligar `inlineStylesheets: always` (quebra `tests/e2e/doar-pix.spec.ts`). Não editar o middleware.
 
 "Doe via PIX" na faixa só em ≥1024 px. Abaixo disso o link existe dentro da `nav` (some junto com o menu fechado). O rodapé sempre mostra o link. A home também o mostra na seção de transparência.
 
@@ -176,7 +176,11 @@ Dados: `impacto.ts` e as queries de `data-model.md`. Cartões reutilizam `LivroC
 
 `src/pages/catalogo/index.astro` com `cheia`. Formulário GET para `/catalogo`. Radios `.escolha` para gênero, estado e disponibilidade. Preço são três links que reescrevem `preco_min`/`preco_max` e mantêm o resto (`contracts/catalogo.md`). Campos ocultos repetem o preço atual para o submit do formulário não apagá-lo. `<details class="filtros">` fechado por padrão; em ≥1024 px o painel é forçado visível com `display: block !important` e o `summary` some.
 
-Grade: 3 colunas ≥1200 px, 2 colunas de 768 a 1199, linhas abaixo de 768. Paginação: `hrefPaginacao` já existe; o círculo atual tem fundo `--marinho` e texto `--branco`; os outros, borda `--marinho`. Um círculo mesmo com uma página só.
+Grade: 3 colunas ≥1200 px, 2 colunas de 768 a 1199, linhas abaixo de 768 (capa 72×104, botão redondo com nome acessível que inclui "Reservar" e "sai do site"). O gap da grade do catálogo é 31 px; `.home-quatro` permanece em 40 px. Paginação: `hrefPaginacao` já existe; o círculo atual tem fundo `--marinho` e texto `--branco`; os outros, borda `--marinho`. Um círculo mesmo com uma página só.
+
+"Como comprar": em ≥768 px, três colunas com ícone pêssego, título Lilita 22 px `--creme` e texto 16 px `--osso`. As frases continuam as três já publicadas (escolher o livro, chamar no WhatsApp, retirar no ponto de coleta). Não inventar horário de sábado nem forma de pagamento. O `select name="ordem"` fica na linha dos atalhos (rótulo "Ordenar:", Nunito 700 15 px) e continua no GET junto com os outros filtros.
+
+Rodapé só de `/catalogo`: faixa compacta descrita em `contracts/navegacao.md`. As outras páginas públicas mantêm o rodapé completo.
 
 ### Ficha, cães, doar, PIX, contato, transparência, privacidade, 404
 
@@ -218,6 +222,20 @@ Atualizações obrigatórias, sem enfraquecer:
 `tests/e2e/design-fidelity.spec.ts` (detalhe em `contracts/visual.md`): para `/`, `/catalogo`, `/contato`, `/doar`, `/caes`, `/doar-livros`, `/transparencia`, `/privacidade`, `/pagina-que-nao-existe` e `/admin/login`, em 390×844, 768×1024 e 1440×900: `scrollWidth <= clientWidth` no documento. Em uma amostra de elementos visíveis, `color`, `backgroundColor` e `borderTopColor` (só se a borda tem largura > 0) normalizados para hex estão na paleta ou são transparentes. Elementos com texto usam família que contém "Lilita One", "Alegreya" ou "Nunito". Em 390 px na home, o botão do menu abre (`aria-expanded=true`), Esc fecha (`false`). Em 1440 px os links "A estante" e "Quero doar livros" estão visíveis e o botão de menu não está.
 
 Unitários de capa travam `CQ-0001` → `#284C7A`, `CQ-0002` → `#D35013`, `CQ-0003` → `#5E7A5A`. Unitário de ordem: `ordem` ausente gera `ORDER BY numero DESC`; `preco_asc`, `preco_desc` e `titulo` geram as cláusulas de `contracts/catalogo.md` e continuam com `LIMIT 24`.
+
+## Correção ciclo 2 (decisões que o código atual contraria)
+
+O atributo `style` e a tag `<style>` inline não pintam: a CSP é `style-src 'self'`. Medida visual vai para classe em `src/styles/global.css` (ou `<style>` do componente, que o Astro extrai para arquivo). Isso vale para hero, doar livros, ficha, admin e o `display: inline` dos formulários.
+
+Hero em ≥1200 px, valores de `design/figma-fonte/opcao-a-home-desktop.txt` linhas 81–92: padding vertical 40 px / 72 px **sem** zerar o padding lateral do `.miolo`; traços laranja 34×40 dos dois lados do h1; coluna de 520 px com a frase Alegreya 700 40 px "Aqui você doa, a gente vende e algum animal comunitário se beneficia!"; fio 2 px; pata 40 px ao lado de "Todo dinheiro arrecadado vira" (Alegreya 700 26 px); grade `minmax(0, 520px) 2px minmax(0, 1fr)`; fio vertical visível; painel 600 px. A regra `display: none` do fio vertical tem de vir **antes** do `@media (min-width: 1200px)`, senão o painel cai na coluna de 2 px.
+
+Capa do cartão (não da ficha): altura 330 px, título Lilita 30 px, autor Alegreya 15 px peso 400. A ficha mantém proporção 1 / 1,35. Abaixo de 768 px, home e catálogo usam a linha de livro.
+
+Megafone desktop: linha, padding do box 36×48, recuo do miolo 96, marca-texto **Lilita One 40 px** (não herda o clamp Alegreya de 26 px) com o texto "nos chama e traz pra gente!". Frase ao lado: "Dá uma olhada aí na estante e, se tiver algum livro em boas condições,".
+
+Transparência da home em ≥1200 px: grade `480px 1fr`, gap 64 px; total Lilita 72 px. O link "Doe via PIX" dessa seção tem `href="/doar"`.
+
+Seções no desktop: padding vertical 80 px (faixa papel) ou 96 px (painel, doar, transparência). Rodapé completo: padding 72 px 0 40 px. Kicker desktop 14 px (13 px abaixo de 768). H1 interno em ≥1200 px: 88 px, line-height 0,95, `font-weight: 400` (Lilita One só tem 400; o negrito do user agent é sintético). O h1 da home continua 84 px.
 
 ## Complexity Tracking
 

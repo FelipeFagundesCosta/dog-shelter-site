@@ -12,7 +12,7 @@ const entrega = s.doacao_entrega?.trim() ?? "";
 ---
 
 <Publico cheia title="Doar livros — Cão Quixote" description="Como doar livros ao sebo solidário.">
-  <div class="miolo" style="padding-block: 48px">
+  <div class="miolo pagina-doar-livros">
     <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--laranja)" /> Doe livros</p>
     <h1>Como doar livros</h1>
     {
@@ -21,46 +21,63 @@ const entrega = s.doacao_entrega?.trim() ?? "";
       ) : (
         <>
           {passos.map((texto, i) => (
-            <article class="cartao" style="margin-bottom: 1rem">
-              <p style="font-family: var(--fonte-titulo); font-size: 4rem; color: var(--laranja); margin: 0">
-                Passo {i + 1}
-              </p>
-              <p>{texto}</p>
+            <article class="passo-card">
+              <div class="passo-topo">
+                <p class="num-passo">{String(i + 1).padStart(2, "0")}</p>
+                <div class="passo-icone-circulo">
+                  <Icone nome="book" tamanho={28} cor="var(--creme)" />
+                </div>
+              </div>
+              <h2 class="passo-titulo">{texto}</h2>
             </article>
           ))}
-          <div class="como-comprar" style="margin: 1.5rem 0">
-            <h2>Aceitos</h2>
+          <section class="caixa-aceita">
+            <h2>A gente aceita</h2>
             <ul>
               {aceitos.map((t) => (
-                <li>{t}</li>
+                <li>
+                  <Icone nome="check" tamanho={20} cor="var(--pessego)" />
+                  {t}
+                </li>
               ))}
             </ul>
-          </div>
-          <div class="cartao" style="border: 2px solid var(--marinho); margin-bottom: 1rem">
-            <h2 style="color: var(--laranja)">Recusados</h2>
+          </section>
+          <section class="caixa-recusa">
+            <h2>Não dá pra aceitar</h2>
             <ul>
               {recusados.map((t) => (
-                <li>{t}</li>
+                <li>
+                  <Icone nome="x" tamanho={20} cor="var(--laranja)" />
+                  {t}
+                </li>
               ))}
             </ul>
-          </div>
+          </section>
           <div class="cartao">
             <h2>Entrega</h2>
             <p>{entrega}</p>
           </div>
           {
             s.whatsapp_e164 && (
-              <div class="megafone-box">
-                <Icone nome="mega" tamanho={96} cor="var(--marinho)" />
-                <a
-                  class="btn btn-prim"
-                  href={`https://wa.me/${s.whatsapp_e164}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Chamar no WhatsApp (sai do site)
-                </a>
-              </div>
+              <section class="megafone">
+                <div class="megafone-box">
+                  <span class="icone-mega" aria-hidden="true">
+                    <Icone nome="mega" tamanho={96} cor="var(--marinho)" />
+                  </span>
+                  <p class="texto">
+                    Dá uma olhada aí na estante e, se tiver algum livro em boas condições,{" "}
+                    <span class="marca-texto grito">nos chama e traz pra gente!</span>
+                  </p>
+                  <a
+                    class="btn btn-prim"
+                    href={`https://wa.me/${s.whatsapp_e164}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Chamar no WhatsApp (sai do site)
+                  </a>
+                </div>
+              </section>
             )
           }
         </>

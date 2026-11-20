@@ -32,8 +32,10 @@ const mes = meses[0] ?? null;
             <p class="payload-oculto" hidden id="payload-pix">{payload}</p>
             <p>
               <button type="button" class="btn btn-prim" id="copiar-chave">
-                Copiar código PIX
+                <Icone nome="check" tamanho={18} cor="var(--branco)" class="icone-copiado" />
+                <span class="copiar-rotulo">Copiar código PIX</span>
               </button>
+              <span id="copiar-anuncio" class="sr-only" aria-live="polite"></span>
             </p>
           </div>
           <script>

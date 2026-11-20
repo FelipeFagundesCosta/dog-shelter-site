@@ -98,9 +98,9 @@ if (Astro.request.method === "POST") {
     <label for="email_publico">E-mail público</label>
     <input class="campo" id="email_publico" name="email_publico" type="email" value={s.email_publico ?? ""} />
     <label for="endereco">Endereço</label>
-    <textarea id="endereco" name="endereco" rows="2">{s.endereco ?? ""}</textarea>
+    <textarea class="campo" id="endereco" name="endereco" rows="2">{s.endereco ?? ""}</textarea>
     <label for="horario">Horário</label>
-    <textarea id="horario" name="horario" rows="2">{s.horario ?? ""}</textarea>
+    <textarea class="campo" id="horario" name="horario" rows="2">{s.horario ?? ""}</textarea>
     <h2>PIX</h2>
     <label for="pix_tipo">Tipo</label>
     <select class="campo" id="pix_tipo" name="pix_tipo">
@@ -118,13 +118,13 @@ if (Astro.request.method === "POST") {
     <input class="campo" id="pix_cidade" name="pix_cidade" value={s.pix_cidade ?? ""} />
     <h2>Doação de livros</h2>
     <label for="doacao_passos">Passos</label>
-    <textarea id="doacao_passos" name="doacao_passos" rows="3">{s.doacao_passos ?? ""}</textarea>
+    <textarea class="campo" id="doacao_passos" name="doacao_passos" rows="3">{s.doacao_passos ?? ""}</textarea>
     <label for="doacao_aceitos">Aceitos</label>
-    <textarea id="doacao_aceitos" name="doacao_aceitos" rows="3">{s.doacao_aceitos ?? ""}</textarea>
+    <textarea class="campo" id="doacao_aceitos" name="doacao_aceitos" rows="3">{s.doacao_aceitos ?? ""}</textarea>
     <label for="doacao_recusados">Recusados</label>
-    <textarea id="doacao_recusados" name="doacao_recusados" rows="3">{s.doacao_recusados ?? ""}</textarea>
+    <textarea class="campo" id="doacao_recusados" name="doacao_recusados" rows="3">{s.doacao_recusados ?? ""}</textarea>
     <label for="doacao_entrega">Entrega</label>
-    <textarea id="doacao_entrega" name="doacao_entrega" rows="3">{s.doacao_entrega ?? ""}</textarea>
+    <textarea class="campo" id="doacao_entrega" name="doacao_entrega" rows="3">{s.doacao_entrega ?? ""}</textarea>
     <button type="submit" class="btn btn-prim">Salvar</button>
   </form>
 </Admin>

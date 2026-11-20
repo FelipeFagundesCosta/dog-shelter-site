@@ -7,6 +7,7 @@ import { centavosParaReais, CONSERVACAO_LABEL } from "../../lib/text";
 import { urlPublica } from "../../lib/midia";
 import { classeCapa } from "../../lib/capa";
 import Icone from "../../components/Icone.astro";
+import ComoComprar from "../../components/ComoComprar.astro";
 
 const codigo = Astro.params.codigo ?? "";
 const db = Astro.locals.runtime.env.DB;
@@ -61,7 +62,7 @@ const tagClass =
       </div>
       <div>
         <h1>{livro.titulo}</h1>
-        <p style="color: var(--boina); font-size: 1.25rem">{livro.autor}</p>
+        <p class="autor-ficha">{livro.autor}</p>
         <p><span class={tagClass}>{CONSERVACAO_LABEL[livro.conservacao] ?? livro.conservacao}</span></p>
         <p class="preco-ficha">{centavosParaReais(livro.preco_centavos)}</p>
         {
@@ -71,14 +72,7 @@ const tagClass =
             </a>
           ) : null
         }
-        <div class="como-comprar" style="margin-top: 1.5rem">
-          <h2>Como comprar</h2>
-          <ol style="font-family: var(--fonte-ui); color: var(--osso); padding-left: 1.2rem">
-            <li>Escolha o livro na estante</li>
-            <li>Chame no WhatsApp para reservar</li>
-            <li>Retire no ponto de coleta{settings.endereco ? `: ${settings.endereco}` : ""}</li>
-          </ol>
-        </div>
+        <ComoComprar endereco={settings.endereco} />
         <p><a href="/catalogo">Voltar à estante</a></p>
       </div>
     </div>

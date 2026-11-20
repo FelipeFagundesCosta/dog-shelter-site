@@ -3,6 +3,7 @@ import Publico from "../../layouts/Publico.astro";
 import LivroCard from "../../components/LivroCard.astro";
 import EstadoVazio from "../../components/EstadoVazio.astro";
 import Icone from "../../components/Icone.astro";
+import ComoComprar from "../../components/ComoComprar.astro";
 import {
   parseFiltros,
   listarLivros,
@@ -51,7 +52,12 @@ const todosAtivo =
   filtros.pagina === 1;
 ---
 
-<Publico cheia title="A estante — Cão Quixote" description="Livros usados do sebo solidário.">
+<Publico
+  cheia
+  rodapeCompacto
+  title="A estante — Cão Quixote"
+  description="Livros usados do sebo solidário."
+>
   <div class="pagina-estante miolo estante-cabecalho">
     <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--laranja)" /> Livros disponíveis para compra</p>
     <div class="estante-topo">
@@ -77,7 +83,7 @@ const todosAtivo =
   <div class="miolo estante-corpo">
     <details class="filtros">
       <summary><Icone nome="filter" tamanho={20} /> Filtrar</summary>
-      <form method="get" action="/catalogo">
+      <form id="form-filtros" method="get" action="/catalogo">
         {filtros.q && <input type="hidden" name="q" value={filtros.q} />}
         {filtros.precoMin != null && <input type="hidden" name="preco_min" value={filtros.precoMin / 100} />}
         {filtros.precoMax != null && <input type="hidden" name="preco_max" value={filtros.precoMax / 100} />}
@@ -144,13 +150,6 @@ const todosAtivo =
           ))}
         </div>
 
-        <label for="ordem">Ordenar</label>
-        <select class="campo" id="ordem" name="ordem">
-          <option value="recentes" selected={filtros.ordem === "recentes"}>mais recentes</option>
-          <option value="preco_asc" selected={filtros.ordem === "preco_asc"}>menor preço</option>
-          <option value="preco_desc" selected={filtros.ordem === "preco_desc"}>maior preço</option>
-          <option value="titulo" selected={filtros.ordem === "titulo"}>título</option>
-        </select>
         <p><button type="submit" class="btn btn-marinho">Aplicar</button></p>
       </form>
     </details>
@@ -161,6 +160,15 @@ const todosAtivo =
         <a class:list={{ ativo: filtros.ordem === "recentes" && !todosAtivo }} href="?ordem=recentes">Novidades</a>
         <a href="?preco_max=20">Até R$ 20</a>
         {temClassicos && <a href="?genero=classicos">Clássicos</a>}
+        <div class="ordem-wrap">
+          <label for="ordem">Ordenar:</label>
+          <select class="campo" id="ordem" name="ordem" form="form-filtros">
+            <option value="recentes" selected={filtros.ordem === "recentes"}>mais recentes</option>
+            <option value="preco_asc" selected={filtros.ordem === "preco_asc"}>menor preço</option>
+            <option value="preco_desc" selected={filtros.ordem === "preco_desc"}>maior preço</option>
+            <option value="titulo" selected={filtros.ordem === "titulo"}>título</option>
+          </select>
+        </div>
       </div>
 
       {
@@ -204,14 +212,7 @@ const todosAtivo =
         )}
       </nav>
 
-      <div class="como-comprar">
-        <h2>Como comprar</h2>
-        <ol class="passos-comprar">
-          <li>Escolha o livro na estante</li>
-          <li>Chame no WhatsApp para reservar</li>
-          <li>Retire no ponto de coleta combinado</li>
-        </ol>
-      </div>
+      <ComoComprar />
     </div>
   </div>
   <script>

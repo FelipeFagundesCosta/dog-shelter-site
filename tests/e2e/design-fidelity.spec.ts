@@ -157,6 +157,37 @@ test("menu mobile contato", async ({ page }) => {
   await expect(botao).toHaveAttribute("aria-expanded", "false");
 });
 
+test("home 1440 hero e PIX", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const pix = page.getByRole("link", { name: "Doe via PIX" });
+  const count = await pix.count();
+  expect(count).toBeGreaterThanOrEqual(3);
+  for (let i = 0; i < count; i++) {
+    await expect(pix.nth(i)).toHaveAttribute("href", "/doar");
+  }
+  await expect(
+    page.getByText(
+      "Aqui você doa, a gente vende e algum animal comunitário se beneficia!",
+    ),
+  ).toBeVisible();
+  const painel = page.locator(".hero-painel");
+  const box = await painel.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.width).toBeGreaterThan(200);
+});
+
+test("livro em linha 390 catalogo e home", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const rota of ["/catalogo", "/"]) {
+    await page.goto(rota);
+    const card = page.locator(".grade-livros .livro-card").first();
+    await expect(card).toBeVisible();
+    const dir = await card.evaluate((el) => getComputedStyle(el).flexDirection);
+    expect(dir).toBe("row");
+  }
+});
+
 test("menu mobile home", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
