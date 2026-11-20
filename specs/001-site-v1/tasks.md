@@ -318,9 +318,9 @@ Commits pequenos na branch `001-site-v1`, Conventional Commits, um por fase ou p
 - [X] T073 [US5] Servir o QR em `GET /doar/qr` e o script de copiar como arquivo em `/_astro/`; `vite.build.assetsInlineLimit: 0` para as fontes não virarem `data:`. CSP sem `data:` e sem `unsafe-inline`. Teste em `tests/e2e/doar-pix.spec.ts`: `naturalWidth` > 0, `src` não começa com `data:`, nenhum script sem `src` contém `clipboard`
 - [X] T074 [US1] Reescrever a frase da causa em `src/pages/index.astro` com alimentação, castração, medicamentos e cuidados básicos. Assert no e2e da home
 - [X] T075 [US1] Avisar “sai do site” nos links de WhatsApp e Instagram em `src/pages/contato.astro` (e no Reservar, que também abre WhatsApp). `@handle` vira `https://instagram.com/{handle}` no `href` e o texto visível continua o handle
-- [ ] T076 [US2] Trocar o gênero do catálogo por `<select>` dos gêneros publicados mais `todos` (`src/lib/catalogo.ts`, `src/pages/catalogo/index.astro`). E2e exige `romance` e `aventura` do seed de teste
+- [X] T076 [US2] Trocar o gênero do catálogo por `<select>` dos gêneros publicados mais `todos` (`src/lib/catalogo.ts`, `src/pages/catalogo/index.astro`). E2e exige `romance` e `aventura` do seed de teste
 - [ ] T077 Completar `scripts/seed-exemplo.sql`: 16 livros (reservado, vendido, rascunho), 4 cães com um oculto, 3 meses de transparência, Instagram `@caoquixote.exemplo`. Não alterar `scripts/seed-e2e.sql`
-- [ ] T078 [US2] `hrefPaginacao` preserva a query atual. Teste unitário em `tests/unit/catalogo.test.ts`
+- [X] T078 [US2] `hrefPaginacao` preserva a query atual. Teste unitário em `tests/unit/catalogo.test.ts`
 - [ ] T079 Cookie `__Host-cq_session` com `Secure` também quando `AMBIENTE=local` (`src/lib/auth/session.ts`). Teste unitário da string e, no e2e de login, cookie `httpOnly` e `secure`
 - [ ] T080 `tests/e2e/global-setup.ts` guarda o `.dev.vars` anterior e `globalTeardown` o devolve antes do Lighthouse
 - [ ] T081 O comentário de preview em `.github/workflows/deploy.yml` inclui a URL capturada do `versions upload` e o alias `pr-<número>`

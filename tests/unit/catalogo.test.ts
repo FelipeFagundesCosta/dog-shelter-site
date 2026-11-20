@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { parseFiltros, montarQuery } from "../../src/lib/catalogo";
+import {
+  parseFiltros,
+  montarQuery,
+  hrefPaginacao,
+} from "../../src/lib/catalogo";
 import { norm } from "../../src/lib/text";
 
 describe("catalogo", () => {
@@ -36,6 +40,16 @@ describe("catalogo", () => {
     expect(sql).toContain("conservacao = ?");
     expect(sql).toContain("preco_centavos >=");
     expect(sql).toContain("preco_centavos <=");
+  });
+
+  it("paginação preserva filtros", () => {
+    const href = hrefPaginacao(
+      new URLSearchParams({ q: "quixote", genero: "romance", pagina: "1" }),
+      2,
+    );
+    expect(href).toContain("q=quixote");
+    expect(href).toContain("genero=romance");
+    expect(href).toContain("pagina=2");
   });
 
   it("24 por página", () => {

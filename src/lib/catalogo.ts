@@ -113,6 +113,27 @@ export async function listarLivros(
   return { livros: livros.results ?? [], total: count?.total ?? 0 };
 }
 
+export async function listarGeneros(
+  db: D1Database,
+): Promise<{ genero: string; genero_norm: string }[]> {
+  const r = await db
+    .prepare(
+      `SELECT MIN(genero) AS genero, genero_norm
+       FROM livros
+       WHERE publicado = 1
+       GROUP BY genero_norm
+       ORDER BY genero`,
+    )
+    .all<{ genero: string; genero_norm: string }>();
+  return r.results ?? [];
+}
+
+export function hrefPaginacao(params: URLSearchParams, pagina: number): string {
+  const next = new URLSearchParams(params);
+  next.set("pagina", String(pagina));
+  return `?${next.toString()}`;
+}
+
 export async function buscarPorCodigo(
   db: D1Database,
   codigo: string,

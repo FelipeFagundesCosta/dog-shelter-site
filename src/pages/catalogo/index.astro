@@ -2,13 +2,20 @@
 import Publico from "../../layouts/Publico.astro";
 import LivroCard from "../../components/LivroCard.astro";
 import EstadoVazio from "../../components/EstadoVazio.astro";
-import { parseFiltros, listarLivros, ITENS_POR_PAGINA } from "../../lib/catalogo";
+import {
+  parseFiltros,
+  listarLivros,
+  listarGeneros,
+  hrefPaginacao,
+  ITENS_POR_PAGINA,
+} from "../../lib/catalogo";
 import { urlPublica } from "../../lib/midia";
 
 const db = Astro.locals.runtime.env.DB;
 const baseR2 = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
 const filtros = parseFiltros(Astro.url.searchParams);
 const { livros, total } = await listarLivros(db, filtros);
+const generos = await listarGeneros(db);
 const totalPaginas = Math.max(1, Math.ceil(total / ITENS_POR_PAGINA));
 ---
 
@@ -21,7 +28,14 @@ const totalPaginas = Math.max(1, Math.ceil(total / ITENS_POR_PAGINA));
     </div>
     <div class="campo">
       <label for="genero">Gênero</label>
-      <input id="genero" name="genero" value={filtros.genero === "todos" ? "" : filtros.genero} placeholder="todos" />
+      <select id="genero" name="genero">
+        <option value="todos" selected={filtros.genero === "todos"}>Todos</option>
+        {generos.map((g) => (
+          <option value={g.genero_norm} selected={filtros.genero === g.genero_norm}>
+            {g.genero}
+          </option>
+        ))}
+      </select>
     </div>
     <div class="campo">
       <label for="conservacao">Conservação</label>
@@ -35,11 +49,21 @@ const totalPaginas = Math.max(1, Math.ceil(total / ITENS_POR_PAGINA));
     </div>
     <div class="campo">
       <label for="preco_min">Preço mín. (R$)</label>
-      <input id="preco_min" name="preco_min" inputmode="decimal" />
+      <input
+        id="preco_min"
+        name="preco_min"
+        inputmode="decimal"
+        value={Astro.url.searchParams.get("preco_min") ?? ""}
+      />
     </div>
     <div class="campo">
       <label for="preco_max">Preço máx. (R$)</label>
-      <input id="preco_max" name="preco_max" inputmode="decimal" />
+      <input
+        id="preco_max"
+        name="preco_max"
+        inputmode="decimal"
+        value={Astro.url.searchParams.get("preco_max") ?? ""}
+      />
     </div>
     <div class="campo">
       <label for="disponibilidade">Disponibilidade</label>
@@ -83,13 +107,13 @@ const totalPaginas = Math.max(1, Math.ceil(total / ITENS_POR_PAGINA));
     totalPaginas > 1 && (
       <nav class="paginacao" aria-label="Páginas">
         {filtros.pagina > 1 && (
-          <a href={`?pagina=${filtros.pagina - 1}`}>Anterior</a>
+          <a href={hrefPaginacao(Astro.url.searchParams, filtros.pagina - 1)}>Anterior</a>
         )}
         <span>
           Página {filtros.pagina} de {totalPaginas}
         </span>
         {filtros.pagina < totalPaginas && (
-          <a href={`?pagina=${filtros.pagina + 1}`}>Próxima</a>
+          <a href={hrefPaginacao(Astro.url.searchParams, filtros.pagina + 1)}>Próxima</a>
         )}
       </nav>
     )

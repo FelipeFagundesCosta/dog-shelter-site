@@ -30,6 +30,15 @@ test("reservado sem botão", async ({ page }) => {
   await expect(page.getByRole("link", { name: /Reservar/ })).toHaveCount(0);
 });
 
+test("gêneros publicados", async ({ page }) => {
+  await page.goto("/catalogo");
+  const genero = page.locator("select#genero");
+  await expect(genero).toBeVisible();
+  await expect(genero.locator('option[value="todos"]')).toHaveCount(1);
+  await expect(genero.locator('option[value="romance"]')).toHaveCount(1);
+  await expect(genero.locator('option[value="aventura"]')).toHaveCount(1);
+});
+
 test("404 código", async ({ page }) => {
   const r = await page.goto("/catalogo/CQ-9999");
   expect(r?.status()).toBe(404);
