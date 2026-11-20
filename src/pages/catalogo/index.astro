@@ -75,7 +75,7 @@ const todosAtivo =
   </div>
 
   <div class="miolo estante-corpo">
-    <details class="filtros" open>
+    <details class="filtros">
       <summary><Icone nome="filter" tamanho={20} /> Filtrar</summary>
       <form method="get" action="/catalogo">
         {filtros.q && <input type="hidden" name="q" value={filtros.q} />}
