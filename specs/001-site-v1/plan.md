@@ -150,7 +150,7 @@ Não há Pagefind e não há deploy a cada edição. A busca é SQL na página `
 - Proteção da branch `main` (status check do CI obrigatório, sem push direto) é configuração manual do Felipe no GitHub; o agente não altera isso.
 - Ids de D1 e nomes de bucket entram no `wrangler.jsonc` quando a conta existir. Enquanto forem placeholder `00000000-0000-0000-0000-000000000001`, o deploy remoto deve falhar de propósito. O `--local` funciona assim mesmo.
 - **Segurança do `deploy.yml` (revisão do orquestrador)**: `workflow_run` roda no contexto do repo base, com acesso aos secrets. Como o repo é público, o job só pode rodar quando `github.event.workflow_run.head_repository.full_name == github.repository` (nunca branch de fork) e faz checkout exatamente de `github.event.workflow_run.head_sha`. `permissions: contents: read` no topo; `pull-requests: write` só no job de preview; `concurrency` por branch com `cancel-in-progress` no preview e sem cancelamento em produção. Proibido `pull_request_target`.
-- **Preview por PR**: em vez de sobrescrever um único Worker de preview, o job de preview usa `wrangler versions upload --env preview --preview-alias pr-<número>` (Preview URLs do Workers) e comenta a URL no PR. O D1 e o R2 de preview são compartilhados entre PRs (dado de teste, nunca de produção). Se a versão do Wrangler não suportar alias, cair para `wrangler deploy --env preview` e registrar no README.
+- **Preview por PR**: em vez de sobrescrever um único Worker de preview, o job de preview usa `wrangler versions upload --env preview --preview-alias pr-<número>` (Preview URLs do Workers) e comenta no PR a URL capturada do stdout desse comando junto com o alias `pr-<número>`. Uma frase fixa sem URL não cumpre o contrato. O D1 e o R2 de preview são compartilhados entre PRs (dado de teste, nunca de produção). Se a versão do Wrangler não suportar alias, cair para `wrangler deploy --env preview` e registrar no README.
 - **Acesso público ao R2**: o subdomínio `r2.dev` é limitado em taxa e a Cloudflare não o recomenda para produção. Produção usa **domínio próprio no bucket** (ex.: `midia.<dominio>`), o que exige o DNS do domínio na Cloudflare (plano Free). Preview pode usar `r2.dev`. `R2_PUBLIC_BASE_URL` muda por ambiente.
 
 ## Authentication
@@ -158,7 +158,7 @@ Não há Pagefind e não há deploy a cada edição. A busca é SQL na página `
 Desenho fechado em [contracts/auth.md](./contracts/auth.md). Resumo das escolhas:
 
 - **Hash**: PBKDF2-SHA-256, 40.000 iterações, sal por pessoa, pepper em secret. Cabe nos 10 ms. 100.000 iterações medem ~20 ms e não servem no plano grátis. Argon2 WASM também não.
-- **Sessão**: cookie `__Host-cq_session` HttpOnly, Secure, SameSite=Lax, Path=/. No D1 só o hash do id. 12 horas de inatividade. Logout apaga a linha.
+- **Sessão**: cookie `__Host-cq_session` HttpOnly, Secure, SameSite=Lax, Path=/. A string é a mesma com `AMBIENTE=local`: o Chromium do e2e trata `http://127.0.0.1` como origem confiável e grava `Secure`. Não existe cookie `cq_session` sem `Secure`. No D1 só o hash do id. 12 horas de inatividade. Logout apaga a linha.
 - **CSRF**: token na sessão, campo oculto em todo POST. 403 se faltar ou não bater.
 - **Pausa**: 5 falhas / 15 min por e-mail; 20 / 15 min por hash de IP. Mensagem única: "E-mail ou senha inválidos."
 - **Reset**: outro admin emite senha temporária (72 h, troca obrigatória). Sem e-mail. Único admin esquecido: `scripts/seed-admin.mjs --redefinir-email` na máquina de quem tem Wrangler. Sem rota pública de setup, porque um token na internet é superfície a mais e o `wrangler d1 execute` já é o passo privilegiado.
@@ -186,6 +186,8 @@ Tokens em `src/styles/global.css`:
 | --dourado | `#EAA526` | enfeite ou texto sobre marinho |
 
 Fontes auto-hospedadas pelo fontsource, `font-display: swap`: Lilita One nos títulos em caixa-alta, Alegreya no texto, Nunito em rótulo e botão. Ícones são SVG de contorno 2 px no próprio componente (não o pacote `lucide` no cliente). A pata preenchida marca o nome.
+
+O CSP de `contracts/http.md` não lista `data:` nem `unsafe-inline`. O Vite, no padrão, embute arquivo pequeno como `data:` e o Astro embute o módulo de copiar a chave quando ele cabe em `assetsInlineLimit` (4 kB). Os dois quebram `font-src 'self'` e `script-src 'self'`. Por isso `vite.build.assetsInlineLimit` é `0`: `.woff2` e o script saem como arquivos em `/_astro/`. O QR PIX é `GET /doar/qr` (`image/svg+xml`) num `<img src="/doar/qr">`, não um `data:image/svg+xml`. Não afrouxar o CSP para “consertar” a imagem, a fonte ou o botão.
 
 Contraste calculado por luminância relativa WCAG (script local em 2026-11-20). AA normal = 4,5:1. AA texto grande = 3:1. Texto grande = ≥ 24 px ou negrito ≥ 18,67 px. Por isso o branco no laranja usa negrito de pelo menos 19 px (o 16 px pedido no briefing não é texto grande e o par dá 4,26:1, abaixo de 4,5).
 
@@ -227,9 +229,9 @@ Assets (o implementador copia e otimiza; esta rodada não commita):
 | build | `astro build` | sim |
 | test:e2e | `playwright test && node scripts/lighthouse.mjs` | sim |
 
-Playwright `webServer`: `npm run build && npx wrangler dev --persist-to .wrangler/state --port 4321`. Sem `--local` nesse comando: no Wrangler 4 o `dev` já é local e a flag foi removida. `globalSetup` aplica a migração com `wrangler d1 migrations apply DB --local --persist-to .wrangler/state` (aqui `--local` continua válido) antes do servidor. O adapter grava em `.wrangler/state/v3` quando o persist do Wrangler é `.wrangler/state` (o guia do Astro 5 explica o sufixo `v3`).
+Playwright `webServer`: `npx wrangler dev --persist-to .wrangler/e2e-state --port 4321`. Sem `--local` nesse comando: no Wrangler 4 o `dev` já é local e a flag foi removida. `globalSetup` apaga e recria `.wrangler/e2e-state`, aplica a migração com `--local --persist-to .wrangler/e2e-state` e semeia o admin de teste. O uso local continua em `.wrangler/state`. O Wrangler lê o `PASSWORD_PEPPER` de `.dev.vars` na raiz, não da pasta de persistência: o setup pode gravar o pepper do e2e nesse arquivo só enquanto o Playwright roda, e o `globalTeardown` devolve o arquivo anterior (ou apaga, se não existia) antes de `scripts/lighthouse.mjs`. O pepper de quem usa o site local não fica substituído.
 
-Casos de unidade e de ponta a ponta estão nas tasks e nos contratos. Lighthouse só contra o build, rotas `/`, `/catalogo`, `/contato`, form factor mobile, categorias performance, accessibility, best-practices, seo, mínimo 90. Fixture de imagem pequena para não derrubar a nota com um JPEG de 5 MB.
+Casos de unidade e de ponta a ponta estão nas tasks e nos contratos. Lighthouse só contra o build, rotas `/`, `/catalogo`, `/contato`, form factor mobile, categorias performance, accessibility, best-practices, seo, mínimo 90. Não pular `errors-in-console` nem `inspector-issues`. `is-on-https` pode continuar pulado no HTTP local. Fixture de imagem pequena para não derrubar a nota com um JPEG de 5 MB.
 
 ## Risks
 

@@ -13,7 +13,7 @@ Todas exigem um `h1`. Título `<title>` próprio, meta description e Open Graph 
 | `/` | Nome, frase da causa, ilustração do cão lendo, caixa com megafone, links para catálogo, doar livros, doar dinheiro, cães, transparência e contato |
 | `/contato` | WhatsApp, Instagram, e-mail, endereço e horário. Campo NULL vira o texto "Ainda não informado" |
 | `/doar-livros` | Passos, aceitos, recusados, entrega. Se os quatro forem NULL, um único aviso de que as orientações ainda serão publicadas |
-| `/doar` | Chave PIX selecionável, QR SVG, sem valor. Se PIX incompleto, aviso de indisponível e nenhum QR |
+| `/doar` | Chave PIX selecionável, QR em `<img src="/doar/qr">` (SVG same-origin, sem `data:`), sem valor. Se PIX incompleto, aviso de indisponível e nenhum QR |
 | `/catalogo` | Lista. Ver query abaixo |
 | `/catalogo/{codigo}` | Ficha. 404 se código inexistente ou livro não publicado |
 | `/caes` | Lista publicada, ordem crescente |
@@ -35,7 +35,7 @@ Query de `/catalogo` (todas opcionais):
 | disponibilidade | `disponivel`, `reservado`, `vendido`, `todos` | `disponivel` |
 | pagina | inteiro ≥ 1 | 1 |
 
-Os filtros combinam com E. Página com 24 itens. Fora da faixa volta página 1. Sem resultado: texto "Nenhum livro encontrado" e link para `/catalogo` limpo.
+Os filtros combinam com E. Página com 24 itens. Fora da faixa volta página 1. Sem resultado: texto "Nenhum livro encontrado" e link para `/catalogo` limpo. O controle de gênero é uma lista dos `genero` distintos de livros publicados, mais a opção `todos`. Os links de página anterior e próxima repetem os demais parâmetros da query atual.
 
 `q`, `genero`, `conservacao` comparam com as colunas `*_norm`. Preço inclusive, convertido para centavos (reais × 100, arredondamento half-up). Busca vazia ou só espaços não filtra texto.
 
@@ -107,7 +107,7 @@ X-Frame-Options: DENY
 Permissions-Policy: camera=(), microphone=(), geolocation=()
 ```
 
-Produção também envia `Strict-Transport-Security: max-age=15552000`. Sem `unsafe-inline`. O único script é o módulo empacotado da página de doação, para copiar a chave; a chave continua selecionável sem ele.
+Produção também envia `Strict-Transport-Security: max-age=15552000`. Sem `unsafe-inline` e sem `data:` em `img-src`, `font-src` ou `script-src`. O único script é o módulo da página de doação servido como arquivo em `/_astro/` (`<script type="module" src="...">`, nunca o código dentro do HTML), para copiar a chave; a chave continua selecionável sem ele. Fontes `.woff2` também são arquivos em `/_astro/`.
 
 ## Cookie
 
@@ -115,4 +115,4 @@ Produção também envia `Strict-Transport-Security: max-age=15552000`. Sem `uns
 Set-Cookie: __Host-cq_session={id}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=43200
 ```
 
-Logout: `Max-Age=0`.
+A mesma string com `AMBIENTE=local`. Sem `Domain`. Sem o nome `cq_session` e sem omitir `Secure`. Logout: `Max-Age=0` no mesmo nome, também com `Secure`.
