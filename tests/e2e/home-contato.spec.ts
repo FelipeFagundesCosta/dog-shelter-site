@@ -14,6 +14,7 @@ const rotasAxe = [
 ];
 
 test("home estrutura", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
   await expect(page.locator("h1")).toHaveCount(1);
@@ -28,24 +29,30 @@ test("home estrutura", async ({ page }) => {
     "/transparencia",
     "/contato",
   ]) {
-    await expect(page.locator(`a[href="${path}"]`).first()).toBeVisible();
+    await expect(
+      page.locator(`a[href="${path}"]:visible`).first(),
+    ).toBeVisible();
   }
   const causa = page.locator(".causa");
   await expect(causa).toContainText("alimentação");
   await expect(causa).toContainText("castração");
-  await expect(causa).toContainText("medicamentos");
+  await expect(causa).toContainText("medicação");
   await expect(causa).toContainText("cuidados");
+  await expect(page.getByText("livros vendidos")).toBeVisible();
+  await expect(page.getByText("castrações pagas")).toBeVisible();
+  await expect(page.locator("body")).not.toContainText("412");
+  await expect(page.locator("body")).not.toContainText("3.480");
 });
 
 test("contato sem invenção", async ({ page }) => {
   await page.goto("/contato");
-  const ainda = page.getByText("Ainda não informado");
+  const ainda = page.locator("main").getByText("Ainda não informado");
   await expect(ainda).toHaveCount(4);
 });
 
 test("contato exemplo com aviso", async ({ page }) => {
   await page.goto("/contato");
-  const wa = page.locator('a[href^="https://wa.me/"]');
+  const wa = page.locator('main a[href^="https://wa.me/"]');
   await expect(wa).toContainText("sai do site");
 });
 
