@@ -22,9 +22,9 @@ Projeto único na raiz: `src/`, `tests/unit/`, `tests/e2e/`. Não criar pasta `f
 
 **Purpose**: funções puras e ícones, sem ainda trocar o visual das páginas.
 
-- [ ] T001 [P] Criar `src/lib/capa.ts` com a paleta, o índice uint32 e a cor de título/autor de `data-model.md`, e `tests/unit/capa.test.ts` travando `CQ-0001` → `#284C7A`, `CQ-0002` → `#D35013`, `CQ-0003` → `#5E7A5A`, ouro com texto marinho e laranja com autor creme
-- [ ] T002 [P] Criar `src/lib/impacto.ts` com `porcentagem(parte, total)` (`Math.round`, total 0 devolve 0) e as SQL de indicadores, estante (4), cães (3) e mês descritas em `data-model.md`, mais `tests/unit/impacto.test.ts` para 20000/68000 → 29, 50000/80000 → 63 e total 0
-- [ ] T003 [P] Criar `src/components/Icone.astro` com os SVG do objeto `ICONS` e a pata preenchida de `design/figma-fonte/opcao-a-home-desktop.txt` (paw, book, heart, search, chat, filter, mega, check, x, menu, insta, mail, pin, clock, food, scissors, pill, sparkle, box, arrow). Propriedades: `nome`, `tamanho`, `cor` (token). Traço 2, `stroke="currentColor"`, `fill` só na pata. Sem pacote novo
+- [X] T001 [P] Criar `src/lib/capa.ts` com a paleta, o índice uint32 e a cor de título/autor de `data-model.md`, e `tests/unit/capa.test.ts` travando `CQ-0001` → `#284C7A`, `CQ-0002` → `#D35013`, `CQ-0003` → `#5E7A5A`, ouro com texto marinho e laranja com autor creme
+- [X] T002 [P] Criar `src/lib/impacto.ts` com `porcentagem(parte, total)` (`Math.round`, total 0 devolve 0) e as SQL de indicadores, estante (4), cães (3) e mês descritas em `data-model.md`, mais `tests/unit/impacto.test.ts` para 20000/68000 → 29, 50000/80000 → 63 e total 0
+- [X] T003 [P] Criar `src/components/Icone.astro` com os SVG do objeto `ICONS` e a pata preenchida de `design/figma-fonte/opcao-a-home-desktop.txt` (paw, book, heart, search, chat, filter, mega, check, x, menu, insta, mail, pin, clock, food, scissors, pill, sparkle, box, arrow). Propriedades: `nome`, `tamanho`, `cor` (token). Traço 2, `stroke="currentColor"`, `fill` só na pata. Sem pacote novo
 
 ---
 
@@ -34,11 +34,11 @@ Projeto único na raiz: `src/`, `tests/unit/`, `tests/e2e/`. Não criar pasta `f
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T004 Acrescentar em `src/styles/global.css` os imports `@fontsource/nunito/800.css` e `@fontsource/alegreya/400-italic.css` e os tokens `--laranja-tinta: #a13c0d`, `--osso: #f7f7f2`, `--branco: #ffffff`, `--marinho-fundo: #0b2046`. Trocar `#fff` solto por `var(--branco)`. Implementar o reset e as classes da tabela "Primitivos" de `plan.md` (`.btn`, `.btn-prim`, `.btn-marinho`, `.btn-fantasma`, `.btn-perigo`, `.btn-bloco`, `.campo`, `.escolha`, `.tag`, `.tag-otimo`, `.tag-bom`, `.tag-marcas`, `.kicker`, `.marca-texto`, `.msg-ok`, `.msg-erro`, `.miolo`, `.fio`). Foco 3 px com offset 2 px. `h1` continua em caixa-alta
-- [ ] T005 Em `src/layouts/Publico.astro`, aceitar a prop `cheia`. Com ela, `main#conteudo` não usa `.container`. Sem ela, o miolo antigo permanece. Manter `lang`, title, description, Open Graph e o componente `Pular`
-- [ ] T006 [P] Reescrever `src/components/LivroCard.astro` no visual de `design/design-spec.md` seção 2 (card e linha mobile), usando `src/lib/capa.ts` quando não houver `capaUrl`. Botão Reservar só se receber `reservaHref`. Variante `linha` para a largura estreita. Alt da foto: `Capa do livro {titulo}`
-- [ ] T007 [P] Criar `src/components/CaoCard.astro` com placeholder "foto do cão" ou foto `object-fit: cover`, nome, tag omitida (não há chip "exemplo"), história, rótulo "O SEBO CUSTEOU" e o texto `custeado`. Sem valor em reais. Link para `/caes/{slug}`
-- [ ] T008 [P] Criar `src/components/BarrasMes.astro` que recebe o mês de `listarPorMes` e desenha o total Lilita e uma barra por categoria presente, na ordem de `data-model.md`, com `porcentagem`
+- [X] T004 Acrescentar em `src/styles/global.css` os imports `@fontsource/nunito/800.css` e `@fontsource/alegreya/400-italic.css` e os tokens `--laranja-tinta: #a13c0d`, `--osso: #f7f7f2`, `--branco: #ffffff`, `--marinho-fundo: #0b2046`. Trocar `#fff` solto por `var(--branco)`. Implementar o reset e as classes da tabela "Primitivos" de `plan.md` (`.btn`, `.btn-prim`, `.btn-marinho`, `.btn-fantasma`, `.btn-perigo`, `.btn-bloco`, `.campo`, `.escolha`, `.tag`, `.tag-otimo`, `.tag-bom`, `.tag-marcas`, `.kicker`, `.marca-texto`, `.msg-ok`, `.msg-erro`, `.miolo`, `.fio`). Foco 3 px com offset 2 px. `h1` continua em caixa-alta
+- [X] T005 Em `src/layouts/Publico.astro`, aceitar a prop `cheia`. Com ela, `main#conteudo` não usa `.container`. Sem ela, o miolo antigo permanece. Manter `lang`, title, description, Open Graph e o componente `Pular`
+- [X] T006 [P] Reescrever `src/components/LivroCard.astro` no visual de `design/design-spec.md` seção 2 (card e linha mobile), usando `src/lib/capa.ts` quando não houver `capaUrl`. Botão Reservar só se receber `reservaHref`. Variante `linha` para a largura estreita. Alt da foto: `Capa do livro {titulo}`
+- [X] T007 [P] Criar `src/components/CaoCard.astro` com placeholder "foto do cão" ou foto `object-fit: cover`, nome, tag omitida (não há chip "exemplo"), história, rótulo "O SEBO CUSTEOU" e o texto `custeado`. Sem valor em reais. Link para `/caes/{slug}`
+- [X] T008 [P] Criar `src/components/BarrasMes.astro` que recebe o mês de `listarPorMes` e desenha o total Lilita e uma barra por categoria presente, na ordem de `data-model.md`, com `porcentagem`
 
 **Checkpoint**: `npm run test` verde, incluindo capa e impacto. Páginas antigas ainda abrem.
 
@@ -52,12 +52,12 @@ Projeto único na raiz: `src/`, `tests/unit/`, `tests/e2e/`. Não criar pasta `f
 
 ### Tests for User Story 1
 
-- [ ] T009 [US1] Criar `tests/e2e/design-fidelity.spec.ts` só com os casos de menu e de rolagem horizontal de `contracts/visual.md` para `/contato` (as outras rotas entram na fase de polimento). Viewport 390 e 1440 via `page.setViewportSize`
+- [X] T009 [US1] Criar `tests/e2e/design-fidelity.spec.ts` só com os casos de menu e de rolagem horizontal de `contracts/visual.md` para `/contato` (as outras rotas entram na fase de polimento). Viewport 390 e 1440 via `page.setViewportSize`
 
 ### Implementation for User Story 1
 
-- [ ] T010 [US1] Reescrever `src/components/Cabecalho.astro` conforme `contracts/navegacao.md`, com `#botao-menu`, `nav#menu-principal` e os hrefs da tabela. Criar `src/scripts/menu.ts` e importá-lo por `<script>` do componente (sem `is:inline`). Instagram e o texto do @ só se `instagram_url` existir; ler settings no cabeçalho
-- [ ] T011 [US1] Reescrever `src/components/Rodape.astro` conforme o contrato: omitir contato NULL, nunca escrever "Ainda não informado", sempre link "Doe via PIX" e Privacidade. Ano dinâmico
+- [X] T010 [US1] Reescrever `src/components/Cabecalho.astro` conforme `contracts/navegacao.md`, com `#botao-menu`, `nav#menu-principal` e os hrefs da tabela. Criar `src/scripts/menu.ts` e importá-lo por `<script>` do componente (sem `is:inline`). Instagram e o texto do @ só se `instagram_url` existir; ler settings no cabeçalho
+- [X] T011 [US1] Reescrever `src/components/Rodape.astro` conforme o contrato: omitir contato NULL, nunca escrever "Ainda não informado", sempre link "Doe via PIX" e Privacidade. Ano dinâmico
 
 **Checkpoint**: o teste de T009 passa. O restante do e2e antigo ainda passa (os links `a[href]` da home continuam, porque o cabeçalho novo os tem no desktop padrão do Playwright, 1280 px)
 
@@ -71,8 +71,8 @@ Projeto único na raiz: `src/`, `tests/unit/`, `tests/e2e/`. Não criar pasta `f
 
 ### Implementation for User Story 2
 
-- [ ] T012 [US2] Reescrever `src/pages/index.astro` com `cheia`, na ordem de FR-007, textos fixos do hero e do megafone citados na spec, imagem `/brand/cao-lendo.webp` com `width="430"` `height="548"` e `fetchpriority="high"`. Consumir `src/lib/impacto.ts`, `LivroCard`, `CaoCard` e `BarrasMes`. Seção de doação: linhas dos settings ou o aviso exato "As orientações para doação de livros ainda serão publicadas pela equipe." Megafone com `wa.me` só se houver número. Cães em `scroll-snap` abaixo de 768 px, com um link-ponto por cão. Não usar `caixa-megafone.webp`
-- [ ] T013 [US2] Atualizar `tests/e2e/home-contato.spec.ts`: o marca-texto (pode manter a classe `causa` no grupo do hero) contém "alimentação", "castração", "medicação" e "cuidados"; não exigir a palavra "medicamentos". Os seis `a[href]` continuam visíveis. Contar "Ainda não informado" com `page.locator("main")`, ainda 4 vezes. A home não contém o texto "412" nem "3.480", e contém "livros vendidos" e "castrações pagas"
+- [X] T012 [US2] Reescrever `src/pages/index.astro` com `cheia`, na ordem de FR-007, textos fixos do hero e do megafone citados na spec, imagem `/brand/cao-lendo.webp` com `width="430"` `height="548"` e `fetchpriority="high"`. Consumir `src/lib/impacto.ts`, `LivroCard`, `CaoCard` e `BarrasMes`. Seção de doação: linhas dos settings ou o aviso exato "As orientações para doação de livros ainda serão publicadas pela equipe." Megafone com `wa.me` só se houver número. Cães em `scroll-snap` abaixo de 768 px, com um link-ponto por cão. Não usar `caixa-megafone.webp`
+- [X] T013 [US2] Atualizar `tests/e2e/home-contato.spec.ts`: o marca-texto (pode manter a classe `causa` no grupo do hero) contém "alimentação", "castração", "medicação" e "cuidados"; não exigir a palavra "medicamentos". Os seis `a[href]` continuam visíveis. Contar "Ainda não informado" com `page.locator("main")`, ainda 4 vezes. A home não contém o texto "412" nem "3.480", e contém "livros vendidos" e "castrações pagas"
 
 **Checkpoint**: `npx playwright test tests/e2e/home-contato.spec.ts tests/e2e/design-fidelity.spec.ts` verde, com o servidor de teste no ar ou via `npm run test:e2e` se não houver outro processo na porta 4321
 
@@ -86,14 +86,14 @@ Projeto único na raiz: `src/`, `tests/unit/`, `tests/e2e/`. Não criar pasta `f
 
 ### Tests for User Story 3
 
-- [ ] T014 [P] [US3] Estender `tests/unit/catalogo.test.ts`: sem `ordem`, a SQL contém `ORDER BY numero DESC` e `LIMIT 24`; `ordem=preco_asc` contém `preco_centavos ASC`; `preco_desc` e `titulo` conforme `data-model.md`; valor desconhecido cai em `numero DESC`; `hrefPaginacao` preserva `ordem` se ela estiver nos parâmetros
-- [ ] T015 [P] [US3] Atualizar `tests/e2e/catalogo.spec.ts`: `input[name="genero"]` com values `todos`, `romance` e `aventura` no lugar de `select#genero`. O link de reserva da ficha casa `/Reservar no WhatsApp/` e contém "sai do site". Manter as asserções de `wa.me`, "Dom Casmurro", "Machado", "CQ-0001", o livro reservado sem link Reservar, o filtro de preço e o 404 de `CQ-9999`
+- [X] T014 [P] [US3] Estender `tests/unit/catalogo.test.ts`: sem `ordem`, a SQL contém `ORDER BY numero DESC` e `LIMIT 24`; `ordem=preco_asc` contém `preco_centavos ASC`; `preco_desc` e `titulo` conforme `data-model.md`; valor desconhecido cai em `numero DESC`; `hrefPaginacao` preserva `ordem` se ela estiver nos parâmetros
+- [X] T015 [P] [US3] Atualizar `tests/e2e/catalogo.spec.ts`: `input[name="genero"]` com values `todos`, `romance` e `aventura` no lugar de `select#genero`. O link de reserva da ficha casa `/Reservar no WhatsApp/` e contém "sai do site". Manter as asserções de `wa.me`, "Dom Casmurro", "Machado", "CQ-0001", o livro reservado sem link Reservar, o filtro de preço e o 404 de `CQ-9999`
 
 ### Implementation for User Story 3
 
-- [ ] T016 [US3] Em `src/lib/catalogo.ts`, acrescentar `ordem` a `FiltrosCatalogo` e `parseFiltros` (padrão `recentes`, desconhecido vira `recentes`) e trocar o `ORDER BY` de `montarQuery` pelas quatro cláusulas de `data-model.md`. Não mudar o restante do WHERE nem `ITENS_POR_PAGINA`
-- [ ] T017 [US3] Reescrever `src/pages/catalogo/index.astro` com `cheia`, conforme `contracts/catalogo.md` e a seção "Estante" de `plan.md`: busca pílula, `<details class="filtros">`, radios, três links de faixa, atalhos (Clássicos só se o gênero existir), `select name="ordem"` com `.campo`, grade 3/2/linhas, paginação em círculos, faixa "Como comprar", contagem real. Em ≥1024 px forçar o painel visível com `display: block !important`
-- [ ] T018 [US3] Reescrever `src/pages/catalogo/[codigo].astro` no visual de `contracts/visual.md` (ficha). Manter `buscarPorCodigo`, o 404 quando não publicado, `urlReserva` e a regra `podeReservar`. Título da página continua único
+- [X] T016 [US3] Em `src/lib/catalogo.ts`, acrescentar `ordem` a `FiltrosCatalogo` e `parseFiltros` (padrão `recentes`, desconhecido vira `recentes`) e trocar o `ORDER BY` de `montarQuery` pelas quatro cláusulas de `data-model.md`. Não mudar o restante do WHERE nem `ITENS_POR_PAGINA`
+- [X] T017 [US3] Reescrever `src/pages/catalogo/index.astro` com `cheia`, conforme `contracts/catalogo.md` e a seção "Estante" de `plan.md`: busca pílula, `<details class="filtros">`, radios, três links de faixa, atalhos (Clássicos só se o gênero existir), `select name="ordem"` com `.campo`, grade 3/2/linhas, paginação em círculos, faixa "Como comprar", contagem real. Em ≥1024 px forçar o painel visível com `display: block !important`
+- [X] T018 [US3] Reescrever `src/pages/catalogo/[codigo].astro` no visual de `contracts/visual.md` (ficha). Manter `buscarPorCodigo`, o 404 quando não publicado, `urlReserva` e a regra `podeReservar`. Título da página continua único
 
 **Checkpoint**: `npm run test` e `npx playwright test tests/e2e/catalogo.spec.ts` verdes
 
@@ -107,13 +107,13 @@ Projeto único na raiz: `src/`, `tests/unit/`, `tests/e2e/`. Não criar pasta `f
 
 ### Implementation for User Story 4
 
-- [ ] T019 [P] [US4] Reescrever `src/pages/caes/index.astro` e `src/pages/caes/[slug].astro` com `cheia` conforme `contracts/visual.md`. Lista só publicados. Ficha inexistente continua o rewrite de 404. CTAs "Ajude com PIX" e "Doe livros"
-- [ ] T020 [P] [US4] Reescrever `src/pages/doar-livros.astro` com `cheia`: cartão por linha de `doacao_passos`, caixas aceita/recusa, entrega, megafone. Conjunto incompleto: só o aviso já existente, que o teste e2e de desenvolvimento vazio conhece. Seed e2e tem uma linha: os textos "Passo 1", "Aceitos", "Recusados" e "Entrega" ficam visíveis
-- [ ] T021 [P] [US4] Reescrever `src/pages/doar.astro` sem mudar `#payload-pix`, o `img` "QR Code PIX da doação" nem `src/pages/doar/qr.ts`. Botão `#copiar-chave` com texto "Copiar código PIX". Em `src/scripts/copiar.ts`, sucesso grava "Copiado!" e o `catch` continua dando `select()` no campo. Incluir `BarrasMes` do mês mais recente. Não colocar a palavra `clipboard` em script inline
-- [ ] T022 [P] [US4] Reescrever `src/pages/contato.astro` no padrão de cartões do rodapé. "Ainda não informado" só no `main`. Links externos continuam com "sai do site" no texto
-- [ ] T023 [P] [US4] Reescrever `src/pages/transparencia.astro` com um cartão por mês e `BarrasMes` (ou a mesma marcação). Manter a frase "Os valores são lançados manualmente pela equipe a cada mês." e "Ainda não há lançamentos publicados." `mesAnoBr` continua no título do mês
-- [ ] T024 [P] [US4] Ajustar `src/pages/privacidade.astro` (coluna 720 px, kicker, mesmos parágrafos) e `src/pages/404.astro` (cão leitor `loading="lazy"`, "Ver a estante", "Voltar ao início", status 404). Sem `fetchpriority="high"`
-- [ ] T025 [US4] Atualizar `tests/e2e/doar-livros.spec.ts` para exigir os textos "Passo 1", "Aceitos", "Recusados" e "Entrega" visíveis, no lugar dos headings "Passos/Aceitos/Recusados/Entrega"
+- [X] T019 [P] [US4] Reescrever `src/pages/caes/index.astro` e `src/pages/caes/[slug].astro` com `cheia` conforme `contracts/visual.md`. Lista só publicados. Ficha inexistente continua o rewrite de 404. CTAs "Ajude com PIX" e "Doe livros"
+- [X] T020 [P] [US4] Reescrever `src/pages/doar-livros.astro` com `cheia`: cartão por linha de `doacao_passos`, caixas aceita/recusa, entrega, megafone. Conjunto incompleto: só o aviso já existente, que o teste e2e de desenvolvimento vazio conhece. Seed e2e tem uma linha: os textos "Passo 1", "Aceitos", "Recusados" e "Entrega" ficam visíveis
+- [X] T021 [P] [US4] Reescrever `src/pages/doar.astro` sem mudar `#payload-pix`, o `img` "QR Code PIX da doação" nem `src/pages/doar/qr.ts`. Botão `#copiar-chave` com texto "Copiar código PIX". Em `src/scripts/copiar.ts`, sucesso grava "Copiado!" e o `catch` continua dando `select()` no campo. Incluir `BarrasMes` do mês mais recente. Não colocar a palavra `clipboard` em script inline
+- [X] T022 [P] [US4] Reescrever `src/pages/contato.astro` no padrão de cartões do rodapé. "Ainda não informado" só no `main`. Links externos continuam com "sai do site" no texto
+- [X] T023 [P] [US4] Reescrever `src/pages/transparencia.astro` com um cartão por mês e `BarrasMes` (ou a mesma marcação). Manter a frase "Os valores são lançados manualmente pela equipe a cada mês." e "Ainda não há lançamentos publicados." `mesAnoBr` continua no título do mês
+- [X] T024 [P] [US4] Ajustar `src/pages/privacidade.astro` (coluna 720 px, kicker, mesmos parágrafos) e `src/pages/404.astro` (cão leitor `loading="lazy"`, "Ver a estante", "Voltar ao início", status 404). Sem `fetchpriority="high"`
+- [X] T025 [US4] Atualizar `tests/e2e/doar-livros.spec.ts` para exigir os textos "Passo 1", "Aceitos", "Recusados" e "Entrega" visíveis, no lugar dos headings "Passos/Aceitos/Recusados/Entrega"
 
 **Checkpoint**: `npx playwright test tests/e2e/doar-livros.spec.ts tests/e2e/doar-pix.spec.ts tests/e2e/caes.spec.ts tests/e2e/transparencia.spec.ts tests/e2e/home-contato.spec.ts` verde
 
@@ -127,10 +127,10 @@ Projeto único na raiz: `src/`, `tests/unit/`, `tests/e2e/`. Não criar pasta `f
 
 ### Implementation for User Story 5
 
-- [ ] T026 [US5] Reescrever `src/layouts/Admin.astro`: topo marinho, logo 44 para `/admin`, `p` "PAINEL" (não é `h1`), e-mail da sessão, "Sair" `.btn-fantasma` com borda e texto `--pessego`. Lateral ≥1024 px com os seis links (sem "Início"); abaixo, `<details>` summary "Seções". O `h1` fica só no slot da página. Remover o `h1` atual do layout para não duplicar
-- [ ] T027 [P] [US5] Reescrever `src/pages/admin/login.astro`: cartão central raio 24 borda 2 px, `h1` "Entrar" (a caixa-alta vem do CSS), campos `.campo` com os mesmos `id`/`name`/`label` ("E-mail", "Senha"), botão `.btn-prim.btn-bloco` com nome acessível "Entrar", erro em `.msg-erro`
-- [ ] T028 [P] [US5] Aplicar `.campo`, `.btn-prim`, `.btn-fantasma`, `.btn-perigo`, `.msg-ok` e `.msg-erro` e a tabela descrita na spec em: `src/pages/admin/index.astro`, `src/pages/admin/livros/index.astro`, `src/pages/admin/livros/novo.astro`, `src/pages/admin/livros/[id].astro`, `src/pages/admin/livros/[id]/excluir.astro`, `src/pages/admin/caes/index.astro`, `src/pages/admin/caes/novo.astro`, `src/pages/admin/caes/[id].astro`, `src/pages/admin/caes/[id]/excluir.astro`, `src/pages/admin/transparencia/index.astro`, `src/pages/admin/configuracoes.astro`, `src/pages/admin/historico.astro`, `src/pages/admin/senha.astro`. Todo `select` com `.campo` e `appearance: none`. Não mudar `name`, `acao`, `csrf` nem as frases de erro
-- [ ] T029 [US5] Em `src/pages/admin/equipe/index.astro`, pôr classe em todos os botões: Criar `.btn-prim`, Desativar `.btn-perigo`, Reativar e Senha temporária `.btn-fantasma`. Manter os nomes acessíveis "Criar", "Desativar", "Reativar", "Senha temporária" e a frase "Não é possível desativar o último acesso ativo." Sucesso da senha temporária em `.msg-ok`
+- [X] T026 [US5] Reescrever `src/layouts/Admin.astro`: topo marinho, logo 44 para `/admin`, `p` "PAINEL" (não é `h1`), e-mail da sessão, "Sair" `.btn-fantasma` com borda e texto `--pessego`. Lateral ≥1024 px com os seis links (sem "Início"); abaixo, `<details>` summary "Seções". O `h1` fica só no slot da página. Remover o `h1` atual do layout para não duplicar
+- [X] T027 [P] [US5] Reescrever `src/pages/admin/login.astro`: cartão central raio 24 borda 2 px, `h1` "Entrar" (a caixa-alta vem do CSS), campos `.campo` com os mesmos `id`/`name`/`label` ("E-mail", "Senha"), botão `.btn-prim.btn-bloco` com nome acessível "Entrar", erro em `.msg-erro`
+- [X] T028 [P] [US5] Aplicar `.campo`, `.btn-prim`, `.btn-fantasma`, `.btn-perigo`, `.msg-ok` e `.msg-erro` e a tabela descrita na spec em: `src/pages/admin/index.astro`, `src/pages/admin/livros/index.astro`, `src/pages/admin/livros/novo.astro`, `src/pages/admin/livros/[id].astro`, `src/pages/admin/livros/[id]/excluir.astro`, `src/pages/admin/caes/index.astro`, `src/pages/admin/caes/novo.astro`, `src/pages/admin/caes/[id].astro`, `src/pages/admin/caes/[id]/excluir.astro`, `src/pages/admin/transparencia/index.astro`, `src/pages/admin/configuracoes.astro`, `src/pages/admin/historico.astro`, `src/pages/admin/senha.astro`. Todo `select` com `.campo` e `appearance: none`. Não mudar `name`, `acao`, `csrf` nem as frases de erro
+- [X] T029 [US5] Em `src/pages/admin/equipe/index.astro`, pôr classe em todos os botões: Criar `.btn-prim`, Desativar `.btn-perigo`, Reativar e Senha temporária `.btn-fantasma`. Manter os nomes acessíveis "Criar", "Desativar", "Reativar", "Senha temporária" e a frase "Não é possível desativar o último acesso ativo." Sucesso da senha temporária em `.msg-ok`
 
 **Checkpoint**: `npx playwright test tests/e2e/equipe.spec.ts tests/e2e/admin-livros.spec.ts` verde
 
@@ -140,9 +140,9 @@ Projeto único na raiz: `src/`, `tests/unit/`, `tests/e2e/`. Não criar pasta `f
 
 **Purpose**: o teste de fidelidade completo, o seed de exemplo e os portões
 
-- [ ] T030 Estender `tests/e2e/design-fidelity.spec.ts` para todas as rotas, larguras, cores e famílias de `contracts/visual.md`. Normalizar `rgb()` para hex. Aceitar transparente e as cores de capa. Amostrar elementos visíveis (limite razoável, por exemplo os primeiros 200 de `body *`) para o teste terminar em menos de um minuto por rota. Em `/catalogo` a 1440 px, o link "A estante" tem `aria-current="page"`
+- [X] T030 Estender `tests/e2e/design-fidelity.spec.ts` para todas as rotas, larguras, cores e famílias de `contracts/visual.md`. Normalizar `rgb()` para hex. Aceitar transparente e as cores de capa. Amostrar elementos visíveis (limite razoável, por exemplo os primeiros 200 de `body *`) para o teste terminar em menos de um minuto por rota. Em `/catalogo` a 1440 px, o link "A estante" tem `aria-current="page"`
 - [ ] T031 [P] Opcional e recomendado: em `scripts/seed-exemplo.sql`, trocar `doacao_passos`, `doacao_aceitos` e `doacao_recusados` por três linhas cada, ainda marcadas "(exemplo)", para a home de `npm run dev:local` mostrar três cartões. Não editar `scripts/seed-e2e.sql`
-- [ ] T032 Rodar `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` e `npm run test:e2e`. Corrigir só o que esses comandos apontarem, sem afrouxar asserção. Confirmar no relatório do Lighthouse ≥ 0,90 nas quatro categorias de `/`, `/catalogo` e `/contato`
+- [X] T032 Rodar `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` e `npm run test:e2e`. Corrigir só o que esses comandos apontarem, sem afrouxar asserção. Confirmar no relatório do Lighthouse ≥ 0,90 nas quatro categorias de `/`, `/catalogo` e `/contato`
 
 ---
 
