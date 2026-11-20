@@ -15,6 +15,7 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   globalSetup: "./tests/e2e/global-setup.ts",
+  globalTeardown: "./tests/e2e/global-teardown.ts",
   webServer: {
     command:
       "npx wrangler dev --persist-to .wrangler/e2e-state --port 4321 --ip 127.0.0.1",
