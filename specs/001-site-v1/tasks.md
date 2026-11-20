@@ -316,8 +316,8 @@ Commits pequenos na branch `001-site-v1`, Conventional Commits, um por fase ou p
 **Purpose**: fechar os defeitos do tester no ciclo 1. T001–T072 permanecem feitas. Não reabrir a stack.
 
 - [X] T073 [US5] Servir o QR em `GET /doar/qr` e o script de copiar como arquivo em `/_astro/`; `vite.build.assetsInlineLimit: 0` para as fontes não virarem `data:`. CSP sem `data:` e sem `unsafe-inline`. Teste em `tests/e2e/doar-pix.spec.ts`: `naturalWidth` > 0, `src` não começa com `data:`, nenhum script sem `src` contém `clipboard`
-- [ ] T074 [US1] Reescrever a frase da causa em `src/pages/index.astro` com alimentação, castração, medicamentos e cuidados básicos. Assert no e2e da home
-- [ ] T075 [US1] Avisar “sai do site” nos links de WhatsApp e Instagram em `src/pages/contato.astro` (e no Reservar, que também abre WhatsApp). `@handle` vira `https://instagram.com/{handle}` no `href` e o texto visível continua o handle
+- [X] T074 [US1] Reescrever a frase da causa em `src/pages/index.astro` com alimentação, castração, medicamentos e cuidados básicos. Assert no e2e da home
+- [X] T075 [US1] Avisar “sai do site” nos links de WhatsApp e Instagram em `src/pages/contato.astro` (e no Reservar, que também abre WhatsApp). `@handle` vira `https://instagram.com/{handle}` no `href` e o texto visível continua o handle
 - [ ] T076 [US2] Trocar o gênero do catálogo por `<select>` dos gêneros publicados mais `todos` (`src/lib/catalogo.ts`, `src/pages/catalogo/index.astro`). E2e exige `romance` e `aventura` do seed de teste
 - [ ] T077 Completar `scripts/seed-exemplo.sql`: 16 livros (reservado, vendido, rascunho), 4 cães com um oculto, 3 meses de transparência, Instagram `@caoquixote.exemplo`. Não alterar `scripts/seed-e2e.sql`
 - [ ] T078 [US2] `hrefPaginacao` preserva a query atual. Teste unitário em `tests/unit/catalogo.test.ts`

@@ -30,12 +30,23 @@ test("home estrutura", async ({ page }) => {
   ]) {
     await expect(page.locator(`a[href="${path}"]`).first()).toBeVisible();
   }
+  const causa = page.locator(".causa");
+  await expect(causa).toContainText("alimentação");
+  await expect(causa).toContainText("castração");
+  await expect(causa).toContainText("medicamentos");
+  await expect(causa).toContainText("cuidados");
 });
 
 test("contato sem invenção", async ({ page }) => {
   await page.goto("/contato");
   const ainda = page.getByText("Ainda não informado");
   await expect(ainda).toHaveCount(4);
+});
+
+test("contato exemplo com aviso", async ({ page }) => {
+  await page.goto("/contato");
+  const wa = page.locator('a[href^="https://wa.me/"]');
+  await expect(wa).toContainText("sai do site");
 });
 
 for (const rota of rotasAxe) {

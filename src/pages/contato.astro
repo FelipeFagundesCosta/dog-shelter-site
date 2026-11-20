@@ -8,6 +8,11 @@ const s = await lerSettings(db);
 function val(v: string | null): string {
   return v ?? "Ainda não informado";
 }
+
+function hrefInstagram(valor: string): string {
+  if (valor.startsWith("@")) return `https://instagram.com/${valor.slice(1)}`;
+  return valor;
+}
 ---
 
 <Publico title="Contato — Cão Quixote" description="Fale com a equipe do Cão Quixote.">
@@ -17,7 +22,13 @@ function val(v: string | null): string {
     <dd>
       {
         s.whatsapp_e164 ? (
-          <a href={`https://wa.me/${s.whatsapp_e164}`}>{s.whatsapp_e164}</a>
+          <a
+            href={`https://wa.me/${s.whatsapp_e164}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {s.whatsapp_e164} (sai do site)
+          </a>
         ) : (
           val(null)
         )
@@ -25,7 +36,15 @@ function val(v: string | null): string {
     </dd>
     <dt>Instagram</dt>
     <dd>
-      {s.instagram_url ? <a href={s.instagram_url}>{s.instagram_url}</a> : val(null)}
+      {
+        s.instagram_url ? (
+          <a href={hrefInstagram(s.instagram_url)} target="_blank" rel="noopener noreferrer">
+            {s.instagram_url} (sai do site)
+          </a>
+        ) : (
+          val(null)
+        )
+      }
     </dd>
     <dt>E-mail</dt>
     <dd>{s.email_publico ? <a href={`mailto:${s.email_publico}`}>{s.email_publico}</a> : val(null)}</dd>
