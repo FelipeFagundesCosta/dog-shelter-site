@@ -237,7 +237,7 @@ Projeto único na raiz: `src/`, `tests/unit/`, `tests/e2e/`, `migrations/`, `pub
 
 - [ ] T068 Criar `scripts/lighthouse.mjs` e fazer `test:e2e` chamar `node scripts/lighthouse.mjs` depois do Playwright, nas rotas e notas de plan.md (Testing)
 - [ ] T069 [P] Adicionar `tests/fixtures/capa.png` de poucos KB e usá-la nos uploads de `tests/e2e/admin-livros.spec.ts` e `tests/e2e/caes.spec.ts`
-- [ ] T070 Criar `.github/workflows/deploy.yml` como em plan.md (Deploy), sem mudar a lógica de portão de `.github/workflows/ci.yml`
+- [ ] T070 Criar `.github/workflows/deploy.yml` como em plan.md (Deploy), sem mudar a lógica de portão de `.github/workflows/ci.yml`: `workflow_run` do CI com sucesso, filtro `head_repository.full_name == github.repository` (sem forks), checkout de `head_sha`, `permissions: contents: read` (e `pull-requests: write` só no preview), `concurrency` por branch; produção só da `main` no Environment `production`; preview com `wrangler versions upload --env preview --preview-alias pr-<n>` e comentário com a URL no PR; `R2_PUBLIC_BASE_URL` por ambiente (domínio próprio em produção)
 - [ ] T071 [P] Atualizar `README.md` com os comandos locais de quickstart.md, sem copiar a spec
 - [ ] T072 Rodar `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` e `npm run test:e2e` e corrigir até os cinco passarem
 

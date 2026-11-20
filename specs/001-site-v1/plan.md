@@ -149,6 +149,9 @@ Não há Pagefind e não há deploy a cada edição. A busca é SQL na página `
 - Token da Cloudflare no secret do Environment, escopo mínimo: editar o Worker, o D1 e o R2 da conta. Não usar Global API Key.
 - Proteção da branch `main` (status check do CI obrigatório, sem push direto) é configuração manual do Felipe no GitHub; o agente não altera isso.
 - Ids de D1 e nomes de bucket entram no `wrangler.jsonc` quando a conta existir. Enquanto forem placeholder `00000000-0000-0000-0000-000000000001`, o deploy remoto deve falhar de propósito. O `--local` funciona assim mesmo.
+- **Segurança do `deploy.yml` (revisão do orquestrador)**: `workflow_run` roda no contexto do repo base, com acesso aos secrets. Como o repo é público, o job só pode rodar quando `github.event.workflow_run.head_repository.full_name == github.repository` (nunca branch de fork) e faz checkout exatamente de `github.event.workflow_run.head_sha`. `permissions: contents: read` no topo; `pull-requests: write` só no job de preview; `concurrency` por branch com `cancel-in-progress` no preview e sem cancelamento em produção. Proibido `pull_request_target`.
+- **Preview por PR**: em vez de sobrescrever um único Worker de preview, o job de preview usa `wrangler versions upload --env preview --preview-alias pr-<número>` (Preview URLs do Workers) e comenta a URL no PR. O D1 e o R2 de preview são compartilhados entre PRs (dado de teste, nunca de produção). Se a versão do Wrangler não suportar alias, cair para `wrangler deploy --env preview` e registrar no README.
+- **Acesso público ao R2**: o subdomínio `r2.dev` é limitado em taxa e a Cloudflare não o recomenda para produção. Produção usa **domínio próprio no bucket** (ex.: `midia.<dominio>`), o que exige o DNS do domínio na Cloudflare (plano Free). Preview pode usar `r2.dev`. `R2_PUBLIC_BASE_URL` muda por ambiente.
 
 ## Authentication
 
@@ -239,6 +242,8 @@ Casos de unidade e de ponta a ponta estão nas tasks e nos contratos. Lighthouse
 | Lighthouse no `astro dev` | nota falsa | o script mede o `wrangler dev` do build |
 | Ids remotos de D1 ainda não existem | deploy remoto não tem para onde ir | placeholder que falha; local segue |
 | Figma não consultado pixel a pixel | home diferente do quadro | tasks mandam abrir os três quadros e usar os tokens daqui |
+| Deploy de preview com secrets acionado por branch de fork | vazamento do token Cloudflare | `workflow_run` filtrado por `head_repository == repository`, sem `pull_request_target`, permissões mínimas |
+| `r2.dev` em produção | limite de taxa e imagens falhando | domínio próprio no bucket assim que o DNS estiver na Cloudflare |
 | Repo privado e Actions | minutos acabam se alguém religar rebuild por edição | proibido no desenho. CI de PR continua, e é pouco para este tamanho |
 
 ## Complexity Tracking
