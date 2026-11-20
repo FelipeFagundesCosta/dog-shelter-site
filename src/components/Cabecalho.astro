@@ -1,69 +1,117 @@
 ---
+import Icone from "./Icone.astro";
+import { lerSettings } from "../lib/settings";
+
+const settings = await lerSettings(Astro.locals.runtime.env.DB);
+
+const path = Astro.url.pathname;
 const links = [
-  { href: "/", label: "Início" },
-  { href: "/catalogo", label: "Catálogo" },
-  { href: "/doar-livros", label: "Doar livros" },
-  { href: "/doar", label: "Doar" },
-  { href: "/caes", label: "Cães" },
+  { href: "/catalogo", label: "A estante" },
+  { href: "/doar-livros", label: "Como doar" },
+  { href: "/caes", label: "Cães ajudados" },
   { href: "/transparencia", label: "Transparência" },
   { href: "/contato", label: "Contato" },
 ];
-const atual = Astro.url.pathname;
+
+function ativo(href: string): boolean {
+  if (href === "/") return path === "/";
+  if (href === "/doar-livros" && path.startsWith("/doar") && !path.startsWith("/doar-livros"))
+    return false;
+  return path === href || path.startsWith(`${href}/`);
+}
+
+function instagramHref(url: string): string {
+  if (url.startsWith("@")) return `https://instagram.com/${url.slice(1)}`;
+  if (url.startsWith("http")) return url;
+  return `https://instagram.com/${url}`;
+}
 ---
 
-<header class="faixa-painel">
-  <div class="container cabecalho">
-    <a href="/" class="logo-link">
-      <img src="/brand/logo.webp" alt="Cão Quixote" width="180" height="64" />
+<header class="site-cabecalho">
+  <div class="faixa-topo">
+    <span class="texto-curto">Todo livro vendido vira cuidado animal.</span>
+    <span class="texto-longo">Todo livro vendido vira cuidado para um animal comunitário.</span>
+    <div class="faixa-topo-extra">
+      <a href="/doar">Doe via PIX</a>
+      {
+        settings.instagram_url && (
+          <a
+            href={instagramHref(settings.instagram_url)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icone nome="insta" tamanho={18} cor="var(--pessego)" />{" "}
+            {settings.instagram_url} (sai do site)
+          </a>
+        )
+      }
+    </div>
+  </div>
+  <div class="barra-nav miolo">
+    <a class="marca" href="/">
+      <img src="/brand/logo.webp" alt="" width="64" height="64" />
+      <span>
+        <span class="marca-nome">Cão Quixote</span>
+        <br />
+        <span class="marca-sub">Sebo solidário</span>
+      </span>
     </a>
-    <nav aria-label="Principal">
-      <ul class="menu">
-        {
-          links.map((l) => (
-            <li>
-              <a href={l.href} aria-current={atual === l.href || (l.href !== "/" && atual.startsWith(l.href)) ? "page" : undefined}>
-                {l.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+    <button
+      type="button"
+      id="botao-menu"
+      aria-controls="menu-principal"
+      aria-expanded="false"
+      aria-label="Abrir menu"
+    >
+      <span data-menu="fechado" aria-hidden="true"><Icone nome="menu" tamanho={22} /></span>
+      <span data-menu="aberto" hidden aria-hidden="true"><Icone nome="x" tamanho={22} /></span>
+    </button>
+    <nav id="menu-principal" aria-label="Principal">
+      {
+        links.map((l) => (
+          <a href={l.href} aria-current={ativo(l.href) ? "page" : undefined}>
+            {l.label}
+          </a>
+        ))
+      }
+      <a class="nav-pix-mobile" href="/doar">Doe via PIX</a>
+      <a class="btn btn-prim nav-cta" href="/doar-livros">
+        Quero doar livros <Icone nome="heart" tamanho={18} cor="var(--branco)" />
+      </a>
     </nav>
   </div>
+  <hr class="fio" />
 </header>
 
+<script>
+  import "../scripts/menu.ts";
+</script>
+
 <style>
-  .cabecalho {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.75rem 0;
+  @media (min-width: 1024px) {
+    .nav-pix-mobile {
+      display: none;
+    }
   }
-  .logo-link {
-    text-decoration: none;
-  }
-  .logo-link img {
-    display: block;
-    height: 64px;
-    width: auto;
-  }
-  .menu {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    font-family: var(--fonte-ui);
-    font-weight: 700;
-  }
-  .menu a {
-    color: var(--creme);
-    text-decoration: underline;
-  }
-  .menu a[aria-current="page"] {
-    color: var(--dourado);
+  @media (max-width: 1023px) {
+    .barra-nav {
+      flex-wrap: wrap;
+    }
+    #menu-principal.aberto {
+      background: var(--creme);
+      padding: 12px 0;
+    }
+    .nav-pix-mobile {
+      border-bottom: 1px solid var(--marinho);
+      padding: 12px 0;
+      text-decoration: none;
+      color: var(--marinho);
+      font-family: var(--fonte-ui);
+      font-weight: 700;
+    }
+    .nav-cta {
+      width: 100%;
+      justify-content: center;
+    }
   }
 </style>
