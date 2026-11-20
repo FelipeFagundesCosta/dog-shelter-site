@@ -49,9 +49,9 @@ Projeto único na raiz: `src/`, `tests/unit/`, `tests/e2e/`, `migrations/`, `pub
 - [ ] T016 [P] Criar `src/lib/pix.ts` e `tests/unit/pix.test.ts` travando o vetor de contracts/pix.md e a ausência da tag 54
 - [ ] T017 [P] Criar `src/lib/whatsapp.ts` e `tests/unit/whatsapp.test.ts` para a URL `wa.me` e a mensagem de contracts/http.md
 - [ ] T018 [P] Criar `src/lib/auditoria.ts` com `registrar` recebendo o batch do D1, sem gravar senha, hash ou token
-- [ ] T019 Criar `src/middleware.ts` com os cabeçalhos de contracts/http.md, carga da sessão e cache só quando `AMBIENTE=producao`
+- [ ] T019 Criar `src/middleware.ts` com os cabeçalhos de contracts/http.md, carga da sessão e cache só quando `AMBIENTE=producao`; a decisão de cachear fica numa função pura coberta por `tests/unit/cache.test.ts`
 - [ ] T020 [P] Criar `src/styles/global.css` com os tokens e as regras de contraste de plan.md (Visual design)
-- [ ] T021 Criar `src/layouts/Publico.astro`, `src/components/Cabecalho.astro`, `src/components/Rodape.astro` e `src/components/Pular.astro`, importando `@fontsource/lilita-one`, `@fontsource/alegreya` e `@fontsource/nunito`
+- [ ] T021 Criar `src/layouts/Publico.astro`, `src/components/Cabecalho.astro`, `src/components/Rodape.astro` e `src/components/Pular.astro`, importando `@fontsource/lilita-one`, `@fontsource/alegreya` e `@fontsource/nunito`, com `<title>`, meta description e Open Graph de contracts/http.md em cada página que usa o layout
 - [ ] T022 [P] Criar `src/layouts/Admin.astro` com `no-store` e sem link no menu público
 - [ ] T023 Criar `scripts/seed-admin.mjs` conforme contracts/auth.md, reutilizando `src/lib/auth/password.ts`
 - [ ] T024 [P] Criar `src/pages/404.astro` com um `h1` e link para `/`
@@ -69,7 +69,7 @@ Projeto único na raiz: `src/`, `tests/unit/`, `tests/e2e/`, `migrations/`, `pub
 
 ### Tests for User Story 1
 
-- [ ] T026 [P] [US1] Criar `tests/e2e/home-contato.spec.ts` cobrindo `lang`, um `h1`, menu, contato vazio, e axe sem serious/critical em `/`, `/contato`, `/privacidade` e `/admin/login`
+- [ ] T026 [P] [US1] Criar `tests/e2e/home-contato.spec.ts` cobrindo `lang`, um `h1`, menu, contato vazio, e axe sem serious/critical em `/`, `/contato`, `/doar-livros`, `/doar`, `/catalogo`, `/caes`, `/transparencia`, `/privacidade` e `/admin/login`
 
 ### Implementation for User Story 1
 
@@ -114,7 +114,7 @@ Projeto único na raiz: `src/`, `tests/unit/`, `tests/e2e/`, `migrations/`, `pub
 
 ### Tests for User Story 3
 
-- [ ] T039 [P] [US3] Criar `tests/e2e/admin-livros.spec.ts` para a frase "E-mail ou senha inválidos.", redirect anônimo, criação com `tests/fixtures/capa.png`, mudança de status visível no próximo GET e exclusão só com `confirmar=sim`
+- [ ] T039 [P] [US3] Criar `tests/e2e/admin-livros.spec.ts` para a frase "E-mail ou senha inválidos.", redirect anônimo, POST sem `csrf` respondendo 403, criação com `tests/fixtures/capa.png`, mudança de status visível no próximo GET e exclusão só com `confirmar=sim`
 
 ### Implementation for User Story 3
 
