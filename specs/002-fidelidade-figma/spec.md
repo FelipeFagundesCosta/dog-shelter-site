@@ -1,0 +1,217 @@
+# Feature Specification: Fidelidade estrita ao pôster vintage
+
+**Feature Branch**: `002-fidelidade-figma`
+
+**Created**: 2026-11-20
+
+**Status**: Draft
+
+**Input**: User description: "Levar todas as páginas públicas e do admin do Cão Quixote à fidelidade estrita com a Opção A Pôster vintage (referência em design/), sem perder funcionalidade, rotas ou dados de exemplo já publicados."
+
+## Clarifications
+
+### Session 2026-11-20
+
+Respostas decididas pelo analista neste ciclo (não havia pessoa disponível para escolher). Cada uma já está refletida nos requisitos e nas premissas.
+
+- Q: De onde vêm os quatro números da faixa de impacto se o site não guarda "livros vendidos", "arrecadados", "animais atendidos" nem "castrações pagas"? → A: São calculados do que já existe, sem coluna nova: livros vendidos = quantidade de livros com status vendido; arrecadados = soma dos preços desses livros; animais atendidos = quantidade de cães publicados; castrações pagas = quantidade de lançamentos de transparência na categoria castração. Zero aparece como zero. Os números 412, R$ 3.480, 37 e 18 do cartaz são só ilustração e não podem ser exibidos no lugar do cálculo (FR-008).
+- Q: Os três passos e as listas "aceita / não aceita" da home copiam o texto do cartaz ou o que a equipe gravou? → A: A forma é a do cartaz (cartões numerados e duas caixas). O texto é o que está em "como doar" no painel, uma linha por item. Se a equipe ainda não publicou o conjunto completo, a seção mostra o aviso já existente e não inventa os passos do cartaz (FR-010).
+- Q: O cartão do cão mostra um valor em reais à direita, mas o cadastro só tem o texto "o que a renda custeou". O que aparece? → A: Só esse texto, sob o rótulo "O sebo custeou". Não se inventa um valor em reais (FR-011).
+- Q: O cartaz filtra o estado em três opções ("Marcas de uso") e tem um atalho "Clássicos". O catálogo de hoje tem quatro estados e os gêneros vêm dos livros publicados. O que prevalece? → A: Continuam os quatro estados e os mesmos parâmetros de endereço (gênero, estado, preço mínimo, preço máximo, disponibilidade, busca e página). "Marcas de uso" é só o visual das etiquetas Regular e Gasto. O atalho "Clássicos" só aparece se existir livro publicado nesse gênero (FR-016, FR-018).
+- Q: O link "Doe via PIX" cabe na faixa do topo no celular sem estourar a altura do cabeçalho? → A: Em largura de computador (1024 px ou mais) o link fica na faixa do topo, ao lado do Instagram. Abaixo disso a faixa fica numa linha só com o texto curto, e "Doe via PIX" entra no menu aberto, no rodapé e na seção de transparência. O cabeçalho fechado, com a faixa, mede no máximo 140 px (FR-003, FR-005).
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Chegar e se orientar pelo pôster (Priority: P1)
+
+Uma pessoa abre qualquer página pública e reconhece na hora o cartaz do Cão Quixote: faixa marinho no topo, marca com o logo, os cinco caminhos e o botão de doar livros, fio sob a navegação e rodapé marinho com contato. No celular o cabeçalho cabe numa linha e um botão abre o menu.
+
+**Why this priority**: Sem essa casca, home e catálogo não passam na comparação com a referência, e o celular hoje quebra o menu em duas linhas.
+
+**Independent Test**: Abrir Contato em 1440 px e em 390 px. No largo, os cinco links e "Quero doar livros" estão visíveis sem abrir nada. No estreito, o cabeçalho fechado tem no máximo 140 px de altura, nenhum link do menu aparece, e o botão abre e fecha a lista.
+
+**Acceptance Scenarios**:
+
+1. **Given** uma página pública em 1440 px, **When** a visitante olha o topo, **Then** vê a frase "Todo livro vendido vira cuidado para um animal comunitário.", o Instagram somente se houver endereço cadastrado, o link "Doe via PIX" para `/doar`, o logo, "CÃO QUIXOTE" e "SEBO SOLIDÁRIO", os links "A estante", "Como doar", "Cães ajudados", "Transparência" e "Contato", e o botão "Quero doar livros".
+2. **Given** a mesma página abaixo de 1024 px com o menu fechado, **When** a visitante olha o topo, **Then** a faixa diz "Todo livro vendido vira cuidado animal.", o logo e o nome cabem na mesma linha do botão de menu, e a altura do cabeçalho inteiro é de no máximo 140 px.
+3. **Given** o menu fechado abaixo de 1024 px, **When** a visitante aciona o botão, **Then** ele anuncia "Fechar menu", a lista mostra os cinco links, "Doe via PIX" e "Quero doar livros" em largura total, e Esc, o botão ou um link fecham o painel. Com o menu fechado o botão anuncia "Abrir menu".
+4. **Given** a página "A estante", **When** a visitante observa a navegação, **Then** "A estante" é o item ativo (marca-texto) e os demais não são.
+5. **Given** qualquer página pública, **When** a visitante chega ao fim, **Then** o rodapé marinho mostra a marca, o texto do sebo, o bloco "CONTATO" só com os dados que existem e a linha de copyright com o link Privacidade.
+6. **Given** um campo de contato vazio, **When** a visitante está fora da página Contato, **Then** o rodapé e a faixa não inventam telefone, @ ou endereço e não repetem a frase "Ainda não informado".
+
+---
+
+### User Story 2 - Ler a home como o cartaz (Priority: P1)
+
+A visitante abre a página inicial e percorre, nesta ordem, o hero em forma de pôster, os quatro números de impacto, a estante com livros de verdade, como doar, os cães publicados, para onde vai o dinheiro, a chamada do WhatsApp e o rodapé. No computador o hero parece o recorte da referência; no celular a mesma história empilha numa coluna.
+
+**Why this priority**: A home é a página que o Felipe comparou com o Figma e a que hoje menos se parece com a escolha dele.
+
+**Independent Test**: Com os dados de exemplo publicados, abrir `/` em 1440 px e em 390 px e conferir a ordem das seções, o título do hero, quatro livros disponíveis mais recentes, três cães publicados e números que batem com o cálculo da clarificação — não com 412 ou R$ 3.480.
+
+**Acceptance Scenarios**:
+
+1. **Given** a home no computador, **When** a visitante lê o hero, **Then** o único título principal é "SEUS LIVROS PARADOS PODEM SER MAIS ÚTEIS DO QUE VOCÊ IMAGINA!" em caixa-alta, enorme e centralizado, com traços laranja dos dois lados, um fio grosso abaixo, a chamada "Aqui você doa, a gente vende e algum animal comunitário se beneficia!", a frase "Todo dinheiro arrecadado vira" e o marca-texto "alimentação, castração, medicação & cuidados básicos!", os botões "Ver a estante" e "Como doar", e o painel escuro com o cão leitor.
+2. **Given** a home no celular, **When** a visitante lê o mesmo hero, **Then** o título cabe na largura, os botões ocupam a largura útil e o painel do cão vem abaixo do texto, sem rolagem horizontal.
+3. **Given** livros e cães de exemplo publicados, **When** a visitante vê "Na estante agora" e "Cães que estamos ajudando", **Then** aparecem até quatro livros disponíveis mais recentes e até três cães publicados, com título, autor ou história e preço ou custeio vindos do cadastro. Foto existente substitui o bloco colorido ou o espaço "foto do cão".
+4. **Given** nenhum livro vendido e nenhum lançamento de castração, **When** a visitante lê o impacto, **Then** vê 0 livros vendidos, R$ 0,00 arrecadados, a quantidade real de cães publicados e 0 castrações pagas.
+5. **Given** lançamentos de transparência em mais de um mês, **When** a visitante lê "Para onde vai cada real", **Then** o valor grande e as barras são do mês mais recente, cada categoria com a parte dela nesse mês, e o botão leva à página de transparência com o nome desse mês.
+6. **Given** WhatsApp cadastrado, **When** a visitante aciona "Chamar no WhatsApp", **Then** abre a conversa no número cadastrado e o nome do link avisa que sai do site. Sem número, o botão não aponta para um telefone inventado.
+7. **Given** orientações de doação ainda incompletas no painel, **When** a visitante chega em "Como doar seus livros", **Then** lê que a equipe ainda vai publicar as orientações, e não os passos fictícios do cartaz.
+
+---
+
+### User Story 3 - Procurar um livro na estante (Priority: P1)
+
+A visitante abre "A estante", busca, filtra e ordena sem perder o que o endereço já sabia fazer, e vê os livros em cartões de pôster. No celular os filtros cabem atrás de "Filtrar" e cada livro vira uma linha.
+
+**Why this priority**: É a segunda tela com mockup e o único lugar em que a pessoa escolhe um livro para reservar.
+
+**Independent Test**: Abrir `/catalogo?q=quixote`, `/catalogo?preco_min=10&preco_max=30&disponibilidade=todos` e a ficha de um livro disponível e de um reservado. A busca sem acento, a faixa de preço e a ausência do botão de reserva no livro reservado continuam valendo, agora com a aparência do cartaz.
+
+**Acceptance Scenarios**:
+
+1. **Given** a estante no computador, **When** a visitante chega, **Then** vê o sobretítulo "Livros disponíveis para compra", o título "A ESTANTE", a busca em pílula "Buscar por título, autor ou gênero", a contagem real de títulos do filtro atual, o painel "Filtrar", atalhos, "Ordenar: mais recentes", a grade de cartões e a paginação em círculos.
+2. **Given** um endereço com busca, gênero, estado, preços, disponibilidade e página, **When** a página abre, **Then** o resultado é o mesmo de antes dessa reforma para esses parâmetros. "Disponíveis" continua sendo o padrão quando a disponibilidade não vem no endereço.
+3. **Given** a estante abaixo de 768 px, **When** a visitante ainda não abriu os filtros, **Then** eles estão recolhidos sob "Filtrar", a busca ocupa a largura e os livros aparecem em linhas com capa pequena, título, autor, estado, preço e um botão redondo de reservar.
+4. **Given** um livro disponível e WhatsApp cadastrado, **When** a visitante aciona Reservar no cartão ou "Reservar no WhatsApp" na ficha, **Then** a conversa leva título, autor e código, e o nome do link avisa que sai do site. Livro reservado ou vendido não oferece reserva.
+5. **Given** mais títulos do que cabem numa página, **When** a visitante avança, **Then** a página seguinte conserva busca, filtros e ordenação, e o círculo da página atual se distingue dos outros.
+6. **Given** um gênero "Clássicos" que não existe nos livros publicados, **When** a visitante olha os atalhos, **Then** não há um atalho que filtre esse gênero. "Todos", "Novidades" e "Até R$ 20" existem.
+
+---
+
+### User Story 4 - Percorrer o restante do site público (Priority: P2)
+
+Quem abre a ficha do livro, a lista e a ficha do cão, como doar livros, doar via PIX, contato, transparência, privacidade ou uma página inexistente encontra a mesma língua visual: sobretítulo com pata, título em caixa-alta, cartões com borda marinho, botões em pílula e campos que não parecem o controle cru do navegador.
+
+**Why this priority**: Essas páginas não têm mockup próprio, mas o avaliador visual as compara com as regras da referência. A função de cada uma já existe e não pode mudar.
+
+**Independent Test**: Abrir cada endereço público, inclusive um caminho inexistente, em 390 px e em 1440 px. Há um único título principal, nenhum controle com cara de navegador, o PIX continua gerando o mesmo código e o contato sem dado continua dizendo "Ainda não informado" quatro vezes quando só o WhatsApp está preenchido.
+
+**Acceptance Scenarios**:
+
+1. **Given** a ficha de um livro sem foto, **When** a visitante a abre, **Then** vê a capa colorida com título e autor, gênero, estado, preço e, se puder reservar, "Reservar no WhatsApp", mais um resumo de como comprar.
+2. **Given** a lista de cães, **When** a visitante a abre, **Then** a faixa escura ocupa a área principal, com os cães publicados em cartões. A ficha de um cão mostra a foto ou o espaço "foto do cão", a história, o que a renda custeou e os caminhos "Ajude com PIX" e "Doe livros".
+3. **Given** as orientações de doação publicadas numa linha cada, **When** a visitante abre como doar livros, **Then** vê um cartão por linha de passo, as listas do que aceita e do que não aceita, o ponto de coleta e o horário cadastrados, e a chamada do WhatsApp.
+4. **Given** a doação por PIX já configurada, **When** a visitante copia a chave ou o código, **Then** o código copiável é o mesmo de antes, o botão passa a "Copiado!" de forma anunciada, e um cartão escuro mostra o destino do dinheiro do mês mais recente.
+5. **Given** contato com só o WhatsApp preenchido, **When** a visitante abre Contato, **Then** o conteúdo principal mostra "Ainda não informado" nos quatro campos vazios, e o WhatsApp avisa que sai do site.
+6. **Given** a transparência com os meses de exemplo, **When** a visitante a abre, **Then** cada mês tem total e barras por categoria, junho de 2025 continua somando o que já somava, e um mês sem lançamentos não aparece.
+7. **Given** um endereço que não existe, **When** a visitante cai na página de erro, **Then** vê o cão leitor, um título de página não encontrada e os caminhos "Ver a estante" e "Voltar ao início", com resposta de página inexistente.
+
+---
+
+### User Story 5 - Operar o painel com a mesma marca (Priority: P2)
+
+Quem entra no painel vê topo marinho, navegação da equipe e formulários, tabelas e botões no padrão pílula — inclusive Desativar, Reativar e Senha temporária na Equipe. Nada volta à fonte e ao cinza cru do navegador.
+
+**Why this priority**: A página Equipe é o exemplo explícito do que hoje falha, e o avaliador percorre o admin inteiro depois do login.
+
+**Independent Test**: Entrar com a conta de teste, abrir Equipe e acionar os mesmos botões de criar, desativar e proteger o último acesso. Os botões são pílulas da marca, e a mensagem de último acesso ativo continua aparecendo.
+
+**Acceptance Scenarios**:
+
+1. **Given** a tela de entrada, **When** a pessoa da equipe a abre, **Then** vê um cartão central com a marca, o título "ENTRAR", e-mail, senha e o botão "Entrar" em largura total, sem campo com borda padrão do navegador.
+2. **Given** uma sessão válida no computador, **When** a pessoa percorre o painel, **Then** o topo mostra logo, "PAINEL", o e-mail dela e "Sair", e a lateral lista Livros, Cães, Transparência, Equipe, Configurações e Histórico, com o item da página em marca-texto.
+3. **Given** a mesma sessão no celular, **When** a pessoa abre a navegação, **Then** os mesmos destinos aparecem num disclosure, e o conteúdo continua utilizável.
+4. **Given** a página Equipe, **When** a pessoa olha as ações, **Then** Criar é botão primário, Desativar é pílula de ação destrutiva, Reativar e Senha temporária são pílulas, e a senha temporária mostrada uma vez continua legível numa caixa de sucesso.
+5. **Given** qualquer formulário do painel (livros, cães, transparência, configurações, senha, exclusão), **When** a pessoa lê rótulos, campos, listas e botões, **Then** todos seguem o padrão de campo e de pílula, e a mensagem de erro usa a cor de tinta laranja com ícone.
+6. **Given** o histórico e as listas, **When** a pessoa lê a tabela, **Then** o cabeçalho é pequeno e em caixa-alta, as linhas se separam por fio, e o miolo fica num cartão claro.
+
+---
+
+### Edge Cases
+
+- Nenhum livro, nenhum cão ou nenhum mês de transparência: a seção existe, com uma frase no visual do pôster, sem número fictício e sem caixa vazia bege.
+- Livro sem foto: capa colorida estável para aquele código (o mesmo código produz sempre a mesma cor), título e autor legíveis. As cores permitidas da capa são as oito da referência, mais o texto creme ou marinho conforme a clarificação de contraste da própria referência.
+- Cão sem foto: retângulo papel, pata e o texto "foto do cão". Com foto, a imagem cobre o retângulo.
+- Título muito longo na capa: o texto quebra dentro da capa e não empurra a página para o lado.
+- Faixa de preço no endereço que não coincide com "Até R$ 15", "R$ 15–30" ou "Acima de R$ 30": o filtro continua valendo e nenhuma das três opções parece escolhida.
+- Ordenação ausente no endereço: a lista segue do livro mais recente para o mais antigo, como hoje.
+- Uma única linha em "passos", "aceitos" ou "recusados": um único cartão ou um único item, não três passos inventados.
+- Menu aberto e a janela alargada até 1024 px ou mais: os links voltam à barra horizontal e o botão de menu some, sem prender o teclado.
+- Instagram ou WhatsApp ausente: o ícone correspondente não aponta para um perfil ou número de exemplo do cartaz.
+- Último acesso ativo da equipe: Desativar continua recusado com a mesma frase de hoje.
+- Livro não publicado ou código inexistente: a ficha responde como página inexistente.
+- Cão não publicado: a ficha pública responde como página inexistente.
+- Cópia do PIX sem permissão do navegador: a pessoa ainda consegue selecionar o código no campo, como hoje.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: Toda página pública exibe faixa do topo, navegação e rodapé descritos na User Story 1, nas medidas e nas cores da referência `design/design-spec.md` (seções 1, 2 e 4). Páginas sem desenho próprio usam os mesmos componentes, não um visual genérico.
+- **FR-002**: Os destinos públicos permanecem os de hoje: A estante `/catalogo`, Como doar `/doar-livros`, Cães ajudados `/caes`, Transparência `/transparencia`, Contato `/contato`, Quero doar livros e Como doar `/doar-livros`, Ver a estante `/catalogo`, ficha `/catalogo/<código>`, cão `/caes/<slug>`, PIX `/doar`, privacidade `/privacidade`. Nenhum endereço muda.
+- **FR-003**: "Doe via PIX" aponta para `/doar` e está visível na faixa do topo em 1024 px ou mais, no menu aberto abaixo disso, no rodapé e na área de transparência da home.
+- **FR-004**: Abaixo de 1024 px o menu é um botão dentro do cabeçalho, com `aria-controls` na navegação e `aria-expanded` verdadeiro ou falso. O rótulo acessível alterna entre "Abrir menu" e "Fechar menu". Esc fecha. Clique num link fecha. Com o menu fechado, os links da navegação não ficam visíveis.
+- **FR-005**: Em 1024 px ou mais a navegação horizontal fica visível e o botão de menu não. Abaixo de 1024 px, com o menu fechado, o cabeçalho (faixa mais barra) tem no máximo 140 px de altura e uma única linha de marca mais botão. Em 390, 768 e 1440 px nenhuma página da lista de rotas da referência rola na horizontal.
+- **FR-006**: O item da navegação da página atual usa marca-texto. Início não é um item. `/doar` não marca "Como doar". A ficha de um livro marca "A estante"; a ficha de um cão marca "Cães ajudados".
+- **FR-007**: A home segue a ordem e os textos fixos da referência (hero, impacto, estante, como doar, cães, transparência, megafone, rodapé), com o título principal único citado na User Story 2. O cão leitor é a imagem já publicada, com largura e altura declaradas, carregada com prioridade só nesse hero. As demais imagens da página esperam.
+- **FR-008**: Os quatro indicadores da home são só os cálculos da clarificação, formatados em português (preço em reais). A legenda "dado de exemplo" e os números desenhados no cartaz não são conteúdo.
+- **FR-009**: "Na estante agora" lista até quatro livros publicados e disponíveis, do código mais alto para o mais baixo. "Cães que estamos ajudando" lista até três cães publicados, na ordem já usada na lista de cães. No celular os livros viram linhas; os cães podem deslizar um a um, com um ponto por cão, sem biblioteca de carrossel.
+- **FR-010**: Passos, aceitos, recusados e entrega vêm dos quatro textos do painel. Cada linha não vazia de passos vira um cartão numerado 01, 02, 03… Aceitos e recusados viram itens das duas caixas. Entrega (ponto de coleta e horário, quando existirem) aparece no bloco de contato. Conjunto incompleto mantém o aviso "As orientações para doação de livros ainda serão publicadas pela equipe."
+- **FR-011**: O cartão e a ficha do cão mostram o texto "o que a renda custeou" sob "O sebo custeou" e não exibem um valor em reais que não está no cadastro. A lista de cães continua levando à ficha.
+- **FR-012**: O bloco "Para onde vai cada real" e o cartão escuro do PIX usam o mês de transparência mais recente. O total é a soma daquele mês. Cada categoria presente na referência de categorias (alimentação, castração, medicamentos, cuidados básicos, outros) vira uma barra com a porcentagem inteira da sua soma sobre o total do mês. Categorias sem valor naquele mês não aparecem. Sem nenhum mês, o bloco avisa que ainda não há lançamentos, com a frase já usada na transparência quando couber.
+- **FR-013**: "Chamar no WhatsApp" e "Reservar" usam o número cadastrado. Todo link que sai do site inclui, no nome acessível, o aviso de que sai do site. O aviso pode ser só para leitor de tela quando o cartaz não tem espaço, mas o texto do elemento precisa contê-lo.
+- **FR-014**: Contato, rodapé, faixa e PIX não preenchem vazio com os exemplos do cartaz (`@caoquixote.sebo`, telefone 00000, "Rua Exemplo", "outubro", "128 títulos"). A página Contato, no miolo, continua mostrando "Ainda não informado" por campo vazio.
+- **FR-015**: A estante no computador segue o mockup: título "A ESTANTE", busca em pílula, painel de filtros, atalhos, ordenação, grade de três colunas, paginação em círculos de 44 px e a faixa "Como comprar". A frase de contagem usa o total do filtro, não um número fixo.
+- **FR-016**: Os parâmetros `q`, `genero`, `conservacao`, `preco_min`, `preco_max`, `disponibilidade` e `pagina` significam o que significam hoje, inclusive o padrão "disponíveis" e 24 livros por página. O painel mostra gênero (Todos mais os gêneros publicados), estado (Qualquer, Ótimo, Bom, Regular, Gasto), preço nas três faixas do cartaz e disponibilidade (Disponíveis, Reservados, Vendidos, Todos). A disponibilidade entra no mesmo visual de filtro mesmo sem estar desenhada no mockup, porque já é parte da estante.
+- **FR-017**: As três faixas de preço ajustam `preco_min` e `preco_max` (até 15; de 15 a 30; acima de 30) e preservam o restante do endereço. Um intervalo que não seja uma dessas faixas continua filtrando.
+- **FR-018**: Os atalhos "Todos" (limpa a estante), "Novidades" (mais recentes, só disponíveis) e "Até R$ 20" (`preco_max=20`) existem. "Clássicos" só existe se houver livro publicado com esse gênero. O atalho ativo é o que corresponde ao endereço atual.
+- **FR-019**: A ordenação ganha o parâmetro opcional `ordem`, com padrão `recentes` (código decrescente, igual a hoje). Também existem menor preço, maior preço e título de A a Z. O controle não pode parecer uma lista nativa sem estilo.
+- **FR-020**: O cartão de livro mostra capa ou foto, etiqueta de estado (Ótimo, Bom, Regular ou Gasto, com o visual da referência; Regular e Gasto usam o par creme e boina), título, autor, fio, preço e Reservar quando a reserva for possível. A paginação conserva todos os parâmetros, inclusive `ordem`.
+- **FR-021**: Abaixo de 768 px os filtros nascem recolhidos num disclosure "Filtrar" que funciona sem script. Em 1024 px ou mais o painel fica aberto. A estante entre 768 e 1023 px usa duas colunas de cartões e o menu móvel.
+- **FR-022**: Reservar não altera status, estoque nem preço. A mensagem da conversa continua levando título, autor e código. Livro que não está disponível não mostra reserva.
+- **FR-023**: Capa sem foto usa uma das oito cores da referência, escolhida só pelo código do livro, de forma estável. Sobre a capa dourada o texto é marinho. Sobre as outras, o título é creme; o autor é pêssego nas capas escuras e creme nas capas laranja em que o pêssego não tem contraste. Foto real, quando existe, cobre a capa com a imagem inteira recortada, e o texto alternativo continua "Capa do livro {título}".
+- **FR-024**: Foto de cão ausente usa o placeholder papel com pata e "foto do cão". Foto presente usa o texto alternativo "Foto de {nome}".
+- **FR-025**: A ficha do livro, a lista e a ficha do cão, como doar, PIX, contato, transparência, privacidade e a página inexistente seguem a seção 3 da referência (páginas sem mockup). Privacidade conserva o texto atual. A página inexistente conserva o status de não encontrado.
+- **FR-026**: O PIX conserva o código, o QR em endereço próprio (não embutido na página como dado enorme), a cópia anunciada e a regra de não incluir valor no payload. O botão visível é "Copiar código PIX" e, depois de copiar, "Copiado!".
+- **FR-027**: O painel inteiro (entrada, início, livros e ficha e exclusão, cães e ficha e exclusão, transparência, equipe, configurações, histórico e troca de senha) usa a marca da User Story 5. O logo do topo leva ao início do painel. "Sair" continua encerrando a sessão. Há um único título principal por página; "PAINEL" não é esse título.
+- **FR-028**: Todo botão do painel e do site público é pílula (primário laranja, marinho ou fantasma). Ação destrutiva é fantasma com borda e texto na cor de tinta laranja. Não resta botão, campo, lista ou caixa de marcação com a aparência padrão do navegador.
+- **FR-029**: Sucesso no painel é caixa escura com texto pêssego. Erro é texto e borda na cor de tinta laranja, com ícone. As frases de erro já existentes (senha inválida, último acesso ativo, CSRF recusado) não mudam de sentido.
+- **FR-030**: As únicas cores de texto, fundo e borda visíveis são as da referência, mais as oito cores de capa. As únicas famílias de letra são Lilita One, Alegreya e Nunito, com o peso extra-negrito da Nunito e o itálico da Alegreya disponíveis. Vale o desvio aceito da referência: rótulo branco sobre laranja em 19 px, ou laranja escuro com rótulo em 16 px; texto laranja pequeno na cor de tinta; marca-texto com laranja escuro.
+- **FR-031**: O site continua em português do Brasil, com um título principal por página, caminho para pular ao conteúdo, foco visível, rótulos nos campos e contraste no nível AA, respeitando os desvios aceitos da referência. Alvos de toque no celular têm pelo menos 44 px.
+- **FR-032**: As páginas iniciais, a estante e o contato continuam dentro da meta de qualidade já exigida (desempenho, acessibilidade, boas práticas e SEO). Imagens têm tamanho declarado. Não se acrescenta script além do menu e da cópia do PIX, e o menu ainda deixa os destinos alcançáveis se o script não rodar (lista visível nesse caso).
+- **FR-033**: Busca, filtros, reserva, PIX, cães, transparência, login, equipe, último administrador e página inexistente continuam cobertos por testes automatizados. Teste que citava o rótulo antigo ("Catálogo", "Reservar pelo WhatsApp", lista nativa de gênero, títulos "Passos/Aceitos/Recusados/Entrega") passa a citar o rótulo novo e segue verificando o mesmo comportamento, incluindo a soma de junho de 2025 e os quatro "Ainda não informado" no miolo do contato.
+- **FR-034**: Um teste automático de fidelidade, nas larguras 390, 768 e 1440, percorre as rotas principais e confirma: sem rolagem horizontal; cor de texto, fundo e borda só da paleta; família só das três fontes; menu móvel abre, fecha e responde ao Esc com `aria-expanded`; navegação do computador visível em 1024 px ou mais.
+- **FR-035**: Nada desta feature altera o modelo de autenticação, o esquema das tabelas, segredos, deploy ou a pipeline de publicação. Dados continuam de exemplo. Reserva continua sem pagamento. Não se cria coluna para os indicadores da home.
+
+### Key Entities *(include if feature involves data)*
+
+- **Indicador de impacto**: número mostrado na home, não gravado. Livros vendidos, arrecadados, animais atendidos e castrações pagas, com as regras da clarificação.
+- **Capa gerada**: apresentação visual de um livro sem foto. Cor estável a partir do código; título e autor por cima. Some quando há foto.
+- **Placeholder do cão**: apresentação visual quando não há foto. Some quando há foto.
+- **Mês de transparência**: agrupamento já existente de lançamentos por ano e mês. A home e o PIX mostram só o mais recente; a página de transparência mostra todos.
+- **Orientação de doação**: os quatro textos já editáveis no painel (passos, aceitos, recusados, entrega). A exibição nova só muda a forma, não o armazenamento.
+- **Atalho da estante** e **ordenação**: preferências de leitura do catálogo. A ordenação pode ir no endereço; não é uma coluna nova.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: Uma pessoa que compara a home em tela larga com o cartaz desktop e em tela de 390 px com o cartaz mobile encontra as mesmas seções, na mesma ordem, com o mesmo papel tipográfico (título gigante, sobretítulo, marca-texto, pílulas).
+- **SC-002**: Uma pessoa que compara a estante em tela larga com o cartaz do catálogo encontra título enorme, busca em pílula, filtros em painel, grade de cartões e paginação em círculos, e ainda consegue achar "Quixote" sem acento e um livro pela faixa de preço que já funcionava.
+- **SC-003**: Em 390, 768 e 1440 px, cada página pública e cada página do painel listada na referência abre sem rolagem horizontal.
+- **SC-004**: Uma pessoa só com teclado abre e fecha o menu no celular, alcança "Quero doar livros", fecha com Esc e percorre o disclosure de filtros da estante.
+- **SC-005**: Com os dados de exemplo da home (não os da suíte automática), os quatro indicadores não são 412, R$ 3.480, 37 e 18, e coincidem com uma contagem manual dos livros vendidos, da soma desses preços, dos cães publicados e dos lançamentos de castração.
+- **SC-006**: Os fluxos que já estavam prontos (buscar, filtrar preço, reservar o disponível, não reservar o reservado, copiar o PIX, login, criar e desativar pessoa da equipe, impedir desativar o último acesso, abrir o cão publicado) completam sem mudança de regra.
+- **SC-007**: Nas páginas principais, texto, fundo e borda visíveis usam somente a paleta aprovada, e o texto usa somente Lilita One, Alegreya ou Nunito. Nenhum botão da Equipe aparece em fonte genérica sem pílula.
+- **SC-008**: A leitura automática de acessibilidade das rotas já avaliadas não aponta falha grave ou crítica, e a medição de qualidade das três páginas já medidas permanece em pelo menos 90 em cada categoria.
+- **SC-009**: A visitante entende a causa no primeiro olhar da home: alimentação, castração, medicação e cuidados básicos aparecem no marca-texto, e o caminho até a estante, a doação de livros, o PIX, os cães, a transparência e o contato está visível no computador sem abrir menu.
+
+## Assumptions
+
+- A referência visual é a pasta `design/` desta branch (spec escrita, imagens, script do Figma e lista de rotas). Onde o script e a spec escrita divergem em cor de texto pequeno, valem os desvios aceitos da spec escrita (tinta laranja e marca-texto em laranja escuro).
+- A base de código e de dados é a da entrega anterior, já funcional. Esta feature não republica conteúdo real nem troca a pilha.
+- A branch parte do estado atual dessa entrega, não de uma linha principal que ainda não a contém.
+- O chip "exemplo" desenhado nos cartões do Figma é anotação do mockup, não um campo. Não será renderizado.
+- O mês "outubro" e o total "R$ 3.480" do cartaz são anotação. O mês e o total mostrados são os do lançamento mais recente.
+- A home mostra quatro livros em qualquer largura; o frame mobile do Figma corta em três por altura de prancheta. Quatro linhas no celular são o comportamento esperado.
+- A lista de cães no celular é uma faixa com rolagem lateral nativa, um cartão visível por vez e um ponto por cão. Os pontos podem ser âncoras. Não há biblioteca de carrossel.
+- Há um parâmetro novo e opcional, `ordem`. Ausente, o resultado é idêntico ao de hoje.
+- O grupo "Disponibilidade" entra no painel de filtros para não apagar uma capacidade atual que o mockup não desenhou.
+- O rodapé inclui o link Privacidade na linha de copyright, além do que o cartaz desenha, porque a página de privacidade precisa continuar descoberta.
+- Ícones são os desenhos já descritos no script da referência (pata, livro, coração, lupa, conversa, funil, megafone e os de contato e de categoria), embutidos na página, sem pacote novo de ícones.
+- O disclosure de filtros usa o elemento nativo de detalhes, para funcionar sem script. O menu precisa de um script mínimo porque a referência exige um botão com estado expandido; sem script, a navegação permanece visível.
+- "Sair", criar pessoa, desativar, reativar e senha temporária conservam o método e os nomes de campo atuais, mudando só a apresentação.
+- A conta, a senha e os livros da suíte automática não são alterados. O seed de exemplo pode ganhar quebras de linha nas orientações de doação para a home de desenvolvimento mostrar três passos; a suíte automática continua com os textos curtos de hoje e a interface mostra uma linha cada.
+- Não se adiciona dependência nova. Os arquivos de fonte extra-negrito e itálico já estão no pacote de fontes instalado.

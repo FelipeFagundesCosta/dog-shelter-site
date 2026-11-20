@@ -1,0 +1,15 @@
+# Candidate Pool
+
+Dedup key: source + topic. One row per candidate, append-only IDs (C001, C002…).
+Status: `new` → `inspected` → `curated:<E-id>` | `discarded(<reason>)`.
+
+| ID | Source | Type | Topic | Status | First seen |
+|----|--------|------|-------|--------|------------|
+| C001 | node_modules/@fontsource/nunito/800.css | file | fonte 800 | curated:E001 | 2026-11-20 |
+| C002 | node_modules/@fontsource/alegreya/400-italic.css | file | itálico | curated:E002 | 2026-11-20 |
+| C003 | src/lib/catalogo.ts | file | parâmetros e ORDER BY | curated:E003 | 2026-11-20 |
+| C004 | src/middleware.ts | file | CSP | curated:E004 | 2026-11-20 |
+| C005 | scripts/seed-exemplo.sql | file | números de exemplo | curated:E005 | 2026-11-20 |
+| C006 | src/layouts/Admin.astro | file | h1 duplicado | curated:E006 | 2026-11-20 |
+| C007 | src/pages/admin/equipe/index.astro | file | botões sem classe | curated:E007 | 2026-11-20 |
+| C008 | specs/001-site-v1/data-model.md | file | caes.custeado texto | curated:E008 | 2026-11-20 |
