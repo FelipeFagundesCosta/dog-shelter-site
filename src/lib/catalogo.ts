@@ -1,6 +1,8 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { norm, reaisParaCentavos } from "./text";
 
+export type OrdemCatalogo = "recentes" | "preco_asc" | "preco_desc" | "titulo";
+
 export type FiltrosCatalogo = {
   q: string;
   genero: string;
@@ -9,6 +11,7 @@ export type FiltrosCatalogo = {
   precoMax: number | null;
   disponibilidade: string;
   pagina: number;
+  ordem: OrdemCatalogo;
 };
 
 export const ITENS_POR_PAGINA = 24;
@@ -39,6 +42,17 @@ export function parseFiltros(params: URLSearchParams): FiltrosCatalogo {
   const precoMin = reaisParaCentavos(params.get("preco_min") ?? "");
   const precoMax = reaisParaCentavos(params.get("preco_max") ?? "");
 
+  const ordemRaw = params.get("ordem")?.trim() || "recentes";
+  const ordens: OrdemCatalogo[] = [
+    "recentes",
+    "preco_asc",
+    "preco_desc",
+    "titulo",
+  ];
+  const ordem = ordens.includes(ordemRaw as OrdemCatalogo)
+    ? (ordemRaw as OrdemCatalogo)
+    : "recentes";
+
   return {
     q,
     genero,
@@ -47,7 +61,21 @@ export function parseFiltros(params: URLSearchParams): FiltrosCatalogo {
     precoMax,
     disponibilidade,
     pagina,
+    ordem,
   };
+}
+
+function clausulaOrdem(ordem: OrdemCatalogo): string {
+  switch (ordem) {
+    case "preco_asc":
+      return "preco_centavos ASC, numero DESC";
+    case "preco_desc":
+      return "preco_centavos DESC, numero DESC";
+    case "titulo":
+      return "titulo_norm ASC, numero DESC";
+    default:
+      return "numero DESC";
+  }
 }
 
 export function montarQuery(f: FiltrosCatalogo): {
@@ -90,9 +118,10 @@ export function montarQuery(f: FiltrosCatalogo): {
 
   const whereSql = where.join(" AND ");
   const offset = (f.pagina - 1) * ITENS_POR_PAGINA;
+  const orderBy = clausulaOrdem(f.ordem);
   const sql = `SELECT id, codigo, titulo, autor, genero, conservacao, preco_centavos, status, capa_chave
     FROM livros WHERE ${whereSql}
-    ORDER BY numero DESC LIMIT ${ITENS_POR_PAGINA} OFFSET ${offset}`;
+    ORDER BY ${orderBy} LIMIT ${ITENS_POR_PAGINA} OFFSET ${offset}`;
   const countSql = `SELECT COUNT(*) as total FROM livros WHERE ${whereSql}`;
   return { sql, binds, countSql, countBinds: [...binds] };
 }

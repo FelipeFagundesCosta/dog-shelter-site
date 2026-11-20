@@ -59,4 +59,46 @@ describe("catalogo", () => {
     expect(sql).toContain("LIMIT 24");
     expect(sql).toContain("OFFSET 24");
   });
+
+  it("ordem padrão numero DESC", () => {
+    const { sql } = montarQuery(parseFiltros(new URLSearchParams()));
+    expect(sql).toContain("ORDER BY numero DESC");
+    expect(sql).toContain("LIMIT 24");
+  });
+
+  it("ordem preco_asc", () => {
+    const f = parseFiltros(new URLSearchParams({ ordem: "preco_asc" }));
+    const { sql } = montarQuery(f);
+    expect(sql).toContain("preco_centavos ASC");
+  });
+
+  it("ordem preco_desc", () => {
+    const { sql } = montarQuery(
+      parseFiltros(new URLSearchParams({ ordem: "preco_desc" })),
+    );
+    expect(sql).toContain("preco_centavos DESC");
+  });
+
+  it("ordem titulo", () => {
+    const { sql } = montarQuery(
+      parseFiltros(new URLSearchParams({ ordem: "titulo" })),
+    );
+    expect(sql).toContain("titulo_norm ASC");
+  });
+
+  it("ordem desconhecida", () => {
+    const { sql } = montarQuery(
+      parseFiltros(new URLSearchParams({ ordem: "invalido" })),
+    );
+    expect(sql).toContain("ORDER BY numero DESC");
+  });
+
+  it("paginação preserva ordem", () => {
+    const href = hrefPaginacao(
+      new URLSearchParams({ ordem: "preco_asc", pagina: "1" }),
+      2,
+    );
+    expect(href).toContain("ordem=preco_asc");
+    expect(href).toContain("pagina=2");
+  });
 });

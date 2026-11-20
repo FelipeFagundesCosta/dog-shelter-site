@@ -52,3 +52,11 @@ export function doacaoCompleta(s: SiteSettings): boolean {
     s.doacao_entrega
   );
 }
+
+export function linhasTexto(valor: string | null): string[] {
+  if (!valor) return [];
+  return valor
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+}

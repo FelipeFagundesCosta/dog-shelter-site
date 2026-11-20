@@ -2,7 +2,9 @@ import { test, expect } from "@playwright/test";
 
 test("busca sem acento", async ({ page }) => {
   await page.goto("/catalogo?q=quixote");
-  await expect(page.getByRole("heading", { name: "Quixote" })).toBeVisible();
+  await expect(
+    page.locator("main").getByRole("heading", { name: "Quixote", exact: true }),
+  ).toBeVisible();
 });
 
 test("filtro preço", async ({ page }) => {
@@ -15,7 +17,7 @@ test("filtro preço", async ({ page }) => {
 
 test("reservar wa.me", async ({ page }) => {
   await page.goto("/catalogo/CQ-0001");
-  const link = page.getByRole("link", { name: /Reservar pelo WhatsApp/ });
+  const link = page.getByRole("link", { name: /Reservar no WhatsApp/ });
   await expect(link).toBeVisible();
   const href = await link.getAttribute("href");
   expect(href?.startsWith("https://wa.me/")).toBe(true);
@@ -23,6 +25,7 @@ test("reservar wa.me", async ({ page }) => {
   expect(text).toContain("Dom Casmurro");
   expect(text).toContain("Machado");
   expect(text).toContain("CQ-0001");
+  await expect(link).toContainText("sai do site");
 });
 
 test("reservado sem botão", async ({ page }) => {
@@ -32,11 +35,12 @@ test("reservado sem botão", async ({ page }) => {
 
 test("gêneros publicados", async ({ page }) => {
   await page.goto("/catalogo");
-  const genero = page.locator("select#genero");
-  await expect(genero).toBeVisible();
-  await expect(genero.locator('option[value="todos"]')).toHaveCount(1);
-  await expect(genero.locator('option[value="romance"]')).toHaveCount(1);
-  await expect(genero.locator('option[value="aventura"]')).toHaveCount(1);
+  const romance = page.locator('input[name="genero"][value="romance"]');
+  const aventura = page.locator('input[name="genero"][value="aventura"]');
+  const todos = page.locator('input[name="genero"][value="todos"]');
+  await expect(romance).toBeVisible();
+  await expect(aventura).toBeVisible();
+  await expect(todos).toBeVisible();
 });
 
 test("404 código", async ({ page }) => {
