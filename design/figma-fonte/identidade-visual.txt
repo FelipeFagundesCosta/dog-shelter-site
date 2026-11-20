@@ -1,0 +1,102 @@
+const C={cream:'#F9E9C8',paper:'#FBF3E2',shadow:'#F2DCB5',navy:'#0F2A48',deep:'#0B2046',panel:'#16335C',blue:'#284C7A',orange:'#D35013',peach:'#F8CE99',gold:'#EAA526',bone:'#F7F7F2',white:'#FFFFFF'};
+const H={logo:'85d6d2c6f2de24c86cb82e9419a08e9ee35a0169',dog:'a171dba27c539decca33829c9b29ba532c26ffec',post:'d464dfb023ad7ed3b6434ea3e7321edf7d7ed55a'};
+const P=h=>[figma.util.solidPaint(h)];
+function T(chars,o={}){const p={characters:chars,name:o.name||chars.slice(0,28),fontName:{family:o.f||'Alegreya',style:o.s||'Regular'},fontSize:o.size||16,fills:P(o.c||C.navy),textAlignHorizontal:o.align||'LEFT'};
+ if(o.lh)p.lineHeight={value:o.lh,unit:'PERCENT'}; if(o.ls!=null)p.letterSpacing={value:o.ls,unit:'PERCENT'}; if(o.upper)p.textCase='UPPER'; if(o.u)p.textDecoration='UNDERLINE';
+ if(o.fill){p.layoutSizingHorizontal='FILL';p.textAutoResize='HEIGHT';} else if(o.w){p.width=o.w;p.textAutoResize='HEIGHT';}
+ return $fig.text(p);}
+function AL(o,ch){const {d,gap,p,bg,r,st,sw,fillW,fillH,w,h,align,justify,...rest}=o||{};const pp=Array.isArray(p)?p:[p??0,p??0];
+ const pr={layoutMode:d==='H'?'HORIZONTAL':'VERTICAL',itemSpacing:gap??0,paddingTop:pp[0],paddingRight:pp[1],paddingBottom:pp[2]??pp[0],paddingLeft:pp[3]??pp[1],fills:bg?(Array.isArray(bg)?bg:P(bg)):[],...rest};
+ if(align)pr.counterAxisAlignItems=align; if(justify)pr.primaryAxisAlignItems=justify;
+ if(r!=null)pr.cornerRadius=r; if(st){pr.strokes=P(st);pr.strokeWeight=sw||1.5;pr.strokeAlign='INSIDE';}
+ if(w!=null)pr.width=w; if(h!=null)pr.height=h; if(fillW)pr.layoutSizingHorizontal='FILL'; if(fillH)pr.layoutSizingVertical='FILL';
+ return $fig.autoLayout(pr,ch||[]);}
+const ICONS={
+ mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+ pin:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+ insta:'<rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>',
+ chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+ book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+ heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+ mega:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+ arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+ search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+ box:'<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+ menu:'<line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>',
+ bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+ pill:'<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
+ food:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 3 2h3Zm0 0v7"/>',
+ scissors:'<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>',
+ filter:'<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+ truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+ sparkle:'<path d="M12 3v3"/><path d="M12 18v3"/><path d="M3 12h3"/><path d="M18 12h3"/><path d="m5.6 5.6 2.1 2.1"/><path d="m16.3 16.3 2.1 2.1"/><path d="m5.6 18.4 2.1-2.1"/><path d="m16.3 7.7 2.1-2.1"/>',
+};
+const PAW='<ellipse cx="12" cy="16.2" rx="4.8" ry="4"/><ellipse cx="4.6" cy="10.2" rx="2.1" ry="2.7"/><ellipse cx="9" cy="5.6" rx="2.1" ry="2.8"/><ellipse cx="15" cy="5.6" rx="2.1" ry="2.8"/><ellipse cx="19.4" cy="10.2" rx="2.1" ry="2.7"/>';
+function I(n,c,s=24,sw=2){ if(n==='paw') return $fig.svg(`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${c}" xmlns="http://www.w3.org/2000/svg">${PAW}</svg>`,{name:'icon/paw'});
+ return $fig.svg(`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">${ICONS[n]}</svg>`,{name:'icon/'+n});}
+const IMG=(hash,w,h,r=0,name='img',mode='FILL')=>$fig.rectangle({name,width:w,height:h,cornerRadius:r,fills:[{type:'IMAGE',imageHash:hash,scaleMode:mode}]});
+const RECT=(w,h,c,r=0,name='rect')=>$fig.rectangle({name,width:w,height:h,cornerRadius:r,fills:P(c)});
+figma.currentPage.name='0 · Identidade visual';
+const old=['2:2','2:3','2:4'];
+const SW=[
+ ['Creme papel','#F9E9C8','Fundo principal (amostrado do post)'],
+ ['Creme claro','#FBF3E2','Cards e superfícies (derivado)'],
+ ['Papel sombra','#F2DCB5','Divisórias e fundos alternados'],
+ ['Azul-marinho','#0F2A48','Texto, títulos e fios'],
+ ['Marinho painel','#16335C','Blocos escuros / hero'],
+ ['Azul boina','#284C7A','Hover, links, ilustração'],
+ ['Laranja queimado','#D35013','CTA e destaques (suéter)'],
+ ['Pêssego marca-texto','#F8CE99','Sublinhado/realce de palavras'],
+ ['Dourado monóculo','#EAA526','Detalhes, selos, conquistas'],
+];
+const sec=(title,sub,ch)=>AL({gap:28,fillW:true,name:'Seção · '+title},[AL({gap:6,fillW:true},[T(title,{f:'Lilita One',size:40,upper:true,name:'Título seção'}),T(sub,{size:20,c:C.blue,fill:true})]),RECT(10,2,C.navy,0,'Fio').set({layoutSizingHorizontal:'FILL'}),...ch]);
+const swatch=([n,hex,use])=>AL({gap:12,w:136,name:'Cor · '+n},[RECT(136,112,hex,14,'Amostra').set({strokes:P(C.navy),strokeWeight:hex===C.cream||hex==='#FBF3E2'||hex==='#F2DCB5'?1:0}),T(n,{f:'Nunito',s:'ExtraBold',size:15,fill:true}),T(hex,{f:'Nunito',s:'Regular',size:14,c:C.blue}),T(use,{size:14,fill:true,c:C.navy,lh:120})]);
+const typeRow=(label,spec,sample,o)=>AL({d:'H',gap:32,fillW:true,align:'CENTER',p:[18,0],name:'Tipo · '+label},[AL({gap:4,w:240},[T(label,{f:'Nunito',s:'ExtraBold',size:14,upper:true,ls:6,c:C.orange}),T(spec,{f:'Nunito',size:14,c:C.blue,fill:true})]),T(sample,{...o,fill:true})]);
+const btn=(label,kind)=>{const prim=kind==='prim',sec=kind==='sec';return AL({d:'H',gap:10,p:[16,28],r:999,align:'CENTER',bg:prim?C.orange:sec?C.navy:null,st:kind==='ghost'?C.navy:null,sw:2,name:'Botão · '+kind},[T(label,{f:'Nunito',s:'ExtraBold',size:16,c:prim||sec?C.white:C.navy}),I('arrow',prim||sec?C.white:C.navy,18)]);};
+const tag=(label,bg,c)=>AL({d:'H',gap:6,p:[6,12],r:999,bg,align:'CENTER',name:'Tag · '+label},[T(label,{f:'Nunito',s:'ExtraBold',size:13,c,upper:true,ls:4})]);
+const bookCard=AL({gap:14,w:260,p:16,r:18,bg:C.paper,st:C.navy,name:'Card · Livro'},[
+ AL({w:228,h:300,r:10,bg:C.blue,p:20,justify:'SPACE_BETWEEN',name:'Capa (placeholder)'},[T('DOM QUIXOTE',{f:'Lilita One',size:30,c:C.cream,fill:true,lh:95}),T('Miguel de Cervantes',{size:15,c:C.peach,fill:true})]),
+ AL({d:'H',gap:6},[tag('Ótimo estado',C.peach,C.navy)]),
+ T('Dom Quixote de La Mancha',{s:'Bold',size:20,fill:true,lh:115}),T('Miguel de Cervantes · Penguin',{size:15,c:C.blue,fill:true}),
+ AL({d:'H',fillW:true,justify:'SPACE_BETWEEN',align:'CENTER'},[T('R$ 25,00',{f:'Lilita One',size:24,c:C.orange}),AL({d:'H',p:[10,16],r:999,bg:C.navy,gap:6,align:'CENTER'},[I('bag',C.white,16),T('Quero',{f:'Nunito',s:'ExtraBold',size:14,c:C.white})])]),
+ T('Preço e livro = exemplo',{f:'Nunito',size:12,c:C.blue})]);
+const dogCard=AL({gap:12,w:300,p:16,r:18,bg:C.paper,st:C.navy,name:'Card · Cão ajudado'},[
+ AL({w:268,h:200,r:12,bg:C.shadow,align:'CENTER',justify:'CENTER',gap:8,name:'Foto (placeholder)'},[I('paw',C.blue,40),T('foto do cão',{f:'Nunito',s:'Bold',size:13,c:C.blue})]),
+ AL({d:'H',gap:8,align:'CENTER'},[T('Caramelo',{f:'Lilita One',size:26}),tag('exemplo',C.cream,C.blue)]),
+ T('Achado com a pata machucada na praça do bairro. Hoje passeia todo dia com a vizinhança.',{size:16,fill:true,lh:130}),
+ AL({d:'H',gap:6},[tag('Castração',C.navy,C.white),tag('Medicação',C.orange,C.white)])]);
+const root=AL({w:1440,p:[72,96],gap:72,bg:C.cream,name:'Identidade visual — Cão Quixote',x:0,y:0},[
+ AL({d:'H',gap:40,align:'CENTER',fillW:true,name:'Cabeçalho'},[IMG(H.logo,160,160,80,'Logo (perfil Instagram)'),AL({gap:10,fillW:true},[T('Cão Quixote — identidade visual',{f:'Lilita One',size:64,upper:true,fill:true,lh:100}),T('Extraída da foto de perfil e do primeiro post do Instagram. Cores amostradas em pixel (Python/PIL); fontes do Google Fonts escolhidas para lembrar o pôster vintage.',{size:22,c:C.blue,fill:true,lh:135})])]),
+ sec('Paleta','Base creme + marinho, laranja para ação, pêssego e dourado como acentos.',[AL({d:'H',gap:16,fillW:true,name:'Swatches'},SW.map(swatch))]),
+ sec('Tipografia','Lilita One (títulos arredondados e pesados como o do post) + Alegreya (serifa editorial do corpo) + Nunito (UI arredondada).',[
+  typeRow('Display / H1','Lilita One · 72/100 · maiúsculas','SEUS LIVROS PARADOS PODEM SER MAIS ÚTEIS',{f:'Lilita One',size:64,lh:100}),
+  typeRow('H2','Lilita One · 44/110','Aqui você doa, a gente vende',{f:'Lilita One',size:44,lh:110}),
+  typeRow('H3 editorial','Alegreya Bold · 28/125','Todo dinheiro vira alimentação, castração e cuidados',{s:'Bold',size:28,lh:125}),
+  typeRow('Corpo','Alegreya Regular · 18/150','Dá uma olhada aí na estante e, se tiver algum livro em boas condições, nos chama e traz pra gente!',{size:18,lh:150}),
+  typeRow('UI / rótulos','Nunito ExtraBold · 14 · +6%','VER ESTANTE · COMO DOAR · CÃES AJUDADOS',{f:'Nunito',s:'ExtraBold',size:14,ls:6}),
+  typeRow('Alternativas','Opção B: Fraunces + Lora · Opção C: Lilita One + DM Sans','Fraunces para a livraria aconchegante',{f:'Fraunces',s:'SemiBold',size:30}),
+ ]),
+ sec('Componentes','Botões em pílula, tags de estado, cards com cantos 18px e fio marinho de 1,5px (como as caixas do post).',[
+  AL({d:'H',gap:20,align:'CENTER',name:'Botões'},[btn('Quero doar livros','prim'),btn('Ver a estante','sec'),btn('Falar no WhatsApp','ghost')]),
+  AL({d:'H',gap:10,name:'Tags'},[tag('Ótimo estado',C.peach,C.navy),tag('Bom estado',C.shadow,C.navy),tag('Com marcas de uso',C.cream,C.blue),tag('Castração',C.navy,C.white),tag('Medicação',C.orange,C.white),tag('Novo na estante',C.gold,C.navy)]),
+  AL({d:'H',gap:32,name:'Cards'},[bookCard,dogCard,
+   AL({gap:16,w:420,p:28,r:24,bg:C.panel,name:'Card · Impacto'},[T('ARRECADADO EM 2026 (exemplo)',{f:'Nunito',s:'ExtraBold',size:13,ls:8,c:C.peach}),T('R$ 3.480',{f:'Lilita One',size:72,c:C.cream}),T('vindos de 412 livros vendidos',{size:18,c:C.bone}),RECT(10,2,C.peach,0,'fio').set({layoutSizingHorizontal:'FILL'}),
+    ...[['food','Alimentação','45%'],['scissors','Castração','30%'],['pill','Medicação & cuidados','25%']].map(([i,l,v])=>AL({d:'H',gap:12,align:'CENTER',fillW:true},[I(i,C.peach,22),T(l,{size:18,c:C.cream,fill:true}),T(v,{f:'Lilita One',size:22,c:C.gold})]))])]),
+ ]),
+ sec('Logo, ilustração e ícones','Usar o cão-leitor como mascote em destaques; ícones Lucide traço 2px arredondado; a pata preenchida é o marcador da marca.',[
+  AL({d:'H',gap:40,fillW:true,name:'Assets'},[
+   AL({gap:12},[IMG(H.logo,240,240,20,'Logo'),T('Logo (perfil) — usar sobre creme, respiro mínimo de 24px',{f:'Nunito',size:13,w:240,c:C.blue})]),
+   AL({gap:12},[IMG(H.dog,300,382,16,'Ilustração · cão leitor (recorte do post)'),T('Ilustração recortada do post, em painel marinho',{f:'Nunito',size:13,w:300,c:C.blue})]),
+   AL({gap:12},[IMG(H.post,300,400,16,'Referência · post 1'),T('Referência: primeiro post do Instagram',{f:'Nunito',size:13,w:300,c:C.blue})]),
+  ]),
+   AL({gap:20,fillW:true,name:'Ícones e regras'},[
+    AL({d:'H',gap:14},['paw','book','heart','chat','insta','mail','pin','clock','box','mega','food','scissors','pill','bag'].map(n=>AL({p:12,r:12,bg:C.paper,st:C.navy,sw:1},[I(n,n==='paw'?C.orange:C.navy,26)]))),
+    ...['Destaque palavras-chave com faixa pêssego (marca-texto), como no post.','Títulos sempre em maiúsculas com Lilita One; nunca em itálico.','Caixas com cantos arredondados + fio marinho fino = linguagem de recorte de jornal.','Laranja só para ação (botões, preço) e realce — nunca para texto longo.','Contraste: marinho sobre creme = 12,1:1 (AAA); branco sobre laranja = 4,3:1 → laranja em botões com texto ≥ 16px bold; para texto pequeno usar #B8460F (5,4:1).'].map(s=>AL({d:'H',gap:10,fillW:true},[I('paw',C.orange,16),T(s,{size:17,fill:true,lh:135})]))
+  ])
+ ])
+]);
+$fig.delete(...old.map(id=>$fig.get(id)));
+root.screenshot({scale:0.5});

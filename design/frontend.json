@@ -1,0 +1,89 @@
+{
+  "baseUrl": "http://localhost:4321",
+  "subir": "npm run dev:local",
+  "viewports": {
+    "desktop": [1440, 900],
+    "tablet": [768, 1024],
+    "mobile": [390, 844]
+  },
+  "tokens": {
+    "cores": {
+      "creme": "#F9E9C8",
+      "creme-claro": "#FBF3E2",
+      "papel": "#F2DCB5",
+      "marinho": "#0F2A48",
+      "painel": "#16335C",
+      "boina": "#284C7A",
+      "laranja": "#D35013",
+      "laranja-escuro": "#B8460F",
+      "laranja-tinta": "#A13C0D",
+      "pessego": "#F8CE99",
+      "dourado": "#EAA526",
+      "osso": "#F7F7F2",
+      "branco": "#FFFFFF",
+      "marinho-fundo": "#0B2046"
+    },
+    "coresExtras": ["#5E7A5A", "#8C3B2E", "#2E2E2E"],
+    "fontes": ["Lilita One", "Alegreya", "Nunito"]
+  },
+  "menuMobile": {
+    "path": "/",
+    "cabecalho": "header",
+    "botao": "header button[aria-controls]",
+    "links": "header nav a",
+    "alturaMaxCabecalho": 140
+  },
+  "admin": {
+    "loginPath": "/admin/login",
+    "credenciais": ".dev-admin.txt",
+    "campoEmail": "input[name=email]",
+    "campoSenha": "input[name=senha]",
+    "enviar": "form button[type=submit]"
+  },
+  "rotas": [
+    {
+      "nome": "home",
+      "path": "/",
+      "referencias": {
+        "desktop": "referencias/A-desktop-home.png",
+        "mobile": "referencias/A-mobile-home.png"
+      }
+    },
+    {
+      "nome": "catalogo",
+      "path": "/catalogo",
+      "referencias": { "desktop": "referencias/A-desktop-catalogo.png" }
+    },
+    { "nome": "catalogo-busca", "path": "/catalogo?q=quixote" },
+    {
+      "nome": "livro",
+      "path": "/catalogo",
+      "seguir": "main a[href^='/catalogo/']"
+    },
+    { "nome": "caes", "path": "/caes" },
+    { "nome": "cao", "path": "/caes", "seguir": "main a[href^='/caes/']" },
+    { "nome": "doar-livros", "path": "/doar-livros" },
+    { "nome": "doar-pix", "path": "/doar" },
+    { "nome": "contato", "path": "/contato" },
+    { "nome": "transparencia", "path": "/transparencia" },
+    { "nome": "privacidade", "path": "/privacidade" },
+    { "nome": "404", "path": "/pagina-que-nao-existe" },
+    { "nome": "admin-login", "path": "/admin/login" },
+    { "nome": "admin-painel", "path": "/admin", "auth": true },
+    { "nome": "admin-livros", "path": "/admin/livros", "auth": true },
+    { "nome": "admin-livro-novo", "path": "/admin/livros/novo", "auth": true },
+    { "nome": "admin-caes", "path": "/admin/caes", "auth": true },
+    {
+      "nome": "admin-transparencia",
+      "path": "/admin/transparencia",
+      "auth": true
+    },
+    { "nome": "admin-equipe", "path": "/admin/equipe", "auth": true },
+    {
+      "nome": "admin-configuracoes",
+      "path": "/admin/configuracoes",
+      "auth": true
+    },
+    { "nome": "admin-historico", "path": "/admin/historico", "auth": true }
+  ]
+}

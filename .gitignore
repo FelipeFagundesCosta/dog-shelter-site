@@ -51,3 +51,7 @@ npm-debug.log*
 .cursor/*
 !.cursor/skills/
 !.cursor/rules/
+
+# servidor local do orquestrador e capturas ad hoc
+.dev-server.pid
+.screens-*/
