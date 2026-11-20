@@ -1,49 +1,70 @@
 ---
 import Publico from "../layouts/Publico.astro";
-import { doacaoCompleta, lerSettings } from "../lib/settings";
+import Icone from "../components/Icone.astro";
+import { doacaoCompleta, lerSettings, linhasTexto } from "../lib/settings";
 
 const s = await lerSettings(Astro.locals.runtime.env.DB);
 const completo = doacaoCompleta(s);
+const passos = linhasTexto(s.doacao_passos);
+const aceitos = linhasTexto(s.doacao_aceitos);
+const recusados = linhasTexto(s.doacao_recusados);
+const entrega = s.doacao_entrega?.trim() ?? "";
 ---
 
-<Publico title="Doar livros — Cão Quixote" description="Como doar livros ao sebo solidário.">
-  <h1>Doar livros</h1>
-  {
-    !completo ? (
-      <p class="aviso cartao">
-        As orientações para doação de livros ainda serão publicadas pela equipe.
-      </p>
-    ) : (
-      <>
-        <section>
-          <h2>Passos</h2>
-          <p class="texto">{s.doacao_passos}</p>
-        </section>
-        <section>
-          <h2>Aceitos</h2>
-          <p class="texto">{s.doacao_aceitos}</p>
-        </section>
-        <section>
-          <h2>Recusados</h2>
-          <p class="texto">{s.doacao_recusados}</p>
-        </section>
-        <section>
-          <h2>Entrega</h2>
-          <p class="texto">{s.doacao_entrega}</p>
-        </section>
-      </>
-    )
-  }
+<Publico cheia title="Doar livros — Cão Quixote" description="Como doar livros ao sebo solidário.">
+  <div class="miolo" style="padding-block: 48px">
+    <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--laranja)" /> Doe livros</p>
+    <h1>Como doar livros</h1>
+    {
+      !completo ? (
+        <p class="cartao">As orientações para doação de livros ainda serão publicadas pela equipe.</p>
+      ) : (
+        <>
+          {passos.map((texto, i) => (
+            <article class="cartao" style="margin-bottom: 1rem">
+              <p style="font-family: var(--fonte-titulo); font-size: 4rem; color: var(--laranja); margin: 0">
+                Passo {i + 1}
+              </p>
+              <p>{texto}</p>
+            </article>
+          ))}
+          <div class="como-comprar" style="margin: 1.5rem 0">
+            <h2>Aceitos</h2>
+            <ul>
+              {aceitos.map((t) => (
+                <li>{t}</li>
+              ))}
+            </ul>
+          </div>
+          <div class="cartao" style="border: 2px solid var(--marinho); margin-bottom: 1rem">
+            <h2 style="color: var(--laranja)">Recusados</h2>
+            <ul>
+              {recusados.map((t) => (
+                <li>{t}</li>
+              ))}
+            </ul>
+          </div>
+          <div class="cartao">
+            <h2>Entrega</h2>
+            <p>{entrega}</p>
+          </div>
+          {
+            s.whatsapp_e164 && (
+              <div class="megafone-box">
+                <Icone nome="mega" tamanho={96} cor="var(--marinho)" />
+                <a
+                  class="btn btn-prim"
+                  href={`https://wa.me/${s.whatsapp_e164}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Chamar no WhatsApp (sai do site)
+                </a>
+              </div>
+            )
+          }
+        </>
+      )
+    }
+  </div>
 </Publico>
-
-<style>
-  .texto {
-    white-space: pre-line;
-  }
-  section {
-    margin-bottom: 1.5rem;
-  }
-  h2 {
-    font-size: 1.25rem;
-  }
-</style>

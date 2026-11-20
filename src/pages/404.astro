@@ -1,10 +1,25 @@
 ---
 import Publico from "../layouts/Publico.astro";
+import Icone from "../components/Icone.astro";
+
 Astro.response.status = 404;
 ---
 
-<Publico title="Página não encontrada — Cão Quixote" description="Endereço não encontrado.">
-  <h1>Página não encontrada</h1>
-  <p>O endereço que você abriu não existe neste site.</p>
-  <p><a href="/">Voltar ao início</a></p>
+<Publico cheia title="Página não encontrada — Cão Quixote" description="Endereço não encontrado.">
+  <div class="miolo" style="padding-block: 48px; text-align: center">
+    <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--laranja)" /> Perdido no mapa</p>
+    <h1>Página não encontrada</h1>
+    <p>O endereço que você abriu não existe neste site.</p>
+    <img
+      src="/brand/cao-lendo.webp"
+      alt="Ilustração de um cão lendo um livro"
+      width="280"
+      height="356"
+      loading="lazy"
+    />
+    <p style="margin-top: 1.5rem">
+      <a class="btn btn-prim" href="/catalogo">Ver a estante</a>{" "}
+      <a class="btn btn-fantasma" href="/">Voltar ao início</a>
+    </p>
+  </div>
 </Publico>

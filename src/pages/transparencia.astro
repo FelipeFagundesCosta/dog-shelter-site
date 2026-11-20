@@ -1,47 +1,45 @@
 ---
 import Publico from "../layouts/Publico.astro";
-import { listarPorMes, CATEGORIA_LABEL } from "../lib/transparencia";
+import BarrasMes from "../components/BarrasMes.astro";
+import Icone from "../components/Icone.astro";
+import { listarPorMes } from "../lib/transparencia";
 import { centavosParaReais, mesAnoBr } from "../lib/text";
 
 const meses = await listarPorMes(Astro.locals.runtime.env.DB);
 ---
 
-<Publico title="Transparência — Cão Quixote" description="Gastos mensais publicados pela equipe.">
-  <h1>Transparência</h1>
-  <p>Os valores são lançados manualmente pela equipe a cada mês.</p>
-  {
-    meses.length === 0 ? (
-      <p class="cartao">Ainda não há lançamentos publicados.</p>
-    ) : (
-      meses.map((m) => (
-        <section class="cartao mes">
-          <h2>{mesAnoBr(m.ano, m.mes)}</h2>
-          <p class="total">
-            <strong>Total:</strong> {centavosParaReais(m.total_centavos)}
-          </p>
-          <ul>
-            {m.itens.map((i) => (
-              <li>
-                {CATEGORIA_LABEL[i.categoria] ?? i.categoria}: {i.descricao} —{" "}
-                {centavosParaReais(i.valor_centavos)}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))
-    )
-  }
+<Publico cheia title="Transparência — Cão Quixote" description="Gastos mensais publicados pela equipe.">
+  <div class="miolo" style="padding-block: 48px">
+    <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--laranja)" /> Prestação de contas</p>
+    <h1>Transparência</h1>
+    <p>Os valores são lançados manualmente pela equipe a cada mês.</p>
+    {
+      meses.length === 0 ? (
+        <p class="cartao">Ainda não há lançamentos publicados.</p>
+      ) : (
+        meses.map((m) => (
+          <section class="cartao mes-transp">
+            <h2>{mesAnoBr(m.ano, m.mes)}</h2>
+            <BarrasMes mes={m} />
+            <ul>
+              {m.itens.map((i) => (
+                <li>
+                  {centavosParaReais(i.valor_centavos)} — {i.descricao}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      )
+    }
+  </div>
 </Publico>
 
 <style>
-  .mes {
+  .mes-transp {
     margin-bottom: 1.5rem;
   }
-  .mes h2 {
-    font-size: 1.2rem;
-    margin-top: 0;
-  }
-  ul {
+  .mes-transp ul {
     font-family: var(--fonte-ui);
     padding-left: 1.25rem;
   }

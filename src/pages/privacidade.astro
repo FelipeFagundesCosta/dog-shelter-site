@@ -1,18 +1,23 @@
 ---
 import Publico from "../layouts/Publico.astro";
+import Icone from "../components/Icone.astro";
 ---
 
 <Publico
+  cheia
   title="Privacidade — Cão Quixote"
   description="Como o Cão Quixote trata dados pessoais."
 >
-  <h1>Privacidade</h1>
-  <p>
-    Guardamos apenas o nome e o e-mail das pessoas da equipe que administram o site. Visitantes não
-    são cadastradas neste site.
-  </p>
-  <p>
-    Para falar sobre seus dados ou sobre esta página, use os canais de contato publicados em
-    <a href="/contato">Contato</a>.
-  </p>
+  <div class="miolo coluna-texto" style="padding-block: 48px">
+    <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--laranja)" /> Legal</p>
+    <h1>Privacidade</h1>
+    <p>
+      Guardamos apenas o nome e o e-mail das pessoas da equipe que administram o site. Visitantes não
+      são cadastradas neste site.
+    </p>
+    <p>
+      Para falar sobre seus dados ou sobre esta página, use os canais de contato publicados em{" "}
+      <a href="/contato">Contato</a>.
+    </p>
+  </div>
 </Publico>

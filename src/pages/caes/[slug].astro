@@ -1,5 +1,6 @@
 ---
 import Publico from "../../layouts/Publico.astro";
+import Icone from "../../components/Icone.astro";
 import { urlPublica } from "../../lib/midia";
 
 const slug = Astro.params.slug ?? "";
@@ -20,30 +21,53 @@ if (!cao || cao.publicado !== 1) {
 }
 
 const base = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
+const foto = cao.foto_chave ? urlPublica(base, cao.foto_chave) : null;
 ---
 
-<Publico title={`${cao.nome} — Cão Quixote`} description={cao.historia.slice(0, 120)}>
-  <h1>{cao.nome}</h1>
+<Publico cheia title={`${cao.nome} — Cão Quixote`} description={cao.historia.slice(0, 120)}>
+  <div class="miolo" style="padding-block: 48px">
+    <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--laranja)" /> Cão ajudado</p>
   {
-    cao.foto_chave && (
+    foto ? (
       <img
-        src={urlPublica(base, cao.foto_chave)}
+        src={foto}
         alt={`Foto de ${cao.nome}`}
-        width="400"
-        height="400"
+        width="480"
+        height="360"
+        loading="lazy"
+        style="border-radius: 20px; max-width: 100%"
       />
+    ) : (
+      <div class="foto-placeholder" style="height: 280px; background: var(--papel); border-radius: 20px; display: flex; align-items: center; justify-content: center">
+        foto do cão
+      </div>
     )
   }
-  <p class="texto">{cao.historia}</p>
-  <h2>O que a renda custeou</h2>
-  <p class="texto">{cao.custeado}</p>
-  <p>
-    <a href="/caes">Voltar à lista</a>
-  </p>
+    <h1>{cao.nome}</h1>
+    <p class="texto">{cao.historia}</p>
+    <div class="cartao">
+      <p class="custeio-rotulo">O sebo custeou</p>
+      <p>{cao.custeado}</p>
+    </div>
+    <p style="margin-top: 1.5rem">
+      <a class="btn btn-prim" href="/doar">Ajude com PIX</a>{" "}
+      <a class="btn btn-fantasma" href="/doar-livros">Doe livros</a>
+    </p>
+    <p><a href="/caes">Voltar à lista</a></p>
+  </div>
 </Publico>
 
 <style>
   .texto {
     white-space: pre-line;
+  }
+  .custeio-rotulo {
+    font-family: var(--fonte-ui);
+    font-weight: 800;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--boina);
+    margin: 0 0 4px;
   }
 </style>

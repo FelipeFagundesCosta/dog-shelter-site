@@ -2,8 +2,9 @@ import { test, expect } from "@playwright/test";
 
 test("doar livros com texto", async ({ page }) => {
   await page.goto("/doar-livros");
-  await expect(page.getByRole("heading", { name: "Passos" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Aceitos" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Recusados" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Entrega" })).toBeVisible();
+  const main = page.locator("main");
+  await expect(main.getByText("Passo 1").first()).toBeVisible();
+  await expect(main.getByRole("heading", { name: "Aceitos" })).toBeVisible();
+  await expect(main.getByRole("heading", { name: "Recusados" })).toBeVisible();
+  await expect(main.getByRole("heading", { name: "Entrega" })).toBeVisible();
 });
