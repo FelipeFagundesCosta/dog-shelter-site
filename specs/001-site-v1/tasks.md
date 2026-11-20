@@ -321,7 +321,7 @@ Commits pequenos na branch `001-site-v1`, Conventional Commits, um por fase ou p
 - [X] T076 [US2] Trocar o gênero do catálogo por `<select>` dos gêneros publicados mais `todos` (`src/lib/catalogo.ts`, `src/pages/catalogo/index.astro`). E2e exige `romance` e `aventura` do seed de teste
 - [X] T077 Completar `scripts/seed-exemplo.sql`: 16 livros (reservado, vendido, rascunho), 4 cães com um oculto, 3 meses de transparência, Instagram `@caoquixote.exemplo`. Não alterar `scripts/seed-e2e.sql`
 - [X] T078 [US2] `hrefPaginacao` preserva a query atual. Teste unitário em `tests/unit/catalogo.test.ts`
-- [ ] T079 Cookie `__Host-cq_session` com `Secure` também quando `AMBIENTE=local` (`src/lib/auth/session.ts`). Teste unitário da string e, no e2e de login, cookie `httpOnly` e `secure`
+- [X] T079 Cookie `__Host-cq_session` com `Secure` também quando `AMBIENTE=local` (`src/lib/auth/session.ts`). Teste unitário da string e, no e2e de login, cookie `httpOnly` e `secure`
 - [ ] T080 `tests/e2e/global-setup.ts` guarda o `.dev.vars` anterior e `globalTeardown` o devolve antes do Lighthouse
 - [ ] T081 O comentário de preview em `.github/workflows/deploy.yml` inclui a URL capturada do `versions upload` e o alias `pr-<número>`
 - [ ] T082 Tirar `errors-in-console` e `inspector-issues` de `skipAudits` em `scripts/lighthouse.mjs`. Manter `is-on-https`

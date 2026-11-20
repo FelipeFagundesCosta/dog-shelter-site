@@ -4,6 +4,8 @@ import {
   hashIdSessao,
   SESSAO_HORAS,
   expiraEm,
+  cookieSessao,
+  cookieLogout,
 } from "../../src/lib/auth/session";
 
 describe("session", () => {
@@ -12,6 +14,19 @@ describe("session", () => {
     expect(id.length).toBeGreaterThan(20);
     const hash = await hashIdSessao(id);
     expect(hash).toHaveLength(64);
+  });
+
+  it("local emite o contrato", () => {
+    const c = cookieSessao("abc", "local");
+    expect(c).toBe(
+      "__Host-cq_session=abc; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=43200",
+    );
+    expect(cookieSessao("abc", "producao")).toBe(c);
+    const out = cookieLogout("local");
+    expect(out.startsWith("__Host-cq_session=")).toBe(true);
+    expect(out).toContain("Secure");
+    expect(out).toContain("Max-Age=0");
+    expect(c).not.toContain("Domain=");
   });
 
   it("expiração 12h", () => {

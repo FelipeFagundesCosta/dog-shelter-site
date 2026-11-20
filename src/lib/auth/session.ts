@@ -1,10 +1,9 @@
 import { agoraIso } from "../db";
 
 export const COOKIE_NOME = "__Host-cq_session";
-const COOKIE_LOCAL = "cq_session";
 
-export function nomeCookie(ambiente = "producao"): string {
-  return ambiente === "local" ? COOKIE_LOCAL : COOKIE_NOME;
+export function nomeCookie(_ambiente = "producao"): string {
+  return COOKIE_NOME;
 }
 export const SESSAO_HORAS = 12;
 export const RENOVACAO_MIN_HORAS = 1;
@@ -45,16 +44,14 @@ export function expiraEm(): string {
   return d.toISOString().replace(/\.\d{3}Z$/, "Z");
 }
 
-export function cookieSessao(id: string, ambiente = "producao"): string {
-  const nome = nomeCookie(ambiente);
-  const secure = ambiente === "local" ? "" : " Secure;";
-  return `${nome}=${id}; HttpOnly;${secure} SameSite=Lax; Path=/; Max-Age=${COOKIE_MAX_AGE}`;
+export function cookieSessao(id: string, _ambiente = "producao"): string {
+  const nome = nomeCookie(_ambiente);
+  return `${nome}=${id}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${COOKIE_MAX_AGE}`;
 }
 
-export function cookieLogout(ambiente = "producao"): string {
-  const nome = nomeCookie(ambiente);
-  const secure = ambiente === "local" ? "" : " Secure;";
-  return `${nome}=; HttpOnly;${secure} SameSite=Lax; Path=/; Max-Age=0`;
+export function cookieLogout(_ambiente = "producao"): string {
+  const nome = nomeCookie(_ambiente);
+  return `${nome}=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0`;
 }
 
 export function precisaRenovar(ultimoToque: string): boolean {

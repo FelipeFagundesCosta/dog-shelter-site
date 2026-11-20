@@ -23,6 +23,14 @@ test("login e csrf", async ({ page, request }) => {
     page.getByRole("button", { name: "Entrar" }).click(),
   ]);
 
+  const gravado = (await page.context().cookies()).find(
+    (c) => c.name === "__Host-cq_session",
+  );
+  expect(gravado?.httpOnly).toBe(true);
+  expect(gravado?.secure).toBe(true);
+  expect(gravado?.sameSite).toBe("Lax");
+  expect(gravado?.path).toBe("/");
+
   await page.context().clearCookies();
   await page.goto("/admin/livros");
   await expect(page).toHaveURL(/\/admin\/login/);
