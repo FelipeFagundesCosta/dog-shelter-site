@@ -43,13 +43,7 @@ async function medir(url) {
       deviceScaleFactor: 2.625,
     },
     onlyCategories: ["performance", "accessibility", "best-practices", "seo"],
-    skipAudits: [
-      "is-on-https",
-      "errors-in-console",
-      "inspector-issues",
-      "image-aspect-ratio",
-      "image-size-responsive",
-    ],
+    skipAudits: ["is-on-https", "image-aspect-ratio", "image-size-responsive"],
   });
   await chrome.kill();
   return runner?.lhr?.categories ?? {};
