@@ -8,6 +8,18 @@
 
 **Input**: User description: "Site v1 do sebo solidário Cão Quixote: a venda de livros usados financia alimentação, castração, medicamentos e cuidados básicos de animais comunitários. Conteúdo público em português do Brasil (contato, como doar livros, catálogo com busca e filtros, cães ajudados, transparência mensal). Reserva de livro abre conversa no WhatsApp, sem pagamento online. Doação em dinheiro por chave PIX estática e QR Code. Painel interno com e-mail e senha para a equipe manter livros, cães, transparência, contato e outros admins. Identidade visual Pôster vintage."
 
+## Clarifications
+
+### Session 2026-11-20
+
+Respostas decididas pelo analista neste ciclo (não havia pessoa disponível para escolher). Cada uma já está refletida nos requisitos e nas premissas.
+
+- Q: O botão Reservar tira o livro da disponibilidade ou só abre o WhatsApp? → A: Só abre o WhatsApp com título, autor e código. O status só muda quando a equipe marca reservado, vendido ou disponível (FR-013, FR-014).
+- Q: Livros já vendidos ou reservados continuam no catálogo? → A: Sim. A lista abre em "disponíveis" e a visitante pode incluir os demais (FR-009).
+- Q: Como a equipe recupera a senha se o site não envia e-mail? → A: Outro membro define uma senha temporária com troca obrigatória. Se só houver um membro, a recuperação é a operação de setup, fora do site (FR-028).
+- Q: WhatsApp, endereço, horário e PIX ficam gravados no site ou a equipe altera quando quiser? → A: A equipe altera no painel. Campo vazio não é preenchido com dado inventado (FR-004, FR-032).
+- Q: Em quanto tempo a visitante vê um livro recém-marcado como reservado? → A: Em até 60 segundos, sem republicar o site (FR-015, SC-004).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Conhecer o sebo e falar com a equipe (Priority: P1)
