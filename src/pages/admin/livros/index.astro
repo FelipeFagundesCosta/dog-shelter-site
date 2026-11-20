@@ -1,0 +1,50 @@
+---
+import Admin from "../../../layouts/Admin.astro";
+import { STATUS_LABEL } from "../../../lib/text";
+import { centavosParaReais } from "../../../lib/text";
+
+const db = Astro.locals.runtime.env.DB;
+const livros = await db
+  .prepare(
+    "SELECT id, codigo, titulo, status, publicado, preco_centavos FROM livros ORDER BY numero DESC",
+  )
+  .all<{
+    id: string;
+    codigo: string;
+    titulo: string;
+    status: string;
+    publicado: number;
+    preco_centavos: number;
+  }>();
+---
+
+<Admin title="Livros">
+  <h1>Livros</h1>
+  <p><a class="cta" href="/admin/livros/novo">Novo livro</a></p>
+  <table class="tabela">
+    <thead>
+      <tr>
+        <th>Código</th>
+        <th>Título</th>
+        <th>Preço</th>
+        <th>Status</th>
+        <th>Visível</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {(livros.results ?? []).map((l) => (
+        <tr>
+          <td>{l.codigo}</td>
+          <td>{l.titulo}</td>
+          <td>{centavosParaReais(l.preco_centavos)}</td>
+          <td>{STATUS_LABEL[l.status] ?? l.status}</td>
+          <td>{l.publicado ? "Sim" : "Rascunho"}</td>
+          <td>
+            <a href={`/admin/livros/${l.id}`}>Editar</a>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</Admin>

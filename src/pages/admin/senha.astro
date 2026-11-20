@@ -1,0 +1,71 @@
+---
+import Admin from "../../layouts/Admin.astro";
+import { csrfDoForm } from "../../lib/admin/csrf-post";
+import { hashSenha, validarPolitica, verificarSenha } from "../../lib/auth/password";
+import { agoraIso } from "../../lib/db";
+import { stmtAuditoria } from "../../lib/auditoria";
+
+const db = Astro.locals.runtime.env.DB;
+const env = Astro.locals.runtime.env as AppEnv;
+const pepper = env.PASSWORD_PEPPER ?? "";
+const csrf = Astro.locals.sessao!.csrfToken;
+let erros: string[] = [];
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const bloqueio = await csrfDoForm(
+    { locals: Astro.locals, request: Astro.request, cookies: Astro.cookies } as never,
+    form,
+  );
+  if (bloqueio) return bloqueio;
+  const atual = form.get("senha_atual")?.toString() ?? "";
+  const nova = form.get("senha_nova")?.toString() ?? "";
+  const nova2 = form.get("senha_nova2")?.toString() ?? "";
+  if (nova !== nova2) erros.push("Confirmação diferente.");
+  if (!validarPolitica(nova)) erros.push("Senha nova fora da política.");
+  const admin = await db
+    .prepare("SELECT senha_hash FROM admins WHERE id = ?1")
+    .bind(Astro.locals.sessao!.adminId)
+    .first<{ senha_hash: string }>();
+  if (!admin || !(await verificarSenha(pepper, atual, admin.senha_hash))) {
+    erros.push("Senha atual incorreta.");
+  }
+  if (erros.length === 0) {
+    const hash = await hashSenha(pepper, nova);
+    const agora = agoraIso();
+    await db.batch([
+      db
+        .prepare(
+          `UPDATE admins SET senha_hash=?2, troca_obrigatoria=0, temporaria_expira_em=NULL, atualizado_em=?3 WHERE id=?1`,
+        )
+        .bind(Astro.locals.sessao!.adminId, hash, agora),
+      stmtAuditoria(
+        db,
+        Astro.locals.sessao!.adminId,
+        Astro.locals.sessao!.adminEmail,
+        "senha",
+        "admin",
+        Astro.locals.sessao!.adminId,
+        "Senha alterada",
+      ),
+    ]);
+    return Astro.redirect("/admin", 303);
+  }
+  Astro.response.status = 400;
+}
+---
+
+<Admin title="Trocar senha">
+  <h1>Trocar senha</h1>
+  <p>Você precisa definir uma nova senha antes de continuar.</p>
+  <form method="post">
+    <input type="hidden" name="csrf" value={csrf} />
+    <label for="senha_atual">Senha atual</label>
+    <input id="senha_atual" name="senha_atual" type="password" required />
+    <label for="senha_nova">Senha nova</label>
+    <input id="senha_nova" name="senha_nova" type="password" required minlength="12" />
+    <label for="senha_nova2">Confirmar</label>
+    <input id="senha_nova2" name="senha_nova2" type="password" required minlength="12" />
+    <button type="submit" class="cta">Salvar</button>
+  </form>
+</Admin>

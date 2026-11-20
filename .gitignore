@@ -32,6 +32,9 @@ lighthouse-report*
 .env
 .env.*
 !.env.example
+.dev.vars
+.dev-admin.txt
+.wrangler/
 *.pem
 *.key
 

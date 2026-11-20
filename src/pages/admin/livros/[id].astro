@@ -1,0 +1,104 @@
+---
+import Admin from "../../../layouts/Admin.astro";
+import { csrfDoForm } from "../../../lib/admin/csrf-post";
+import { atualizarLivro, precoValido } from "../../../lib/livros";
+import { validarImagem, gravarMidia } from "../../../lib/midia";
+import { reaisParaCentavos } from "../../../lib/text";
+
+const id = Astro.params.id ?? "";
+const db = Astro.locals.runtime.env.DB;
+const livro = await db
+  .prepare("SELECT * FROM livros WHERE id = ?1")
+  .bind(id)
+  .first<Record<string, unknown>>();
+if (!livro) return Astro.rewrite(new URL("/404", Astro.url));
+
+let erros: string[] = [];
+const csrf = Astro.locals.sessao!.csrfToken;
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const bloqueio = await csrfDoForm(
+    { locals: Astro.locals, request: Astro.request, cookies: Astro.cookies } as never,
+    form,
+  );
+  if (bloqueio) return bloqueio;
+
+  const titulo = form.get("titulo")?.toString().trim() ?? "";
+  const autor = form.get("autor")?.toString().trim() ?? "";
+  const genero = form.get("genero")?.toString().trim() ?? "";
+  const conservacao = form.get("conservacao")?.toString() ?? "bom";
+  const preco = reaisParaCentavos(form.get("preco")?.toString() ?? "");
+  const status = form.get("status")?.toString() ?? "disponivel";
+  const publicado = form.get("publicado") === "1" ? 1 : 0;
+  let capa_chave = (livro.capa_chave as string | null) ?? null;
+
+  if (preco == null || !precoValido(preco)) erros.push("Preço inválido.");
+
+  const arquivo = form.get("capa");
+  if (arquivo instanceof File && arquivo.size > 0) {
+    const bytes = new Uint8Array(await arquivo.arrayBuffer());
+    if (!validarImagem(bytes)) erros.push("Capa inválida.");
+    else {
+      capa_chave = `capas/${crypto.randomUUID()}`;
+      await gravarMidia(
+        Astro.locals.runtime.env.MIDIA,
+        capa_chave,
+        bytes,
+        arquivo.type || "image/png",
+      );
+    }
+  }
+
+  if (erros.length === 0 && preco != null) {
+    await atualizarLivro(
+      db,
+      id,
+      { titulo, autor, genero, conservacao, preco_centavos: preco, status, publicado, capa_chave },
+      Astro.locals.sessao!.adminId,
+      Astro.locals.sessao!.adminEmail,
+    );
+    return Astro.redirect(`/admin/livros/${id}`, 303);
+  }
+  Astro.response.status = 400;
+}
+
+const precoReais = (Number(livro.preco_centavos) / 100).toFixed(2).replace(".", ",");
+---
+
+<Admin title="Editar livro">
+  <h1>Editar {livro.codigo}</h1>
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value={csrf} />
+    <label for="titulo">Título</label>
+    <input id="titulo" name="titulo" value={livro.titulo as string} required />
+    <label for="autor">Autor</label>
+    <input id="autor" name="autor" value={livro.autor as string} required />
+    <label for="genero">Gênero</label>
+    <input id="genero" name="genero" value={livro.genero as string} required />
+    <label for="conservacao">Conservação</label>
+    <select id="conservacao" name="conservacao" value={livro.conservacao as string}>
+      <option value="otimo">Ótimo</option>
+      <option value="bom">Bom</option>
+      <option value="regular">Regular</option>
+      <option value="gasto">Gasto</option>
+    </select>
+    <label for="preco">Preço (R$)</label>
+    <input id="preco" name="preco" value={precoReais} required />
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="disponivel" selected={livro.status === "disponivel"}>Disponível</option>
+      <option value="reservado" selected={livro.status === "reservado"}>Reservado</option>
+      <option value="vendido" selected={livro.status === "vendido"}>Vendido</option>
+    </select>
+    <label for="publicado">
+      <input id="publicado" name="publicado" type="checkbox" value="1" checked={livro.publicado === 1} /> Publicado
+    </label>
+    <label for="capa">Nova capa</label>
+    <input id="capa" name="capa" type="file" accept="image/jpeg,image/png,image/webp" />
+    <button type="submit" class="cta">Salvar</button>
+  </form>
+  <p>
+    <a href={`/admin/livros/${id}/excluir`}>Excluir livro</a>
+  </p>
+</Admin>

@@ -1,0 +1,77 @@
+---
+import "../../styles/global.css";
+import { processarLogin, MSG_FALHA } from "../../lib/auth/login";
+
+let erro = "";
+const env = Astro.locals.runtime.env as AppEnv;
+const pepper = env.PASSWORD_PEPPER ?? "";
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const email = form.get("email")?.toString() ?? "";
+  const senha = form.get("senha")?.toString() ?? "";
+  if (!pepper) {
+    erro = MSG_FALHA;
+  } else {
+    const ip = Astro.clientAddress ?? "127.0.0.1";
+    const r = await processarLogin(env.DB, pepper, email, senha, ip, env.AMBIENTE);
+    if (r.ok) {
+      return new Response(null, {
+        status: 303,
+        headers: { Location: "/admin", "Set-Cookie": r.cookie },
+      });
+    }
+    Astro.response.status = 401;
+    erro = r.msg;
+  }
+}
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Entrar — Painel Cão Quixote</title>
+    <meta name="robots" content="noindex" />
+  </head>
+  <body>
+    <main class="container login">
+      <h1>Entrar</h1>
+      {erro && (
+        <div class="erros" tabindex="-1" role="alert">
+          <p>{erro}</p>
+        </div>
+      )}
+      <form method="post" action="/admin/login">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" autocomplete="username" required />
+        <label for="senha">Senha</label>
+        <input id="senha" name="senha" type="password" autocomplete="current-password" required />
+        <button type="submit" class="cta">Entrar</button>
+      </form>
+    </main>
+  </body>
+</html>
+
+<style>
+  .login {
+    max-width: 24rem;
+    margin: 3rem auto;
+    font-family: var(--fonte-texto);
+  }
+  label {
+    display: block;
+    margin-top: 1rem;
+    font-family: var(--fonte-ui);
+    font-weight: 700;
+  }
+  input {
+    width: 100%;
+    padding: 0.5rem;
+    border: 2px solid var(--marinho);
+  }
+  .cta {
+    margin-top: 1.5rem;
+  }
+</style>

@@ -1,0 +1,65 @@
+---
+import Admin from "../../../layouts/Admin.astro";
+import { csrfDoForm } from "../../../lib/admin/csrf-post";
+import { atualizarCao } from "../../../lib/caes";
+import { validarImagem, gravarMidia } from "../../../lib/midia";
+
+const id = Astro.params.id ?? "";
+const db = Astro.locals.runtime.env.DB;
+const cao = await db.prepare("SELECT * FROM caes WHERE id = ?1").bind(id).first<Record<string, unknown>>();
+if (!cao) return Astro.rewrite(new URL("/404", Astro.url));
+const csrf = Astro.locals.sessao!.csrfToken;
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const bloqueio = await csrfDoForm(
+    { locals: Astro.locals, request: Astro.request, cookies: Astro.cookies } as never,
+    form,
+  );
+  if (bloqueio) return bloqueio;
+  let foto = (cao.foto_chave as string | null) ?? null;
+  const arquivo = form.get("foto");
+  if (arquivo instanceof File && arquivo.size > 0) {
+    const bytes = new Uint8Array(await arquivo.arrayBuffer());
+    if (validarImagem(bytes)) {
+      foto = `caes/${crypto.randomUUID()}`;
+      await gravarMidia(Astro.locals.runtime.env.MIDIA, foto, bytes, arquivo.type);
+    }
+  }
+  await atualizarCao(
+    db,
+    id,
+    {
+      nome: form.get("nome")?.toString().trim() ?? "",
+      historia: form.get("historia")?.toString().trim() ?? "",
+      custeado: form.get("custeado")?.toString().trim() ?? "",
+      ordem: Number(form.get("ordem") ?? 0),
+      publicado: form.get("publicado") === "1" ? 1 : 0,
+      foto_chave: foto,
+    },
+    Astro.locals.sessao!.adminId,
+    Astro.locals.sessao!.adminEmail,
+  );
+  return Astro.redirect(`/admin/caes/${id}`, 303);
+}
+---
+
+<Admin title="Editar cão">
+  <h1>Editar {cao.nome}</h1>
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value={csrf} />
+    <label for="nome">Nome</label>
+    <input id="nome" name="nome" value={cao.nome as string} required />
+    <label for="historia">História</label>
+    <textarea id="historia" name="historia" rows="6" required>{cao.historia}</textarea>
+    <label for="custeado">Custeado</label>
+    <textarea id="custeado" name="custeado" rows="3" required>{cao.custeado}</textarea>
+    <label for="ordem">Ordem</label>
+    <input id="ordem" name="ordem" type="number" value={String(cao.ordem)} />
+    <label><input name="publicado" type="checkbox" value="1" checked={cao.publicado === 1} /> Publicado</label>
+    <label for="foto">Nova foto</label>
+    <input id="foto" name="foto" type="file" accept="image/*" />
+    <button type="submit" class="cta">Salvar</button>
+  </form>
+  <p><a href={`/admin/caes/${id}/excluir`}>Excluir</a></p>
+</Admin>

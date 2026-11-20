@@ -1,0 +1,94 @@
+---
+import Publico from "../../layouts/Publico.astro";
+import { buscarPorCodigo } from "../../lib/catalogo";
+import { lerSettings } from "../../lib/settings";
+import { urlReserva } from "../../lib/whatsapp";
+import { centavosParaReais, CONSERVACAO_LABEL, STATUS_LABEL } from "../../lib/text";
+import { urlPublica } from "../../lib/midia";
+
+const codigo = Astro.params.codigo ?? "";
+const db = Astro.locals.runtime.env.DB;
+const livro = await buscarPorCodigo(db, codigo);
+
+if (!livro || livro.publicado !== 1) {
+  return Astro.rewrite(new URL("/404", Astro.url));
+}
+
+const settings = await lerSettings(db);
+const baseR2 = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
+const capaUrl = livro.capa_chave ? urlPublica(baseR2, livro.capa_chave) : null;
+const podeReservar =
+  livro.status === "disponivel" && settings.whatsapp_e164 != null;
+const waUrl = podeReservar
+  ? urlReserva(settings.whatsapp_e164!, livro.titulo, livro.autor, livro.codigo)
+  : null;
+---
+
+<Publico
+  title={`${livro.titulo} — Catálogo Cão Quixote`}
+  description={`${livro.titulo}, de ${livro.autor}. ${centavosParaReais(livro.preco_centavos)}.`}
+>
+  <h1>{livro.titulo}</h1>
+  <div class="ficha">
+    {
+      capaUrl ? (
+        <img src={capaUrl} alt={`Capa do livro ${livro.titulo}`} width="220" height="320" />
+      ) : (
+        <div class="sem-capa cartao">{livro.titulo}</div>
+      )
+    }
+    <div>
+      <p>
+        <strong>Autor:</strong> {livro.autor}
+      </p>
+      <p>
+        <strong>Código:</strong> {livro.codigo}
+      </p>
+      <p>
+        <strong>Gênero:</strong> {livro.genero}
+      </p>
+      <p>
+        <strong>Conservação:</strong> {CONSERVACAO_LABEL[livro.conservacao] ?? livro.conservacao}
+      </p>
+      <p>
+        <strong>Preço:</strong> {centavosParaReais(livro.preco_centavos)}
+      </p>
+      <p>
+        <strong>Status:</strong> {STATUS_LABEL[livro.status] ?? livro.status}
+      </p>
+      {
+        podeReservar && waUrl ? (
+          <a class="cta" href={waUrl} target="_blank" rel="noopener noreferrer">
+            Reservar pelo WhatsApp (abre em nova aba)
+          </a>
+        ) : livro.status !== "disponivel" ? null : (
+          <p>A reserva pelo WhatsApp ainda não está disponível.</p>
+        )
+      }
+      <p>
+        <a href="/catalogo">Voltar ao catálogo</a>
+      </p>
+    </div>
+  </div>
+</Publico>
+
+<style>
+  .ficha {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.5rem;
+  }
+  .sem-capa {
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    max-width: 220px;
+  }
+  @media (max-width: 600px) {
+    .ficha {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

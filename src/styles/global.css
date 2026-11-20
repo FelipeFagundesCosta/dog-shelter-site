@@ -1,0 +1,184 @@
+@import "@fontsource/lilita-one/400.css";
+@import "@fontsource/alegreya/400.css";
+@import "@fontsource/alegreya/700.css";
+@import "@fontsource/nunito/400.css";
+@import "@fontsource/nunito/700.css";
+
+:root {
+  --creme: #f9e9c8;
+  --creme-claro: #fbf3e2;
+  --papel: #f2dcb5;
+  --marinho: #0f2a48;
+  --painel: #16335c;
+  --boina: #284c7a;
+  --laranja: #d35013;
+  --laranja-escuro: #b8460f;
+  --pessego: #f8ce99;
+  --dourado: #eaa526;
+  --fonte-titulo: "Lilita One", sans-serif;
+  --fonte-texto: "Alegreya", serif;
+  --fonte-ui: "Nunito", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--creme);
+  color: var(--marinho);
+  font-family: var(--fonte-texto);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+:focus-visible {
+  outline: 2px solid var(--marinho);
+  outline-offset: 2px;
+}
+
+.painel :focus-visible {
+  outline-color: var(--creme);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fonte-titulo);
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+a {
+  color: var(--boina);
+  text-decoration: underline;
+}
+
+a:hover {
+  color: var(--marinho);
+}
+
+.cta {
+  display: inline-block;
+  background: var(--laranja);
+  color: #fff;
+  font-family: var(--fonte-ui);
+  font-weight: 700;
+  font-size: 1.1875rem;
+  padding: 0.75rem 1.25rem;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.cta-pequeno {
+  font-size: 1rem;
+  background: var(--laranja-escuro);
+}
+
+.marca-texto {
+  background: var(--pessego);
+  padding: 0.1em 0.3em;
+}
+
+.container {
+  width: min(1100px, 100% - 2rem);
+  margin-inline: auto;
+}
+
+.faixa-painel {
+  background: var(--painel);
+  color: var(--creme);
+}
+
+.faixa-painel a {
+  color: var(--dourado);
+}
+
+.cartao {
+  background: var(--creme-claro);
+  border: 2px solid var(--marinho);
+  padding: 1rem;
+  border-radius: 6px;
+}
+
+.pular {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.pular:focus {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+  width: auto;
+  height: auto;
+  padding: 0.5rem 1rem;
+  background: var(--creme-claro);
+  color: var(--marinho);
+  z-index: 1000;
+  border: 2px solid var(--marinho);
+}
+
+.erros {
+  border: 2px solid var(--laranja);
+  background: var(--creme-claro);
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.erros:focus {
+  outline: none;
+}
+
+label {
+  font-family: var(--fonte-ui);
+  font-weight: 700;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+input,
+select,
+textarea {
+  font-family: var(--fonte-ui);
+  font-size: 1rem;
+  padding: 0.5rem;
+  border: 2px solid var(--marinho);
+  border-radius: 4px;
+  width: 100%;
+  max-width: 100%;
+}
+
+.grid-livros {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--fonte-ui);
+  font-size: 0.95rem;
+}
+
+.tabela th,
+.tabela td {
+  border: 1px solid var(--marinho);
+  padding: 0.5rem;
+  text-align: left;
+}

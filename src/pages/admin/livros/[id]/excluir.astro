@@ -1,0 +1,39 @@
+---
+import Admin from "../../../../layouts/Admin.astro";
+import { csrfDoForm } from "../../../../lib/admin/csrf-post";
+import { excluirLivro } from "../../../../lib/livros";
+
+const id = Astro.params.id ?? "";
+const db = Astro.locals.runtime.env.DB;
+const livro = await db.prepare("SELECT codigo FROM livros WHERE id = ?1").bind(id).first();
+if (!livro) return Astro.rewrite(new URL("/404", Astro.url));
+
+const csrf = Astro.locals.sessao!.csrfToken;
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const bloqueio = await csrfDoForm(
+    { locals: Astro.locals, request: Astro.request, cookies: Astro.cookies } as never,
+    form,
+  );
+  if (bloqueio) return bloqueio;
+  if (form.get("confirmar")?.toString() !== "sim") {
+    return Astro.redirect(`/admin/livros/${id}/excluir`, 303);
+  }
+  await excluirLivro(db, id, Astro.locals.sessao!.adminId, Astro.locals.sessao!.adminEmail);
+  return Astro.redirect("/admin/livros", 303);
+}
+---
+
+<Admin title="Excluir livro">
+  <h1>Excluir {livro.codigo}</h1>
+  <p>Esta ação não pode ser desfeita.</p>
+  <form method="post">
+    <input type="hidden" name="csrf" value={csrf} />
+    <input type="hidden" name="confirmar" value="sim" />
+    <button type="submit" class="cta">Confirmar exclusão</button>
+  </form>
+  <p>
+    <a href={`/admin/livros/${id}`}>Cancelar</a>
+  </p>
+</Admin>

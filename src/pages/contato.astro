@@ -1,0 +1,51 @@
+---
+import Publico from "../layouts/Publico.astro";
+import { lerSettings } from "../lib/settings";
+
+const db = Astro.locals.runtime.env.DB;
+const s = await lerSettings(db);
+
+function val(v: string | null): string {
+  return v ?? "Ainda não informado";
+}
+---
+
+<Publico title="Contato — Cão Quixote" description="Fale com a equipe do Cão Quixote.">
+  <h1>Contato</h1>
+  <dl class="contato-lista">
+    <dt>WhatsApp</dt>
+    <dd>
+      {
+        s.whatsapp_e164 ? (
+          <a href={`https://wa.me/${s.whatsapp_e164}`}>{s.whatsapp_e164}</a>
+        ) : (
+          val(null)
+        )
+      }
+    </dd>
+    <dt>Instagram</dt>
+    <dd>
+      {s.instagram_url ? <a href={s.instagram_url}>{s.instagram_url}</a> : val(null)}
+    </dd>
+    <dt>E-mail</dt>
+    <dd>{s.email_publico ? <a href={`mailto:${s.email_publico}`}>{s.email_publico}</a> : val(null)}</dd>
+    <dt>Endereço</dt>
+    <dd>{val(s.endereco)}</dd>
+    <dt>Horário</dt>
+    <dd>{val(s.horario)}</dd>
+  </dl>
+</Publico>
+
+<style>
+  .contato-lista {
+    font-family: var(--fonte-ui);
+    max-width: 32rem;
+  }
+  .contato-lista dt {
+    font-weight: 700;
+    margin-top: 1rem;
+  }
+  .contato-lista dd {
+    margin: 0.25rem 0 0;
+  }
+</style>

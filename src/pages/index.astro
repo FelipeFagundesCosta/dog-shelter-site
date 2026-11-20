@@ -1,0 +1,56 @@
+---
+import Publico from "../layouts/Publico.astro";
+---
+
+<Publico
+  title="Cão Quixote — Sebo solidário"
+  description="Sebo solidário: vendemos livros usados e ajudamos cães de rua com a renda."
+>
+  <h1>Cão Quixote</h1>
+  <p class="causa">
+    Somos um <span class="marca-texto">sebo solidário</span>: cada livro vendido ajuda a custear
+    ração, castração e cuidados de cães de rua.
+  </p>
+  <div class="hero">
+    <img
+      src="/brand/cao-lendo.webp"
+      alt="Ilustração de um cão lendo um livro"
+      width="314"
+      height="400"
+    />
+    <img
+      src="/brand/caixa-megafone.webp"
+      alt="Caixa de doação com megafone"
+      width="280"
+      height="280"
+      loading="lazy"
+    />
+  </div>
+  <nav class="atalhos" aria-label="Atalhos">
+    <a class="cta" href="/catalogo">Ver catálogo</a>
+    <a class="cta" href="/doar-livros">Doar livros</a>
+    <a class="cta" href="/doar">Doar dinheiro</a>
+    <a class="cta cta-pequeno" href="/caes">Cães ajudados</a>
+    <a class="cta cta-pequeno" href="/transparencia">Transparência</a>
+    <a class="cta cta-pequeno" href="/contato">Contato</a>
+  </nav>
+</Publico>
+
+<style>
+  .causa {
+    font-size: 1.25rem;
+    max-width: 40rem;
+  }
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    align-items: flex-end;
+    margin: 2rem 0;
+  }
+  .atalhos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

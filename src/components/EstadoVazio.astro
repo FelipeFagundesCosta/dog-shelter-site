@@ -1,0 +1,11 @@
+---
+interface Props {
+  mensagem: string;
+}
+
+const { mensagem } = Astro.props;
+---
+
+<div class="estado-vazio cartao">
+  <p>{mensagem}</p>
+</div>

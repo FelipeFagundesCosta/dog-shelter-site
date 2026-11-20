@@ -1,0 +1,45 @@
+---
+import "../styles/global.css";
+import Cabecalho from "../components/Cabecalho.astro";
+import Rodape from "../components/Rodape.astro";
+import Pular from "../components/Pular.astro";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const canon = new URL(Astro.url.pathname, Astro.site ?? "http://127.0.0.1:4321");
+const ogImage = "/brand/og.webp";
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:url" content={canon.href} />
+    <link rel="icon" href="/brand/logo.webp" type="image/webp" />
+  </head>
+  <body>
+    <Pular />
+    <Cabecalho />
+    <main id="conteudo" class="container principal">
+      <slot />
+    </main>
+    <Rodape />
+  </body>
+</html>
+
+<style>
+  .principal {
+    padding: 2rem 0 3rem;
+  }
+</style>

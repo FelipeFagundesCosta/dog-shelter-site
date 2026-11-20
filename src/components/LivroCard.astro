@@ -1,0 +1,76 @@
+---
+import { centavosParaReais, CONSERVACAO_LABEL, STATUS_LABEL } from "../lib/text";
+
+interface Props {
+  codigo: string;
+  titulo: string;
+  autor: string;
+  genero: string;
+  conservacao: string;
+  preco_centavos: number;
+  status: string;
+  capaUrl: string | null;
+}
+
+const { codigo, titulo, autor, genero, conservacao, preco_centavos, status, capaUrl } =
+  Astro.props;
+---
+
+<article class="cartao livro-card">
+  {
+    capaUrl ? (
+      <a href={`/catalogo/${codigo}`}>
+        <img src={capaUrl} alt={`Capa do livro ${titulo}`} width="200" height="280" loading="lazy" />
+      </a>
+    ) : (
+      <a href={`/catalogo/${codigo}`} class="sem-capa" aria-label={`Ver ficha de ${titulo}`}>
+        <span>{titulo}</span>
+      </a>
+    )
+  }
+  <h2 class="titulo-livro">
+    <a href={`/catalogo/${codigo}`}>{titulo}</a>
+  </h2>
+  <p>{autor}</p>
+  <p class="meta">
+    {genero} · {CONSERVACAO_LABEL[conservacao] ?? conservacao} · {centavosParaReais(preco_centavos)}
+  </p>
+  <p class="status">{STATUS_LABEL[status] ?? status}</p>
+</article>
+
+<style>
+  .livro-card img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .sem-capa {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    background: var(--papel);
+    text-decoration: none;
+    color: var(--marinho);
+    font-weight: 700;
+    padding: 1rem;
+    text-align: center;
+  }
+  .titulo-livro {
+    font-size: 1.1rem;
+    margin: 0.75rem 0 0.25rem;
+  }
+  .titulo-livro a {
+    color: var(--marinho);
+    text-decoration: none;
+  }
+  .titulo-livro a:hover {
+    text-decoration: underline;
+  }
+  .meta,
+  .status {
+    font-family: var(--fonte-ui);
+    font-size: 0.9rem;
+    margin: 0.25rem 0;
+  }
+</style>

@@ -1,0 +1,146 @@
+---
+import Admin from "../../../layouts/Admin.astro";
+import { csrfDoForm } from "../../../lib/admin/csrf-post";
+import { desativarAdmin } from "../../../lib/auth/login";
+import { hashSenha, validarPolitica, gerarSenhaTemporaria } from "../../../lib/auth/password";
+import { agoraIso } from "../../../lib/db";
+import { stmtAuditoria } from "../../../lib/auditoria";
+
+const db = Astro.locals.runtime.env.DB;
+const env = Astro.locals.runtime.env as AppEnv;
+const pepper = env.PASSWORD_PEPPER ?? "";
+const csrf = Astro.locals.sessao!.csrfToken;
+let aviso = "";
+let senhaTemporaria = "";
+
+const admins = await db
+  .prepare("SELECT id, nome, email, ativo, troca_obrigatoria FROM admins ORDER BY nome")
+  .all<{ id: string; nome: string; email: string; ativo: number; troca_obrigatoria: number }>();
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const bloqueio = await csrfDoForm(
+    { locals: Astro.locals, request: Astro.request, cookies: Astro.cookies } as never,
+    form,
+  );
+  if (bloqueio) return bloqueio;
+  const acao = form.get("acao")?.toString();
+  const alvo = form.get("id")?.toString() ?? "";
+
+  if (acao === "criar") {
+    const nome = form.get("nome")?.toString().trim() ?? "";
+    const email = form.get("email")?.toString().trim().toLowerCase() ?? "";
+    const senha = form.get("senha")?.toString() ?? "";
+    if (!validarPolitica(senha) || !pepper) {
+      aviso = "Senha inválida.";
+      Astro.response.status = 400;
+    } else {
+      const hash = await hashSenha(pepper, senha);
+      const id = crypto.randomUUID();
+      const expira = new Date();
+      expira.setHours(expira.getHours() + 72);
+      const agora = agoraIso();
+      await db.batch([
+        db
+          .prepare(
+            `INSERT INTO admins (id, nome, email, senha_hash, ativo, troca_obrigatoria, temporaria_expira_em, criado_em, atualizado_em)
+             VALUES (?1,?2,?3,?4,1,1,?5,?6,?7)`,
+          )
+          .bind(id, nome, email, hash, expira.toISOString().replace(/\.\d{3}Z$/, "Z"), agora, agora),
+        stmtAuditoria(
+          db,
+          Astro.locals.sessao!.adminId,
+          Astro.locals.sessao!.adminEmail,
+          "equipe",
+          "admin",
+          id,
+          `Nova pessoa ${email}`,
+        ),
+      ]);
+      return Astro.redirect("/admin/equipe", 303);
+    }
+  }
+
+  if (acao === "desativar" && alvo) {
+    const r = await desativarAdmin(db, alvo, Astro.locals.sessao!.adminId, Astro.locals.sessao!.adminEmail);
+    if (!r.ok) {
+      aviso = r.msg ?? "Erro";
+      Astro.response.status = 400;
+    } else return Astro.redirect("/admin/equipe", 303);
+  }
+
+  if (acao === "reativar" && alvo) {
+    await db
+      .prepare("UPDATE admins SET ativo = 1, atualizado_em = ?2 WHERE id = ?1")
+      .bind(alvo, agoraIso())
+      .run();
+    return Astro.redirect("/admin/equipe", 303);
+  }
+
+  if (acao === "senha-temp" && alvo && pepper) {
+    const temp = gerarSenhaTemporaria();
+    const hash = await hashSenha(pepper, temp);
+    const expira = new Date();
+    expira.setHours(expira.getHours() + 72);
+    await db
+      .prepare(
+        `UPDATE admins SET senha_hash=?2, troca_obrigatoria=1, temporaria_expira_em=?3, atualizado_em=?4 WHERE id=?1`,
+      )
+      .bind(alvo, hash, expira.toISOString().replace(/\.\d{3}Z$/, "Z"), agoraIso())
+      .run();
+    senhaTemporaria = temp;
+  }
+}
+---
+
+<Admin title="Equipe">
+  <h1>Equipe</h1>
+  {aviso && <div class="erros">{aviso}</div>}
+  {senhaTemporaria && (
+    <p class="cartao" role="status">
+      Senha temporária (mostrada uma vez): <strong>{senhaTemporaria}</strong>
+    </p>
+  )}
+  <table class="tabela">
+    <thead>
+      <tr><th>Nome</th><th>E-mail</th><th>Ativo</th><th>Ações</th></tr>
+    </thead>
+    <tbody>
+      {(admins.results ?? []).map((a) => (
+        <tr>
+          <td>{a.nome}</td>
+          <td>{a.email}</td>
+          <td>{a.ativo ? "Sim" : "Não"}</td>
+          <td>
+            <form method="post" style="display:inline">
+              <input type="hidden" name="csrf" value={csrf} />
+              <input type="hidden" name="id" value={a.id} />
+              {a.ativo ? (
+                <button name="acao" value="desativar" type="submit">Desativar</button>
+              ) : (
+                <button name="acao" value="reativar" type="submit">Reativar</button>
+              )}
+            </form>
+            <form method="post" style="display:inline">
+              <input type="hidden" name="csrf" value={csrf} />
+              <input type="hidden" name="id" value={a.id} />
+              <button name="acao" value="senha-temp" type="submit">Senha temporária</button>
+            </form>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <h2>Nova pessoa</h2>
+  <form method="post">
+    <input type="hidden" name="csrf" value={csrf} />
+    <input type="hidden" name="acao" value="criar" />
+    <label for="nome">Nome</label>
+    <input id="nome" name="nome" required />
+    <label for="email">E-mail</label>
+    <input id="email" name="email" type="email" required />
+    <label for="senha">Senha inicial</label>
+    <input id="senha" name="senha" type="password" required minlength="12" />
+    <button type="submit" class="cta">Criar</button>
+  </form>
+</Admin>

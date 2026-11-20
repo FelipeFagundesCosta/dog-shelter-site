@@ -1,0 +1,117 @@
+---
+import Publico from "../../layouts/Publico.astro";
+import LivroCard from "../../components/LivroCard.astro";
+import EstadoVazio from "../../components/EstadoVazio.astro";
+import { parseFiltros, listarLivros, ITENS_POR_PAGINA } from "../../lib/catalogo";
+import { urlPublica } from "../../lib/midia";
+
+const db = Astro.locals.runtime.env.DB;
+const baseR2 = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
+const filtros = parseFiltros(Astro.url.searchParams);
+const { livros, total } = await listarLivros(db, filtros);
+const totalPaginas = Math.max(1, Math.ceil(total / ITENS_POR_PAGINA));
+---
+
+<Publico title="Catálogo — Cão Quixote" description="Livros usados do sebo solidário Cão Quixote.">
+  <h1>Catálogo</h1>
+  <form class="filtros" method="get" action="/catalogo">
+    <div class="campo">
+      <label for="q">Busca</label>
+      <input id="q" name="q" type="search" maxlength="40" value={filtros.q} />
+    </div>
+    <div class="campo">
+      <label for="genero">Gênero</label>
+      <input id="genero" name="genero" value={filtros.genero === "todos" ? "" : filtros.genero} placeholder="todos" />
+    </div>
+    <div class="campo">
+      <label for="conservacao">Conservação</label>
+      <select id="conservacao" name="conservacao">
+        <option value="todas" selected={filtros.conservacao === "todas"}>Todas</option>
+        <option value="otimo" selected={filtros.conservacao === "otimo"}>Ótimo</option>
+        <option value="bom" selected={filtros.conservacao === "bom"}>Bom</option>
+        <option value="regular" selected={filtros.conservacao === "regular"}>Regular</option>
+        <option value="gasto" selected={filtros.conservacao === "gasto"}>Gasto</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="preco_min">Preço mín. (R$)</label>
+      <input id="preco_min" name="preco_min" inputmode="decimal" />
+    </div>
+    <div class="campo">
+      <label for="preco_max">Preço máx. (R$)</label>
+      <input id="preco_max" name="preco_max" inputmode="decimal" />
+    </div>
+    <div class="campo">
+      <label for="disponibilidade">Disponibilidade</label>
+      <select id="disponibilidade" name="disponibilidade">
+        <option value="disponivel" selected={filtros.disponibilidade === "disponivel"}>Disponível</option>
+        <option value="reservado" selected={filtros.disponibilidade === "reservado"}>Reservado</option>
+        <option value="vendido" selected={filtros.disponibilidade === "vendido"}>Vendido</option>
+        <option value="todos" selected={filtros.disponibilidade === "todos"}>Todos</option>
+      </select>
+    </div>
+    <button type="submit" class="cta">Filtrar</button>
+  </form>
+
+  {
+    livros.length === 0 ? (
+      <>
+        <EstadoVazio mensagem="Nenhum livro encontrado" />
+        <p>
+          <a href="/catalogo">Limpar filtros</a>
+        </p>
+      </>
+    ) : (
+      <div class="grid-livros">
+        {livros.map((l) => (
+          <LivroCard
+            codigo={l.codigo}
+            titulo={l.titulo}
+            autor={l.autor}
+            genero={l.genero}
+            conservacao={l.conservacao}
+            preco_centavos={l.preco_centavos}
+            status={l.status}
+            capaUrl={l.capa_chave ? urlPublica(baseR2, l.capa_chave) : null}
+          />
+        ))}
+      </div>
+    )
+  }
+
+  {
+    totalPaginas > 1 && (
+      <nav class="paginacao" aria-label="Páginas">
+        {filtros.pagina > 1 && (
+          <a href={`?pagina=${filtros.pagina - 1}`}>Anterior</a>
+        )}
+        <span>
+          Página {filtros.pagina} de {totalPaginas}
+        </span>
+        {filtros.pagina < totalPaginas && (
+          <a href={`?pagina=${filtros.pagina + 1}`}>Próxima</a>
+        )}
+      </nav>
+    )
+  }
+</Publico>
+
+<style>
+  .filtros {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+    align-items: end;
+  }
+  .campo {
+    min-width: 0;
+  }
+  .paginacao {
+    margin-top: 2rem;
+    font-family: var(--fonte-ui);
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+</style>

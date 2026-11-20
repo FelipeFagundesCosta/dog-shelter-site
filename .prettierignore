@@ -1,0 +1,6 @@
+worker-configuration.d.ts
+.wrangler/
+dist/
+node_modules/
+.astro/
+package-lock.json

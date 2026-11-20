@@ -1,0 +1,61 @@
+---
+import Publico from "../../layouts/Publico.astro";
+import EstadoVazio from "../../components/EstadoVazio.astro";
+import { urlPublica } from "../../lib/midia";
+
+const db = Astro.locals.runtime.env.DB;
+const base = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
+const caes = await db
+  .prepare(
+    "SELECT slug, nome, historia, foto_chave FROM caes WHERE publicado = 1 ORDER BY ordem ASC, nome ASC",
+  )
+  .all<{ slug: string; nome: string; historia: string; foto_chave: string | null }>();
+const lista = caes.results ?? [];
+---
+
+<Publico title="Cães — Cão Quixote" description="Cães ajudados pelo sebo solidário.">
+  <h1>Cães ajudados</h1>
+  {
+    lista.length === 0 ? (
+      <EstadoVazio mensagem="Ainda não há cães publicados." />
+    ) : (
+      <ul class="lista-caes">
+        {lista.map((c) => (
+          <li class="cartao">
+            {c.foto_chave && (
+              <img
+                src={urlPublica(base, c.foto_chave)}
+                alt={`Foto de ${c.nome}`}
+                width="200"
+                height="200"
+                loading="lazy"
+              />
+            )}
+            <h2>
+              <a href={`/caes/${c.slug}`}>{c.nome}</a>
+            </h2>
+            <p>{c.historia.slice(0, 160)}{c.historia.length > 160 ? "…" : ""}</p>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Publico>
+
+<style>
+  .lista-caes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .lista-caes h2 {
+    font-size: 1.2rem;
+    margin: 0.5rem 0;
+  }
+  .lista-caes img {
+    max-width: 200px;
+    height: auto;
+  }
+</style>

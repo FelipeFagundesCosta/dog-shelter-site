@@ -1,0 +1,38 @@
+-- E2E seed (livros, transparência, settings para testes)
+UPDATE site_settings SET
+  whatsapp_e164 = '5511999887766',
+  instagram_url = NULL,
+  email_publico = NULL,
+  endereco = NULL,
+  horario = NULL,
+  pix_tipo = 'email',
+  pix_chave = 'teste@example.com',
+  pix_nome = 'CAO QUIXOTE',
+  pix_cidade = 'SAO PAULO',
+  doacao_passos = 'Passo 1',
+  doacao_aceitos = 'Aceitos',
+  doacao_recusados = 'Recusados',
+  doacao_entrega = 'Entrega',
+  atualizado_em = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
+WHERE id = 1;
+
+INSERT INTO livros (id, codigo, numero, titulo, autor, genero, titulo_norm, autor_norm, genero_norm,
+  conservacao, preco_centavos, status, publicado, capa_chave, criado_em, atualizado_em)
+VALUES
+('e2e-l1', 'CQ-0001', 1, 'Dom Casmurro', 'Machado de Assis', 'Romance', 'dom casmurro', 'machado de assis', 'romance',
+ 'bom', 2500, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'),
+('e2e-l2', 'CQ-0002', 2, 'O Cortiço', 'Aluísio Azevedo', 'Romance', 'o cortico', 'aluisio azevedo', 'romance',
+ 'regular', 1500, 'reservado', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'),
+('e2e-l3', 'CQ-0003', 3, 'Quixote', 'Cervantes', 'Aventura', 'quixote', 'cervantes', 'aventura',
+ 'bom', 5000, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z');
+
+UPDATE sequencias SET valor = 3 WHERE nome = 'livro';
+
+INSERT INTO transparencia_itens (id, ano, mes, categoria, descricao, valor_centavos, criado_em, atualizado_em)
+VALUES
+('t1', 2025, 6, 'alimentacao', 'Ração (exemplo)', 50000, '2025-06-01T00:00:00Z', '2025-06-01T00:00:00Z'),
+('t2', 2025, 6, 'castracao', 'Castração (exemplo)', 30000, '2025-06-01T00:00:00Z', '2025-06-01T00:00:00Z'),
+('t3', 2025, 5, 'medicamentos', 'Remédios (exemplo)', 20000, '2025-05-01T00:00:00Z', '2025-05-01T00:00:00Z');
+
+INSERT INTO caes (id, slug, nome, historia, custeado, publicado, ordem, criado_em, atualizado_em)
+VALUES ('c1', 'rex-e2e00001', 'Rex (exemplo)', 'História curta (exemplo)', 'Ração e vet (exemplo)', 1, 1, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z');

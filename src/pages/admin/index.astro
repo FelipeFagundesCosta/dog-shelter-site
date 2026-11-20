@@ -1,0 +1,23 @@
+---
+import Admin from "../../layouts/Admin.astro";
+---
+
+<Admin title="Início">
+  <h1>Painel</h1>
+  <ul class="atalhos">
+    <li><a href="/admin/livros">Livros</a></li>
+    <li><a href="/admin/caes">Cães</a></li>
+    <li><a href="/admin/transparencia">Transparência</a></li>
+    <li><a href="/admin/configuracoes">Configurações</a></li>
+    <li><a href="/admin/equipe">Equipe</a></li>
+    <li><a href="/admin/historico">Histórico</a></li>
+  </ul>
+</Admin>
+
+<style>
+  .atalhos {
+    font-family: var(--fonte-ui);
+    font-size: 1.1rem;
+    line-height: 2;
+  }
+</style>

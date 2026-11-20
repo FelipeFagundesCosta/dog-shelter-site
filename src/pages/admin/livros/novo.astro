@@ -1,0 +1,113 @@
+---
+import Admin from "../../../layouts/Admin.astro";
+import { csrfDoForm } from "../../../lib/admin/csrf-post";
+import { criarLivro, precoValido } from "../../../lib/livros";
+import { validarImagem, gravarMidia } from "../../../lib/midia";
+import { reaisParaCentavos } from "../../../lib/text";
+
+let erros: string[] = [];
+const csrf = Astro.locals.sessao!.csrfToken;
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const bloqueio = await csrfDoForm(
+    { locals: Astro.locals, request: Astro.request, cookies: Astro.cookies } as never,
+    form,
+  );
+  if (bloqueio) return bloqueio;
+
+  const titulo = form.get("titulo")?.toString().trim() ?? "";
+  const autor = form.get("autor")?.toString().trim() ?? "";
+  const genero = form.get("genero")?.toString().trim() ?? "";
+  const conservacao = form.get("conservacao")?.toString() ?? "bom";
+  const preco = reaisParaCentavos(form.get("preco")?.toString() ?? "");
+  const status = form.get("status")?.toString() ?? "disponivel";
+  const publicado = form.get("publicado") === "1" ? 1 : 0;
+  let capa_chave: string | null = null;
+
+  if (!titulo || !autor || !genero) erros.push("Preencha título, autor e gênero.");
+  if (preco == null || !precoValido(preco)) erros.push("Preço entre R$ 1,00 e R$ 9.999,99.");
+
+  const arquivo = form.get("capa");
+  if (arquivo instanceof File && arquivo.size > 0) {
+    const bytes = new Uint8Array(await arquivo.arrayBuffer());
+    if (!validarImagem(bytes)) {
+      erros.push("Capa inválida (JPEG, PNG ou WebP, até 5 MB).");
+    } else {
+      capa_chave = `capas/${crypto.randomUUID()}`;
+      const tipo = arquivo.type || "image/png";
+      await gravarMidia(Astro.locals.runtime.env.MIDIA, capa_chave, bytes, tipo);
+    }
+  }
+
+  if (erros.length === 0 && preco != null) {
+    await criarLivro(
+      Astro.locals.runtime.env.DB,
+      { titulo, autor, genero, conservacao, preco_centavos: preco, status, publicado, capa_chave },
+      Astro.locals.sessao!.adminId,
+      Astro.locals.sessao!.adminEmail,
+    );
+    return Astro.redirect("/admin/livros", 303);
+  }
+  Astro.response.status = 400;
+}
+---
+
+<Admin title="Novo livro">
+  <h1>Novo livro</h1>
+  {
+    erros.length > 0 && (
+      <div class="erros" tabindex="-1">
+        <ul>
+          {erros.map((e) => (
+            <li>{e}</li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value={csrf} />
+    <label for="titulo">Título</label>
+    <input id="titulo" name="titulo" required maxlength="160" />
+    <label for="autor">Autor</label>
+    <input id="autor" name="autor" required maxlength="160" />
+    <label for="genero">Gênero</label>
+    <input id="genero" name="genero" required maxlength="40" />
+    <label for="conservacao">Conservação</label>
+    <select id="conservacao" name="conservacao">
+      <option value="otimo">Ótimo</option>
+      <option value="bom" selected>
+        Bom
+      </option>
+      <option value="regular">Regular</option>
+      <option value="gasto">Gasto</option>
+    </select>
+    <label for="preco">Preço (R$)</label>
+    <input id="preco" name="preco" required inputmode="decimal" />
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="disponivel">Disponível</option>
+      <option value="reservado">Reservado</option>
+      <option value="vendido">Vendido</option>
+    </select>
+    <label for="publicado">
+      <input id="publicado" name="publicado" type="checkbox" value="1" checked /> Publicado
+    </label>
+    <label for="capa">Capa</label>
+    <input id="capa" name="capa" type="file" accept="image/jpeg,image/png,image/webp" />
+    <button type="submit" class="cta">Salvar</button>
+  </form>
+</Admin>
+
+<style>
+  form label {
+    display: block;
+    margin-top: 1rem;
+  }
+  input,
+  select {
+    width: 100%;
+    max-width: 28rem;
+  }
+</style>

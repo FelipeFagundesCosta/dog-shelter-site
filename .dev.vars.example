@@ -1,0 +1,3 @@
+# Copie para .dev.vars (não commitar).
+# PASSWORD_PEPPER deve ter no mínimo 32 caracteres — gere um valor forte e único.
+PASSWORD_PEPPER=

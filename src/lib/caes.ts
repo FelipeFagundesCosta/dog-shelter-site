@@ -1,0 +1,121 @@
+import type { D1Database } from "@cloudflare/workers-types";
+import { agoraIso } from "./db";
+import { norm } from "./text";
+import { stmtAuditoria } from "./auditoria";
+
+export function slugCao(nome: string, id: string): string {
+  const base = norm(nome)
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  return `${base}-${id.slice(0, 8)}`;
+}
+
+export type DadosCao = {
+  nome: string;
+  historia: string;
+  custeado: string;
+  foto_chave: string | null;
+  publicado: number;
+  ordem: number;
+};
+
+export async function criarCao(
+  db: D1Database,
+  dados: DadosCao,
+  adminId: string,
+  adminEmail: string,
+): Promise<string> {
+  const id = crypto.randomUUID();
+  const slug = slugCao(dados.nome, id);
+  const agora = agoraIso();
+  const stmts = [
+    db
+      .prepare(
+        `INSERT INTO caes (id, slug, nome, historia, custeado, foto_chave, publicado, ordem, criado_em, atualizado_em)
+         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)`,
+      )
+      .bind(
+        id,
+        slug,
+        dados.nome,
+        dados.historia,
+        dados.custeado,
+        dados.foto_chave,
+        dados.publicado,
+        dados.ordem,
+        agora,
+        agora,
+      ),
+    stmtAuditoria(
+      db,
+      adminId,
+      adminEmail,
+      "criar",
+      "cao",
+      id,
+      `Cão ${dados.nome} criado`,
+    ),
+  ];
+  await db.batch(stmts);
+  return id;
+}
+
+export async function atualizarCao(
+  db: D1Database,
+  id: string,
+  dados: DadosCao,
+  adminId: string,
+  adminEmail: string,
+): Promise<void> {
+  const slug = slugCao(dados.nome, id);
+  const agora = agoraIso();
+  const stmts = [
+    db
+      .prepare(
+        `UPDATE caes SET slug=?2, nome=?3, historia=?4, custeado=?5, foto_chave=?6, publicado=?7, ordem=?8, atualizado_em=?9
+         WHERE id=?1`,
+      )
+      .bind(
+        id,
+        slug,
+        dados.nome,
+        dados.historia,
+        dados.custeado,
+        dados.foto_chave,
+        dados.publicado,
+        dados.ordem,
+        agora,
+      ),
+    stmtAuditoria(
+      db,
+      adminId,
+      adminEmail,
+      "editar",
+      "cao",
+      id,
+      `Cão ${dados.nome} editado`,
+    ),
+  ];
+  await db.batch(stmts);
+}
+
+export async function excluirCao(
+  db: D1Database,
+  id: string,
+  adminId: string,
+  adminEmail: string,
+): Promise<void> {
+  const stmts = [
+    db.prepare("DELETE FROM caes WHERE id = ?1").bind(id),
+    stmtAuditoria(
+      db,
+      adminId,
+      adminEmail,
+      "excluir",
+      "cao",
+      id,
+      `Cão ${id} excluído`,
+    ),
+  ];
+  await db.batch(stmts);
+}

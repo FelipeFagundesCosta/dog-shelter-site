@@ -1,16 +1,33 @@
-# Cão Quixote (`dog-shelter-site`)
+# Cão Quixote — site v1
 
-Site do **Cão Quixote**, um sebo cuja renda é revertida para a causa animal: alimentação, tratamento e cuidados de animais de rua. Contexto completo em [`docs/contexto.md`](docs/contexto.md).
+Sebo solidário em Astro 5 + Cloudflare Workers (D1, R2).
 
-Projeto web gerenciado pelo pipeline WebDev (Analista → Implementador → Tester) com Spec Kit.
-
-- Constituição: `.specify/memory/constitution.md`
-- Regras para agentes: `AGENTS.md`
-- Specs das features: `specs/NNN-nome-curto/`
-- Portões de qualidade: `bash scripts/gates.sh . gates-out`
-
-Rodar uma tarefa:
+## Rodar localmente
 
 ```bash
-~/Documents/WebDev/.orquestracao/pipeline/run-tarefa.sh /home/felipe/Documents/WebDev/dog-shelter-site caminho/da/tarefa.md --bg
+npm ci
+npx playwright install chromium
+npm run dev:local
 ```
+
+Abra http://localhost:4321
+
+Credencial de admin de exemplo: arquivo `.dev-admin.txt` (e-mail e senha), criado por `npm run seed:admin:dev`. O pepper fica em `.dev.vars` (copie de `.dev.vars.example`).
+
+Para zerar o estado local: `rm -rf .wrangler/state`
+
+Todo o conteúdo semeado por `seed:exemplo` é fictício (marcado com “exemplo”).
+
+## Portões
+
+```bash
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+npm run test:e2e
+```
+
+## Spec
+
+`specs/001-site-v1/`

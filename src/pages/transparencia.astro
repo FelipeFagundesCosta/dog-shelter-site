@@ -1,0 +1,48 @@
+---
+import Publico from "../layouts/Publico.astro";
+import { listarPorMes, CATEGORIA_LABEL } from "../lib/transparencia";
+import { centavosParaReais, mesAnoBr } from "../lib/text";
+
+const meses = await listarPorMes(Astro.locals.runtime.env.DB);
+---
+
+<Publico title="Transparência — Cão Quixote" description="Gastos mensais publicados pela equipe.">
+  <h1>Transparência</h1>
+  <p>Os valores são lançados manualmente pela equipe a cada mês.</p>
+  {
+    meses.length === 0 ? (
+      <p class="cartao">Ainda não há lançamentos publicados.</p>
+    ) : (
+      meses.map((m) => (
+        <section class="cartao mes">
+          <h2>{mesAnoBr(m.ano, m.mes)}</h2>
+          <p class="total">
+            <strong>Total:</strong> {centavosParaReais(m.total_centavos)}
+          </p>
+          <ul>
+            {m.itens.map((i) => (
+              <li>
+                {CATEGORIA_LABEL[i.categoria] ?? i.categoria}: {i.descricao} —{" "}
+                {centavosParaReais(i.valor_centavos)}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    )
+  }
+</Publico>
+
+<style>
+  .mes {
+    margin-bottom: 1.5rem;
+  }
+  .mes h2 {
+    font-size: 1.2rem;
+    margin-top: 0;
+  }
+  ul {
+    font-family: var(--fonte-ui);
+    padding-left: 1.25rem;
+  }
+</style>
