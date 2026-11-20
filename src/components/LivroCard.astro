@@ -1,76 +1,96 @@
 ---
-import { centavosParaReais, CONSERVACAO_LABEL, STATUS_LABEL } from "../lib/text";
+import { centavosParaReais, CONSERVACAO_LABEL } from "../lib/text";
+import { classeCapa } from "../lib/capa";
+import Icone from "./Icone.astro";
 
 interface Props {
   codigo: string;
   titulo: string;
   autor: string;
-  genero: string;
   conservacao: string;
   preco_centavos: number;
   status: string;
   capaUrl: string | null;
+  reservaHref?: string | null;
+  variante?: "card" | "linha";
 }
 
-const { codigo, titulo, autor, genero, conservacao, preco_centavos, status, capaUrl } =
-  Astro.props;
+const {
+  codigo,
+  titulo,
+  autor,
+  conservacao,
+  preco_centavos,
+  capaUrl,
+  reservaHref,
+  variante = "card",
+} = Astro.props;
+
+const tagClass =
+  conservacao === "otimo"
+    ? "tag tag-otimo"
+    : conservacao === "bom"
+      ? "tag tag-bom"
+      : "tag tag-marcas";
+const classePoster = classeCapa(codigo);
+const linha = variante === "linha";
 ---
 
-<article class="cartao livro-card">
-  {
-    capaUrl ? (
-      <a href={`/catalogo/${codigo}`}>
-        <img src={capaUrl} alt={`Capa do livro ${titulo}`} width="200" height="280" loading="lazy" />
-      </a>
-    ) : (
-      <a href={`/catalogo/${codigo}`} class="sem-capa" aria-label={`Ver ficha de ${titulo}`}>
-        <span>{titulo}</span>
-      </a>
-    )
-  }
-  <h2 class="titulo-livro">
-    <a href={`/catalogo/${codigo}`}>{titulo}</a>
-  </h2>
-  <p>{autor}</p>
-  <p class="meta">
-    {genero} · {CONSERVACAO_LABEL[conservacao] ?? conservacao} · {centavosParaReais(preco_centavos)}
-  </p>
-  <p class="status">{STATUS_LABEL[status] ?? status}</p>
+<article class:list={["livro-card", { linha }]}>
+  <a href={`/catalogo/${codigo}`} class="capa-wrap">
+    {
+      capaUrl ? (
+        <img
+          src={capaUrl}
+          alt={`Capa do livro ${titulo}`}
+          width="282"
+          height="330"
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <div class:list={["capa-poster", classePoster]}>
+          <span class="capa-titulo">{titulo}</span>
+          <span class="capa-autor">{autor}</span>
+        </div>
+      )
+    }
+  </a>
+  <div class:list={[{ "corpo-linha": linha }]}>
+    <div class="meta-linha">
+      <span class={tagClass}>{CONSERVACAO_LABEL[conservacao] ?? conservacao}</span>
+    </div>
+    <h2 class="titulo-livro">
+      <a href={`/catalogo/${codigo}`}>{titulo}</a>
+    </h2>
+    <p class="autor">{autor}</p>
+    <hr class="fio-card" />
+    <div class="preco-linha">
+      <span class="preco">{centavosParaReais(preco_centavos)}</span>
+      {
+        reservaHref ? (
+          linha ? (
+            <a
+              class="btn btn-marinho btn-reserva-redondo"
+              href={reservaHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Reservar ${titulo} (sai do site)`}
+            >
+              <Icone nome="chat" tamanho={18} cor="var(--branco)" />
+            </a>
+          ) : (
+            <a
+              class="btn btn-marinho"
+              href={reservaHref}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Reservar <Icone nome="chat" tamanho={16} cor="var(--branco)" /> (sai do site)
+            </a>
+          )
+        ) : null
+      }
+    </div>
+  </div>
 </article>
-
-<style>
-  .livro-card img {
-    width: 100%;
-    height: auto;
-    display: block;
-  }
-  .sem-capa {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 200px;
-    background: var(--papel);
-    text-decoration: none;
-    color: var(--marinho);
-    font-weight: 700;
-    padding: 1rem;
-    text-align: center;
-  }
-  .titulo-livro {
-    font-size: 1.1rem;
-    margin: 0.75rem 0 0.25rem;
-  }
-  .titulo-livro a {
-    color: var(--marinho);
-    text-decoration: none;
-  }
-  .titulo-livro a:hover {
-    text-decoration: underline;
-  }
-  .meta,
-  .status {
-    font-family: var(--fonte-ui);
-    font-size: 0.9rem;
-    margin: 0.25rem 0;
-  }
-</style>

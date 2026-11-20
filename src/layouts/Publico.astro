@@ -7,9 +7,10 @@ import Pular from "../components/Pular.astro";
 interface Props {
   title: string;
   description: string;
+  cheia?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, cheia = false } = Astro.props;
 const canon = new URL(Astro.url.pathname, Astro.site ?? "http://127.0.0.1:4321");
 const ogImage = "/brand/og.webp";
 ---
@@ -27,19 +28,14 @@ const ogImage = "/brand/og.webp";
     <meta property="og:image" content={ogImage} />
     <meta property="og:url" content={canon.href} />
     <link rel="icon" href="/brand/logo.webp" type="image/webp" />
+    <slot name="head" />
   </head>
   <body>
     <Pular />
     <Cabecalho />
-    <main id="conteudo" class="container principal">
+    <main id="conteudo" class:list={["principal", { cheia, container: !cheia }]}>
       <slot />
     </main>
     <Rodape />
   </body>
 </html>
-
-<style>
-  .principal {
-    padding: 2rem 0 3rem;
-  }
-</style>

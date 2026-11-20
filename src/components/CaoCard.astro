@@ -1,0 +1,41 @@
+---
+import Icone from "./Icone.astro";
+
+interface Props {
+  slug: string;
+  nome: string;
+  historia: string;
+  custeado: string;
+  fotoUrl?: string | null;
+  id?: string;
+}
+
+const { slug, nome, historia, custeado, fotoUrl, id } = Astro.props;
+---
+
+<article class="cao-card" id={id}>
+  {
+    fotoUrl ? (
+      <img
+        class="foto"
+        src={fotoUrl}
+        alt={`Foto de ${nome}`}
+        width="396"
+        height="250"
+        loading="lazy"
+      />
+    ) : (
+      <div class="foto-placeholder">
+        <Icone nome="paw" tamanho={44} cor="var(--boina)" />
+        foto do cão
+      </div>
+    )
+  }
+  <h2 class="nome">
+    <a href={`/caes/${slug}`}>{nome}</a>
+  </h2>
+  <p class="historia">{historia}</p>
+  <hr class="fio-card" />
+  <p class="custeio-rotulo">O SEBO CUSTEOU</p>
+  <p class="custeio-texto">{custeado}</p>
+</article>
