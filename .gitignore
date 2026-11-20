@@ -28,6 +28,8 @@ lighthouse-report*
 .ruff_cache/
 .mypy_cache/
 
+worker-configuration.d.ts
+
 # ambiente e segredos
 .env
 .env.*

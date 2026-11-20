@@ -59,7 +59,16 @@ execSync("npm run build", { cwd: root, stdio: "inherit" });
 
 const servidor = spawn(
   "npx",
-  ["wrangler", "dev", "--persist-to", ".wrangler/e2e-state", "--port", "4321", "--ip", "127.0.0.1"],
+  [
+    "wrangler",
+    "dev",
+    "--persist-to",
+    ".wrangler/e2e-state",
+    "--port",
+    "4321",
+    "--ip",
+    "127.0.0.1",
+  ],
   { stdio: "ignore", cwd: root },
 );
 
@@ -69,7 +78,12 @@ try {
   for (const rota of rotas) {
     const url = `${BASE}${rota}`;
     const cats = await medir(url);
-    for (const nome of ["performance", "accessibility", "best-practices", "seo"]) {
+    for (const nome of [
+      "performance",
+      "accessibility",
+      "best-practices",
+      "seo",
+    ]) {
       const score = cats[nome]?.score ?? 0;
       if (score < min) {
         console.error(`${rota} ${nome}: ${score} < ${min}`);
