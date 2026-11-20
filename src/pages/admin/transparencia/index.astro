@@ -55,20 +55,20 @@ const meses = await listarPorMes(db);
   <form method="post">
     <input type="hidden" name="csrf" value={csrf} />
     <label for="ano">Ano</label>
-    <input id="ano" name="ano" type="number" min="2020" max="2100" required value={new Date().getFullYear()} />
+    <input class="campo" id="ano" name="ano" type="number" min="2020" max="2100" required value={new Date().getFullYear()} />
     <label for="mes">Mês</label>
-    <input id="mes" name="mes" type="number" min="1" max="12" required value={new Date().getMonth() + 1} />
+    <input class="campo" id="mes" name="mes" type="number" min="1" max="12" required value={new Date().getMonth() + 1} />
     <label for="categoria">Categoria</label>
-    <select id="categoria" name="categoria">
+    <select class="campo" id="categoria" name="categoria">
       {Object.entries(CATEGORIA_LABEL).map(([k, v]) => (
         <option value={k}>{v}</option>
       ))}
     </select>
     <label for="descricao">Descrição</label>
-    <input id="descricao" name="descricao" maxlength="300" required />
+    <input class="campo" id="descricao" name="descricao" maxlength="300" required />
     <label for="valor">Valor (R$)</label>
-    <input id="valor" name="valor" required inputmode="decimal" />
-    <button type="submit" class="cta">Incluir</button>
+    <input class="campo" id="valor" name="valor" required inputmode="decimal" />
+    <button type="submit" class="btn btn-prim">Incluir</button>
   </form>
   {meses.map((m) => (
     <section>

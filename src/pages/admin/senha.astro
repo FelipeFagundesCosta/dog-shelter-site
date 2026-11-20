@@ -61,11 +61,11 @@ if (Astro.request.method === "POST") {
   <form method="post">
     <input type="hidden" name="csrf" value={csrf} />
     <label for="senha_atual">Senha atual</label>
-    <input id="senha_atual" name="senha_atual" type="password" required />
+    <input class="campo" id="senha_atual" name="senha_atual" type="password" required />
     <label for="senha_nova">Senha nova</label>
-    <input id="senha_nova" name="senha_nova" type="password" required minlength="12" />
+    <input class="campo" id="senha_nova" name="senha_nova" type="password" required minlength="12" />
     <label for="senha_nova2">Confirmar</label>
-    <input id="senha_nova2" name="senha_nova2" type="password" required minlength="12" />
-    <button type="submit" class="cta">Salvar</button>
+    <input class="campo" id="senha_nova2" name="senha_nova2" type="password" required minlength="12" />
+    <button type="submit" class="btn btn-prim">Salvar</button>
   </form>
 </Admin>

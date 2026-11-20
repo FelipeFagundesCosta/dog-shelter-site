@@ -71,32 +71,32 @@ const precoReais = (Number(livro.preco_centavos) / 100).toFixed(2).replace(".", 
   <form method="post" enctype="multipart/form-data">
     <input type="hidden" name="csrf" value={csrf} />
     <label for="titulo">Título</label>
-    <input id="titulo" name="titulo" value={livro.titulo as string} required />
+    <input class="campo" id="titulo" name="titulo" value={livro.titulo as string} required />
     <label for="autor">Autor</label>
-    <input id="autor" name="autor" value={livro.autor as string} required />
+    <input class="campo" id="autor" name="autor" value={livro.autor as string} required />
     <label for="genero">Gênero</label>
-    <input id="genero" name="genero" value={livro.genero as string} required />
+    <input class="campo" id="genero" name="genero" value={livro.genero as string} required />
     <label for="conservacao">Conservação</label>
-    <select id="conservacao" name="conservacao" value={livro.conservacao as string}>
+    <select class="campo" id="conservacao" name="conservacao" value={livro.conservacao as string}>
       <option value="otimo">Ótimo</option>
       <option value="bom">Bom</option>
       <option value="regular">Regular</option>
       <option value="gasto">Gasto</option>
     </select>
     <label for="preco">Preço (R$)</label>
-    <input id="preco" name="preco" value={precoReais} required />
+    <input class="campo" id="preco" name="preco" value={precoReais} required />
     <label for="status">Status</label>
-    <select id="status" name="status">
+    <select class="campo" id="status" name="status">
       <option value="disponivel" selected={livro.status === "disponivel"}>Disponível</option>
       <option value="reservado" selected={livro.status === "reservado"}>Reservado</option>
       <option value="vendido" selected={livro.status === "vendido"}>Vendido</option>
     </select>
     <label for="publicado">
-      <input id="publicado" name="publicado" type="checkbox" value="1" checked={livro.publicado === 1} /> Publicado
+      <input class="campo" id="publicado" name="publicado" type="checkbox" value="1" checked={livro.publicado === 1} /> Publicado
     </label>
     <label for="capa">Nova capa</label>
-    <input id="capa" name="capa" type="file" accept="image/jpeg,image/png,image/webp" />
-    <button type="submit" class="cta">Salvar</button>
+    <input class="campo" id="capa" name="capa" type="file" accept="image/jpeg,image/png,image/webp" />
+    <button type="submit" class="btn btn-prim">Salvar</button>
   </form>
   <p>
     <a href={`/admin/livros/${id}/excluir`}>Excluir livro</a>

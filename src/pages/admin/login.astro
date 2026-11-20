@@ -36,42 +36,30 @@ if (Astro.request.method === "POST") {
     <meta name="robots" content="noindex" />
   </head>
   <body>
-    <main class="container login">
-      <h1>Entrar</h1>
-      {erro && (
-        <div class="erros" tabindex="-1" role="alert">
-          <p>{erro}</p>
-        </div>
-      )}
-      <form method="post" action="/admin/login">
-        <label for="email">E-mail</label>
-        <input id="email" name="email" type="email" autocomplete="username" required />
-        <label for="senha">Senha</label>
-        <input id="senha" name="senha" type="password" autocomplete="current-password" required />
-        <button type="submit" class="cta">Entrar</button>
-      </form>
+    <main class="pagina-login">
+      <div class="login-cartao">
+        <img src="/brand/logo.webp" alt="" width="64" height="64" style="border-radius: 50%" />
+        <h1>Entrar</h1>
+        {erro && (
+          <div class="msg-erro" tabindex="-1" role="alert">
+            <p>{erro}</p>
+          </div>
+        )}
+        <form method="post" action="/admin/login">
+          <label for="email">E-mail</label>
+          <input class="campo" id="email" name="email" type="email" autocomplete="username" required />
+          <label for="senha">Senha</label>
+          <input
+            class="campo"
+            id="senha"
+            name="senha"
+            type="password"
+            autocomplete="current-password"
+            required
+          />
+          <button type="submit" class="btn btn-prim btn-bloco">Entrar</button>
+        </form>
+      </div>
     </main>
   </body>
 </html>
-
-<style>
-  .login {
-    max-width: 24rem;
-    margin: 3rem auto;
-    font-family: var(--fonte-texto);
-  }
-  label {
-    display: block;
-    margin-top: 1rem;
-    font-family: var(--fonte-ui);
-    font-weight: 700;
-  }
-  input {
-    width: 100%;
-    padding: 0.5rem;
-    border: 2px solid var(--marinho);
-  }
-  .cta {
-    margin-top: 1.5rem;
-  }
-</style>

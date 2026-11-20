@@ -69,13 +69,13 @@ if (Astro.request.method === "POST") {
   <form method="post" enctype="multipart/form-data">
     <input type="hidden" name="csrf" value={csrf} />
     <label for="titulo">Título</label>
-    <input id="titulo" name="titulo" required maxlength="160" />
+    <input class="campo" id="titulo" name="titulo" required maxlength="160" />
     <label for="autor">Autor</label>
-    <input id="autor" name="autor" required maxlength="160" />
+    <input class="campo" id="autor" name="autor" required maxlength="160" />
     <label for="genero">Gênero</label>
-    <input id="genero" name="genero" required maxlength="40" />
+    <input class="campo" id="genero" name="genero" required maxlength="40" />
     <label for="conservacao">Conservação</label>
-    <select id="conservacao" name="conservacao">
+    <select class="campo" id="conservacao" name="conservacao">
       <option value="otimo">Ótimo</option>
       <option value="bom" selected>
         Bom
@@ -84,19 +84,19 @@ if (Astro.request.method === "POST") {
       <option value="gasto">Gasto</option>
     </select>
     <label for="preco">Preço (R$)</label>
-    <input id="preco" name="preco" required inputmode="decimal" />
+    <input class="campo" id="preco" name="preco" required inputmode="decimal" />
     <label for="status">Status</label>
-    <select id="status" name="status">
+    <select class="campo" id="status" name="status">
       <option value="disponivel">Disponível</option>
       <option value="reservado">Reservado</option>
       <option value="vendido">Vendido</option>
     </select>
     <label for="publicado">
-      <input id="publicado" name="publicado" type="checkbox" value="1" checked /> Publicado
+      <input class="campo" id="publicado" name="publicado" type="checkbox" value="1" checked /> Publicado
     </label>
     <label for="capa">Capa</label>
-    <input id="capa" name="capa" type="file" accept="image/jpeg,image/png,image/webp" />
-    <button type="submit" class="cta">Salvar</button>
+    <input class="campo" id="capa" name="capa" type="file" accept="image/jpeg,image/png,image/webp" />
+    <button type="submit" class="btn btn-prim">Salvar</button>
   </form>
 </Admin>
 

@@ -6,15 +6,19 @@ interface Props {
 }
 
 const { title } = Astro.props;
+const path = Astro.url.pathname;
 const links = [
-  { href: "/admin", label: "Início" },
   { href: "/admin/livros", label: "Livros" },
   { href: "/admin/caes", label: "Cães" },
   { href: "/admin/transparencia", label: "Transparência" },
-  { href: "/admin/configuracoes", label: "Configurações" },
   { href: "/admin/equipe", label: "Equipe" },
+  { href: "/admin/configuracoes", label: "Configurações" },
   { href: "/admin/historico", label: "Histórico" },
 ];
+
+function ativo(href: string): boolean {
+  return path === href || path.startsWith(`${href}/`);
+}
 ---
 
 <!doctype html>
@@ -25,66 +29,67 @@ const links = [
     <title>{title} — Painel Cão Quixote</title>
     <meta name="robots" content="noindex" />
   </head>
-  <body>
-    <header class="faixa-painel painel">
-      <div class="container admin-topo">
-        <h1 class="admin-marca">Painel Cão Quixote</h1>
-        <nav aria-label="Painel">
-          <ul class="menu-admin">
+  <body class="admin-corpo">
+    <header class="admin-topo-marinho">
+      <a href="/admin" class="marca" style="display: flex; align-items: center; gap: 10px">
+        <img src="/brand/logo.webp" alt="" width="44" height="44" style="border-radius: 50%" />
+        <p class="painel-titulo">Painel</p>
+      </a>
+      <span style="font-family: var(--fonte-ui); color: var(--pessego)">{Astro.locals.sessao?.adminEmail}</span>
+      <form method="post" action="/admin/logout">
+        <input type="hidden" name="csrf" value={Astro.locals.sessao?.csrfToken ?? ""} />
+        <button type="submit" class="btn btn-fantasma">Sair</button>
+      </form>
+    </header>
+    <div class="admin-shell miolo" style="padding-block: 1.5rem">
+      <aside class="admin-lateral">
+        <details>
+          <summary>Seções</summary>
+          <ul class="admin-menu">
             {
               links.map((l) => (
                 <li>
-                  <a href={l.href}>{l.label}</a>
+                  <a href={l.href} aria-current={ativo(l.href) ? "page" : undefined}>
+                    {l.label}
+                  </a>
                 </li>
               ))
             }
-            <li>
-              <form method="post" action="/admin/logout">
-                <input type="hidden" name="csrf" value={Astro.locals.sessao?.csrfToken ?? ""} />
-                <button type="submit" class="link-btn">Sair</button>
-              </form>
-            </li>
+          </ul>
+        </details>
+        <nav class="admin-nav-desktop" aria-label="Painel">
+          <ul class="admin-menu">
+            {
+              links.map((l) => (
+                <li>
+                  <a href={l.href} aria-current={ativo(l.href) ? "page" : undefined}>
+                    {l.label}
+                  </a>
+                </li>
+              ))
+            }
           </ul>
         </nav>
-      </div>
-    </header>
-    <main class="container principal">
-      <slot />
-    </main>
+      </aside>
+      <main>
+        <slot />
+      </main>
+    </div>
   </body>
 </html>
 
 <style>
-  .admin-topo {
-    padding: 1rem 0;
+  @media (max-width: 1023px) {
+    .admin-nav-desktop {
+      display: none;
+    }
   }
-  .admin-marca {
-    font-size: 1.5rem;
-    margin: 0 0 0.5rem;
-    color: var(--creme);
-  }
-  .menu-admin {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    font-family: var(--fonte-ui);
-  }
-  .menu-admin a,
-  .link-btn {
-    color: var(--creme);
-    font-family: var(--fonte-ui);
-    font-weight: 700;
-    background: none;
-    border: none;
-    cursor: pointer;
-    text-decoration: underline;
-    font-size: 1rem;
-    padding: 0;
-  }
-  .principal {
-    padding: 2rem 0;
+  @media (min-width: 1024px) {
+    .admin-lateral details {
+      display: none;
+    }
+    .admin-nav-desktop {
+      display: block;
+    }
   }
 </style>

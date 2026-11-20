@@ -92,18 +92,18 @@ if (Astro.request.method === "POST") {
     <input type="hidden" name="csrf" value={csrf} />
     <h2>Contato</h2>
     <label for="whatsapp_e164">WhatsApp (só dígitos)</label>
-    <input id="whatsapp_e164" name="whatsapp_e164" value={s.whatsapp_e164 ?? ""} />
+    <input class="campo" id="whatsapp_e164" name="whatsapp_e164" value={s.whatsapp_e164 ?? ""} />
     <label for="instagram_url">Instagram URL</label>
-    <input id="instagram_url" name="instagram_url" value={s.instagram_url ?? ""} />
+    <input class="campo" id="instagram_url" name="instagram_url" value={s.instagram_url ?? ""} />
     <label for="email_publico">E-mail público</label>
-    <input id="email_publico" name="email_publico" type="email" value={s.email_publico ?? ""} />
+    <input class="campo" id="email_publico" name="email_publico" type="email" value={s.email_publico ?? ""} />
     <label for="endereco">Endereço</label>
     <textarea id="endereco" name="endereco" rows="2">{s.endereco ?? ""}</textarea>
     <label for="horario">Horário</label>
     <textarea id="horario" name="horario" rows="2">{s.horario ?? ""}</textarea>
     <h2>PIX</h2>
     <label for="pix_tipo">Tipo</label>
-    <select id="pix_tipo" name="pix_tipo">
+    <select class="campo" id="pix_tipo" name="pix_tipo">
       <option value="">—</option>
       <option value="email" selected={s.pix_tipo === "email"}>E-mail</option>
       <option value="cpf" selected={s.pix_tipo === "cpf"}>CPF</option>
@@ -111,11 +111,11 @@ if (Astro.request.method === "POST") {
       <option value="aleatoria" selected={s.pix_tipo === "aleatoria"}>Aleatória</option>
     </select>
     <label for="pix_chave">Chave</label>
-    <input id="pix_chave" name="pix_chave" value={s.pix_chave ?? ""} />
+    <input class="campo" id="pix_chave" name="pix_chave" value={s.pix_chave ?? ""} />
     <label for="pix_nome">Nome recebedor</label>
-    <input id="pix_nome" name="pix_nome" value={s.pix_nome ?? ""} />
+    <input class="campo" id="pix_nome" name="pix_nome" value={s.pix_nome ?? ""} />
     <label for="pix_cidade">Cidade</label>
-    <input id="pix_cidade" name="pix_cidade" value={s.pix_cidade ?? ""} />
+    <input class="campo" id="pix_cidade" name="pix_cidade" value={s.pix_cidade ?? ""} />
     <h2>Doação de livros</h2>
     <label for="doacao_passos">Passos</label>
     <textarea id="doacao_passos" name="doacao_passos" rows="3">{s.doacao_passos ?? ""}</textarea>
@@ -125,6 +125,6 @@ if (Astro.request.method === "POST") {
     <textarea id="doacao_recusados" name="doacao_recusados" rows="3">{s.doacao_recusados ?? ""}</textarea>
     <label for="doacao_entrega">Entrega</label>
     <textarea id="doacao_entrega" name="doacao_entrega" rows="3">{s.doacao_entrega ?? ""}</textarea>
-    <button type="submit" class="cta">Salvar</button>
+    <button type="submit" class="btn btn-prim">Salvar</button>
   </form>
 </Admin>
