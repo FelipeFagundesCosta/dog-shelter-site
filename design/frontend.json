@@ -55,6 +55,7 @@
       "seguir": "main a[href^='/catalogo/']"
     },
     { "nome": "caes", "path": "/caes" },
+    { "nome": "adocao", "path": "/adocao" },
     { "nome": "cao", "path": "/caes", "seguir": "main a[href^='/caes/']" },
     { "nome": "doar-livros", "path": "/doar-livros" },
     { "nome": "doar-pix", "path": "/doar" },

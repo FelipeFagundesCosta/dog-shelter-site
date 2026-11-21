@@ -158,3 +158,14 @@ Esta emenda prevalece sobre o cartaz em `design/referencias/` e em `figma-fonte/
 - O ícone dessa barra é uma cruz médica, 22 px, traço 2. Cor `--marinho` (`#0f2a48`) na faixa clara e `--pessego` (`#f8ce99`) no painel escuro. Sem `data:` e sem `style=`.
 - Marca-texto do hero, rodapé e histórias que falam de castração não mudam.
 - O quarto cartão continua "animais para adoção". A expressão "castrações pagas" continua ausente.
+
+## Emenda 2026-11-21 — adoção
+
+Esta emenda prevalece sobre o cartaz em `design/referencias/` e em `figma-fonte/` só nos pontos abaixo. PNG e `figma-fonte/` não mudam. As emendas de animais para adoção e de Gastos médicos continuam valendo.
+
+- A navegação de 1024 px em diante inclui **Adoção** (`/adocao`) entre **Cães ajudados** e **Transparência**. Abaixo de 1024 px o item entra no menu hambúrguer. O vão de 56 px entre a marca e **A estante** não muda. Se a linha não couber sem rolagem horizontal, só o espaço entre os links pode cair até 16 px. O botão **Quero doar livros** não encolhe.
+- A página `/adocao` não tem quadro no Figma. Segue a página interna clara: kicker, um H1 **Disponíveis para adoção**, cartões de cão já especificados e o botão primário **Falar com o sebo** para `/contato`. Sem lista, o aviso é o cartão de estado vazio, não uma grade vazia.
+- A home ganha, depois de **Cães que estamos ajudando** e antes de **Para onde vai cada real**, a seção clara **Disponíveis para adoção**, com até três cartões e o botão marinho **Ver todos** para `/adocao`. Sem nenhum disponível, a seção não é desenhada. A seção **Cães que estamos ajudando** permanece.
+- O terceiro cartão da faixa de impacto diz **animais ajudados** (não "animais atendidos"). O quarto continua **animais para adoção**.
+- Em `/doar-livros`, a folga entre as caixas Aceita/Não aceita e **Entrega**, e entre **Entrega** e o megafone, é a mesma folga que já existe entre o último passo e as caixas. As duas caixas continuam do mesmo tamanho.
+- Na barra escura do painel, o botão **Sair** tem texto `--pessego` e borda `--pessego` em repouso, hover, foco, ativo e visitado. No hover e no ativo o fundo do botão é `--painel`. O anel de foco continua 3 px `--pessego`. Nenhum rótulo de botão usa a cor do próprio fundo.
