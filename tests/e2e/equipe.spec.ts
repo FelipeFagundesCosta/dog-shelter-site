@@ -131,6 +131,7 @@ test("topo admin, tabelas 390 e ícone de nome curto", async ({ page }) => {
 
   await page.goto("/admin/equipe");
   await page.getByLabel("Nome").fill("A");
+  await page.getByLabel("E-mail").fill("nome-curto@test.local");
   await page.getByRole("button", { name: "Criar" }).click();
   await expect(
     page.getByText("Informe o nome com 2 a 80 caracteres."),
