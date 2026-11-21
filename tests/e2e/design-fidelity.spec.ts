@@ -432,6 +432,68 @@ test("capa linha mobile catalogo 390", async ({ page }) => {
   await expect(card.locator("p.autor")).toBeVisible();
 });
 
+test("grito megafone tablet 768", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("/");
+  const grito = page.locator(".megafone-box .marca-texto.grito");
+  await expect(grito).toHaveCSS("font-size", "24px");
+  await expect(grito).toHaveCSS("font-weight", "400");
+  await expect(grito).toHaveCSS("color", "rgb(184, 70, 15)");
+  await expect(grito).toHaveCSS("background-color", "rgb(248, 206, 153)");
+});
+
+test("grito megafone mobile 390", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const grito = page.locator(".megafone-box .marca-texto.grito");
+  await expect(grito).toHaveCSS("font-size", "22px");
+});
+
+test("grito megafone desktop 1440", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const grito = page.locator(".megafone-box .marca-texto.grito");
+  await expect(grito).toHaveCSS("font-size", "40px");
+});
+
+test("estante cabecalho recuo desktop 1440", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/catalogo");
+  const cab = page.locator(".estante-cabecalho");
+  await expect(cab).toHaveCSS("padding-left", "96px");
+  await expect(cab).toHaveCSS("padding-right", "96px");
+  await expect(cab).toHaveCSS("padding-top", "48px");
+  await expect(cab).toHaveCSS("padding-bottom", "32px");
+});
+
+test("estante cabecalho recuo tablet 768", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("/catalogo");
+  const cab = page.locator(".estante-cabecalho");
+  await expect(cab).toHaveCSS("padding-left", "40px");
+  await expect(cab).toHaveCSS("padding-top", "48px");
+  await expect(cab).toHaveCSS("padding-bottom", "32px");
+});
+
+test("estante cabecalho recuo mobile 390", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/catalogo");
+  const cab = page.locator(".estante-cabecalho");
+  await expect(cab).toHaveCSS("padding-left", "20px");
+  await expect(cab).toHaveCSS("padding-top", "48px");
+  await expect(cab).toHaveCSS("padding-bottom", "32px");
+});
+
+test("paginacao atual 16px desktop 1440", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/catalogo");
+  const atual = page.locator(".paginacao-circulos .atual");
+  await expect(atual).toHaveCSS("font-size", "16px");
+  await expect(atual).toHaveCSS("font-weight", "800");
+  await expect(atual).toHaveCSS("width", "44px");
+  await expect(atual).toHaveCSS("height", "44px");
+});
+
 test("tablet recuo barra e miolo 768", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
   await page.goto("/");
