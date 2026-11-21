@@ -7,6 +7,7 @@ const estaticas = [
   "/doar",
   "/catalogo",
   "/caes",
+  "/adocao",
   "/transparencia",
   "/privacidade",
 ];

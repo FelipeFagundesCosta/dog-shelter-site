@@ -24,6 +24,17 @@ WHERE publicado = 1
 ORDER BY ordem ASC, nome ASC
 LIMIT 3`;
 
+export const SQL_CAES_ADOCAO = `SELECT id, slug, nome, historia, custeado, foto_chave, disponivel_para_adocao
+FROM caes
+WHERE publicado = 1 AND disponivel_para_adocao = 1
+ORDER BY ordem ASC, nome ASC`;
+
+export const SQL_CAES_ADOCAO_HOME = `SELECT id, slug, nome, historia, custeado, foto_chave, disponivel_para_adocao
+FROM caes
+WHERE publicado = 1 AND disponivel_para_adocao = 1
+ORDER BY ordem ASC, nome ASC
+LIMIT 3`;
+
 export type IndicadoresImpacto = {
   livrosVendidos: number;
   arrecadados: string;

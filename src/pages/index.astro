@@ -8,6 +8,7 @@ import {
   buscarIndicadores,
   SQL_ESTANTE_HOME,
   SQL_CAES_HOME,
+  SQL_CAES_ADOCAO_HOME,
 } from "../lib/impacto";
 import type { LivroLista } from "../lib/catalogo";
 import { listarPorMes } from "../lib/transparencia";
@@ -30,6 +31,16 @@ const caes = await db
     foto_chave: string | null;
     disponivel_para_adocao: number;
   }>();
+const caesAdocao = await db
+  .prepare(SQL_CAES_ADOCAO_HOME)
+  .all<{
+    slug: string;
+    nome: string;
+    historia: string;
+    custeado: string;
+    foto_chave: string | null;
+    disponivel_para_adocao: number;
+  }>();
 const meses = await listarPorMes(db);
 const mesDestaque = meses[0] ?? null;
 const settings = await lerSettings(db);
@@ -39,6 +50,7 @@ const aceitos = linhasTexto(settings.doacao_aceitos);
 const recusados = linhasTexto(settings.doacao_recusados);
 const listaLivros = livros.results ?? [];
 const listaCaes = caes.results ?? [];
+const listaAdocao = caesAdocao.results ?? [];
 ---
 
 <Publico
@@ -137,7 +149,7 @@ const listaCaes = caes.results ?? [];
       </div>
       <div class="stat-card">
         <span class="num">{indicadores.animaisAtendidos}</span>
-        <p class="rotulo">animais atendidos</p>
+        <p class="rotulo">animais ajudados</p>
         <p class="legenda">publicados</p>
       </div>
       <div class="stat-card">
@@ -273,6 +285,44 @@ const listaCaes = caes.results ?? [];
       }
     </div>
   </section>
+
+  {
+    listaAdocao.length > 0 && (
+      <section class="miolo secao-pad">
+        <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--laranja)" /> Adoção</p>
+        <h2>Disponíveis para adoção</h2>
+        <p>
+          <a class="btn btn-marinho" href="/adocao">Ver todos</a>
+        </p>
+        <div class="grade-caes desktop-caes">
+          {listaAdocao.map((c) => (
+            <CaoCard
+              slug={c.slug}
+              nome={c.nome}
+              historia={c.historia}
+              custeado={c.custeado}
+              fotoUrl={c.foto_chave ? urlPublica(baseR2, c.foto_chave) : null}
+              disponivel_para_adocao={c.disponivel_para_adocao}
+              id={`adocao-${c.slug}`}
+            />
+          ))}
+        </div>
+        <div class="carrossel-caes mobile-caes">
+          {listaAdocao.map((c) => (
+            <CaoCard
+              slug={c.slug}
+              nome={c.nome}
+              historia={c.historia}
+              custeado={c.custeado}
+              fotoUrl={c.foto_chave ? urlPublica(baseR2, c.foto_chave) : null}
+              disponivel_para_adocao={c.disponivel_para_adocao}
+              id={`adocao-${c.slug}`}
+            />
+          ))}
+        </div>
+      </section>
+    )
+  }
 
   {
     mesDestaque && (

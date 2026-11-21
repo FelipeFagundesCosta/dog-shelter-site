@@ -309,6 +309,24 @@ button.btn-fantasma:active {
   color: var(--marinho);
 }
 
+.admin-topo-marinho a.btn-fantasma:any-link,
+.admin-topo-marinho a.btn-fantasma:any-link:hover,
+.admin-topo-marinho a.btn-fantasma:any-link:focus,
+.admin-topo-marinho a.btn-fantasma:any-link:focus-visible,
+.admin-topo-marinho a.btn-fantasma:any-link:active,
+.admin-topo-marinho a.btn-fantasma:visited {
+  color: var(--pessego);
+  border-color: var(--pessego);
+  background: transparent;
+}
+
+.admin-topo-marinho a.btn-fantasma:any-link:hover,
+.admin-topo-marinho a.btn-fantasma:any-link:active {
+  background: var(--painel);
+  color: var(--pessego);
+  border-color: var(--pessego);
+}
+
 a.btn-perigo:any-link,
 a.btn-perigo:any-link:hover,
 a.btn-perigo:any-link:focus,
@@ -779,7 +797,7 @@ label {
   #menu-principal {
     flex-direction: row;
     align-items: center;
-    gap: 32px;
+    gap: 24px;
     width: auto;
     flex: 1;
     justify-content: center;
@@ -2207,6 +2225,18 @@ details.filtros summary::-webkit-details-marker {
 }
 
 .pagina-doar-livros {
+  padding-block: 48px;
+}
+
+.pagina-doar-livros .par-caixas {
+  margin-bottom: 28px;
+}
+
+.pagina-doar-livros .cartao {
+  margin-bottom: 28px;
+}
+
+.pagina-adocao {
   padding-block: 48px;
 }
 
