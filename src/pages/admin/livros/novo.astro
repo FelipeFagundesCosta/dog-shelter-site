@@ -95,7 +95,10 @@ if (Astro.request.method === "POST") {
       <input class="campo" id="publicado" name="publicado" type="checkbox" value="1" checked /> Publicado
     </label>
     <label for="capa">Capa</label>
-    <input class="campo" id="capa" name="capa" type="file" accept="image/jpeg,image/png,image/webp" />
+    <div class="arquivo">
+      <input class="campo" id="capa" name="capa" type="file" accept="image/jpeg,image/png,image/webp" />
+      <label class="btn btn-marinho arquivo-acao" for="capa">Escolher arquivo</label>
+    </div>
     <button type="submit" class="btn btn-prim">Salvar</button>
   </form>
 </Admin>
@@ -109,5 +112,11 @@ if (Astro.request.method === "POST") {
   select {
     width: 100%;
     max-width: 28rem;
+  }
+  label.arquivo-acao {
+    display: inline-flex;
+    width: auto;
+    max-width: none;
+    margin-top: 0;
   }
 </style>

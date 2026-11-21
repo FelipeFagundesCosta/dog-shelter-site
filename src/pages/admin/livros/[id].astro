@@ -95,7 +95,10 @@ const precoReais = (Number(livro.preco_centavos) / 100).toFixed(2).replace(".", 
       <input class="campo" id="publicado" name="publicado" type="checkbox" value="1" checked={livro.publicado === 1} /> Publicado
     </label>
     <label for="capa">Nova capa</label>
-    <input class="campo" id="capa" name="capa" type="file" accept="image/jpeg,image/png,image/webp" />
+    <div class="arquivo">
+      <input class="campo" id="capa" name="capa" type="file" accept="image/jpeg,image/png,image/webp" />
+      <label class="btn btn-marinho arquivo-acao" for="capa">Escolher arquivo</label>
+    </div>
     <button type="submit" class="btn btn-prim">Salvar</button>
   </form>
   <p>

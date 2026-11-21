@@ -56,7 +56,10 @@ if (Astro.request.method === "POST") {
     <input class="campo" id="ordem" name="ordem" type="number" value="0" />
     <label><input class="campo" name="publicado" type="checkbox" value="1" /> Publicado</label>
     <label for="foto">Foto</label>
-    <input class="campo" id="foto" name="foto" type="file" accept="image/*" />
+    <div class="arquivo">
+      <input class="campo" id="foto" name="foto" type="file" accept="image/*" />
+      <label class="btn btn-marinho arquivo-acao" for="foto">Escolher arquivo</label>
+    </div>
     <button type="submit" class="btn btn-prim">Salvar</button>
   </form>
 </Admin>
