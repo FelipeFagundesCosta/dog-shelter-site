@@ -9,7 +9,8 @@ const caes = await Astro.locals.runtime.env.DB.prepare(
 <Admin title="Cães">
   <h1>Cães</h1>
   <p><a class="btn btn-prim" href="/admin/caes/novo">Novo</a></p>
-  <table class="tabela">
+  <div class="tabela-rolar">
+    <table class="tabela">
     <thead>
       <tr><th>Nome</th><th>Ordem</th><th>Publicado</th><th></th></tr>
     </thead>
@@ -23,5 +24,6 @@ const caes = await Astro.locals.runtime.env.DB.prepare(
         </tr>
       ))}
     </tbody>
-  </table>
+    </table>
+  </div>
 </Admin>

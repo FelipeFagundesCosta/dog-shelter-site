@@ -31,14 +31,14 @@ function ativo(href: string): boolean {
   </head>
   <body class="admin-corpo">
     <header class="admin-topo-marinho">
-      <a href="/admin" class="marca" style="display: flex; align-items: center; gap: 10px">
-        <img src="/brand/logo.webp" alt="" width="44" height="44" style="border-radius: 50%" />
+      <a href="/admin" class="marca">
+        <img src="/brand/logo.webp" alt="" width="44" height="44" />
         <p class="painel-titulo">Painel</p>
       </a>
-      <span style="font-family: var(--fonte-ui); color: var(--pessego)">{Astro.locals.admin?.email}</span>
+      <span class="admin-topo-email">{Astro.locals.admin?.email}</span>
       <a class="btn btn-fantasma" href="/cdn-cgi/access/logout">Sair</a>
     </header>
-    <div class="admin-shell miolo" style="padding-block: 1.5rem">
+    <div class="admin-shell miolo">
       <aside class="admin-lateral">
         <details>
           <summary>Seções</summary>

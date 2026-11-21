@@ -101,34 +101,36 @@ if (Astro.request.method === "POST") {
 <Admin title="Equipe">
   <h1>Equipe</h1>
   {aviso && <div class="msg-erro">{aviso}</div>}
-  <table class="tabela">
-    <thead>
-      <tr><th>Nome</th><th>E-mail</th><th>Ativo</th><th>Ações</th></tr>
-    </thead>
-    <tbody>
-      {(admins.results ?? []).map((a) => (
-        <tr>
-          <td>{a.nome}</td>
-          <td>{a.email}</td>
-          <td>{a.ativo ? "Sim" : "Não"}</td>
-          <td>
-            <form method="post" style="display:inline">
-              <input type="hidden" name="csrf" value={csrf} />
-              <input type="hidden" name="id" value={a.id} />
-              {a.ativo ? (
-                <button name="acao" value="desativar" type="submit" class="btn btn-perigo">Desativar</button>
-              ) : (
-                <button name="acao" value="reativar" type="submit" class="btn btn-fantasma">Reativar</button>
-              )}
-            </form>
-            <a class="btn btn-perigo" href={`/admin/equipe/${a.id}/excluir`} style="margin-left: 0.5rem">
-              Remover
-            </a>
-          </td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
+  <div class="tabela-rolar">
+    <table class="tabela">
+      <thead>
+        <tr><th>Nome</th><th>E-mail</th><th>Ativo</th><th>Ações</th></tr>
+      </thead>
+      <tbody>
+        {(admins.results ?? []).map((a) => (
+          <tr>
+            <td>{a.nome}</td>
+            <td>{a.email}</td>
+            <td>{a.ativo ? "Sim" : "Não"}</td>
+            <td class="acoes-linha">
+              <form method="post">
+                <input type="hidden" name="csrf" value={csrf} />
+                <input type="hidden" name="id" value={a.id} />
+                {a.ativo ? (
+                  <button name="acao" value="desativar" type="submit" class="btn btn-perigo">Desativar</button>
+                ) : (
+                  <button name="acao" value="reativar" type="submit" class="btn btn-fantasma">Reativar</button>
+                )}
+              </form>
+              <a class="btn btn-perigo" href={`/admin/equipe/${a.id}/excluir`}>
+                Remover
+              </a>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
   <h2>Nova pessoa</h2>
   <form method="post">
     <input type="hidden" name="csrf" value={csrf} />

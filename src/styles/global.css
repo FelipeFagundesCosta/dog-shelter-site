@@ -431,12 +431,37 @@ select.campo {
 
 .msg-erro,
 .erros {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   border: 2px solid var(--laranja-tinta);
   color: var(--laranja-tinta);
   background: var(--creme-claro);
   border-radius: 12px;
   padding: 16px;
   margin-bottom: 1rem;
+}
+
+.msg-erro::before,
+.erros::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin-top: 2px;
+  background-color: var(--laranja-tinta);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E");
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
+.erros ul {
+  margin: 0;
 }
 
 .cta {
@@ -2112,6 +2137,33 @@ details.filtros summary::-webkit-details-marker {
 .admin-shell {
   display: grid;
   gap: 0;
+  padding-block: 1.5rem;
+}
+
+.admin-shell > * {
+  min-width: 0;
+}
+
+.tabela-rolar {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.tabela-rolar > .tabela {
+  width: max-content;
+  min-width: 100%;
+}
+
+.acoes-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.acoes-linha form {
+  display: inline-flex;
+  margin: 0;
 }
 
 @media (min-width: 1024px) {
@@ -2128,7 +2180,10 @@ details.filtros summary::-webkit-details-marker {
   font-family: var(--fonte-ui);
   font-weight: 800;
   cursor: pointer;
-  padding: 0.5rem 0;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
 }
 
 @media (min-width: 1024px) {
@@ -2146,8 +2201,10 @@ details.filtros summary::-webkit-details-marker {
 }
 
 .admin-menu a {
-  display: block;
-  padding: 0.5rem 0;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 6px;
   color: var(--marinho);
   text-decoration: none;
 }
@@ -2156,9 +2213,11 @@ details.filtros summary::-webkit-details-marker {
   background: var(--pessego);
   color: var(--marinho);
   font-weight: 800;
-  padding: 2px 6px;
   border-radius: 3px;
-  display: inline;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 6px;
 }
 
 .admin-topo-marinho {
@@ -2192,6 +2251,21 @@ details.filtros summary::-webkit-details-marker {
 
 .admin-topo-marinho .btn-fantasma:hover {
   background: var(--painel);
+}
+
+.admin-topo-email {
+  font-family: var(--fonte-ui);
+  color: var(--pessego);
+}
+
+.admin-topo-marinho :focus-visible {
+  outline: 3px solid var(--pessego);
+  outline-offset: 2px;
+}
+
+.admin-topo-marinho .marca img {
+  width: 44px;
+  height: 44px;
 }
 
 .pagina-login {

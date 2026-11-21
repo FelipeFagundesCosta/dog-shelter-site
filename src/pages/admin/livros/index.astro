@@ -21,7 +21,8 @@ const livros = await db
 <Admin title="Livros">
   <h1>Livros</h1>
   <p><a class="btn btn-prim" href="/admin/livros/novo">Novo livro</a></p>
-  <table class="tabela">
+  <div class="tabela-rolar">
+    <table class="tabela">
     <thead>
       <tr>
         <th>Código</th>
@@ -46,5 +47,6 @@ const livros = await db
         </tr>
       ))}
     </tbody>
-  </table>
+    </table>
+  </div>
 </Admin>

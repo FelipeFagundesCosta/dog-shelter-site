@@ -22,7 +22,8 @@ const rows = await Astro.locals.runtime.env.DB.prepare(
 
 <Admin title="Histórico">
   <h1>Histórico (24 meses)</h1>
-  <table class="tabela">
+  <div class="tabela-rolar">
+    <table class="tabela">
     <thead>
       <tr>
         <th>Quando</th>
@@ -43,5 +44,6 @@ const rows = await Astro.locals.runtime.env.DB.prepare(
         </tr>
       ))}
     </tbody>
-  </table>
+    </table>
+  </div>
 </Admin>
