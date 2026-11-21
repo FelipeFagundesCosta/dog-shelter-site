@@ -577,6 +577,104 @@ O seed e2e não tem livro disponível na capa `#B8460F`. O bloco CSS único com 
 - Não pôr `style` inline (CSP `style-src 'self'`).
 - Não alterar `package.json`, CI, seeds, auth, migrations.
 
+## Correção CQ-004 ciclo 2
+
+O ciclo 1 desta tarefa (HEAD `c35b690`) passou nos cinco portões e reprovou no tester e no tester de front-end. Esta seção é a lista fechada. Não reabrir T001–T055. Não desfazer o que aquele ciclo mediu como fiel (cão 430×548, autor laranja a 19 px, geometria da capa 72×104, título da ficha em Lilita, cartão 282 px, recuo da barra, meta do login).
+
+A pilha não muda: Astro 5.18, TypeScript strict, Vitest, Playwright, axe-core 4.14.1, Node v24.22.1. Sem dependência nova. Sem emenda da constituição: o desvio 6 entra na referência do mesmo modo que os desvios 2 e 5, e a FR-031 já manda respeitar desvio escrito.
+
+### 1. Grito do megafone em 768 px (D1 / F1, FR-041) — bloqueante
+
+Medido em `/`, viewport 768×1024: `.megafone-box .marca-texto.grito` com `font-size: 22px`, `font-weight: 400`, `color: rgb(184, 70, 15)`, `background-color: rgb(248, 206, 153)`. Contraste 3,64:1. O axe marca `color-contrast` `serious` porque 22 px peso 400 é texto pequeno (limiar 4,5:1). A regra está em `src/styles/global.css` linhas 1613–1618 (`font-size: 1.375rem`). O salto para `2.5rem` (40 px) só entra em `@media (min-width: 1200px)`, linhas 1640–1642. Em 1440 o axe de `/` não aponta esse nó. Em 390 o mesmo 22 px falha e continua isento (desvio 2).
+
+O axe 4.14.1 (`node_modules/axe-core/axe.js`, `colorContrastEvaluate`) faz `ptSize = Math.ceil(fontSize * 72) / 96` e trata peso regular como texto pequeno quando `ptSize < 18` (`largeTextPt: 18`). 24 px dá 18 pt. `18 < 18` é falso, então é texto grande e o limiar é 3:1. 3,64:1 passa. 23 px dá 17,25 pt e continuaria pequeno.
+
+Inserir **depois** da regra base de `.megafone-box .marca-texto.grito` e **sem** alterar o bloco de 1200 px:
+
+```css
+@media (min-width: 768px) and (max-width: 1199px) {
+  .megafone-box .marca-texto.grito {
+    font-size: 24px;
+  }
+}
+```
+
+Usar `24px`, não `1.5rem` e não `23px`. Não mudar `font-weight: 400` nem as cores. Não mudar o `1.375rem` da regra base (é o tamanho de 390 px). Não mudar o `2.5rem` de ≥1200 px. A mesma classe pinta o megafone de `/doar-livros`; o conserto vale lá também.
+
+### 2. Título da capa da linha a 12 px (D2 / F2, FR-037) — bloqueante, desvio aceito 6
+
+Medido em `/` e `/catalogo`, viewport 390×844. A caixa passou: 72×104, raio 6, padding 8, `overflow: hidden`, título Lilita One 12 px peso 400 em caixa-alta, retângulo dentro da capa, `.capa-autor` oculto, `p.autor` visível. A regra está em `src/styles/global.css` linhas 1477–1483. O que falha é o contraste, `color-contrast` `serious`:
+
+| Fundo | Classe | Texto | Razão |
+| --- | --- | --- | --- |
+| `#5E7A5A` | `.capa-idx-2` | `#F9E9C8` | 3,97:1 |
+| `#D35013` | `.capa-idx-1` | `#F9E9C8` | 3,56:1 |
+| `#B8460F` | `.capa-idx-7` | `#F9E9C8` | 4,47:1 |
+
+12 px peso 400 dá 9 pt. 12 px negrito também: o limiar de negrito é 14 pt (`boldTextPt: 14`, `boldValue: 700`). Nenhuma cor da paleta em `design/design-spec.md` atinge 4,5:1 sobre `#D35013` (branco `#FFFFFF` = 4,26:1, creme = 3,56:1, marinho `#0F2A48` = 3,41:1). Sobre `#5E7A5A` o branco chega a 4,76:1; sobre `#B8460F` osso, creme-claro e branco passam. Não se usa esse atalho: o script `design/figma-fonte/opcao-a-mobile-catalogo.txt` linha 61 pinta o título de creme em toda capa (`c:C.cream`), e `#D35013` continuaria `serious`. Subir para 24 px ou 19 px negrito tornaria o texto grande e cortaria o título na área útil de 56×88 px (72 menos 8 de cada lado), regredindo a FR-037. As cores estão em `src/styles/global.css` linhas 899–938 e em `src/lib/capa.ts`. Não editar `src/lib/capa.ts`.
+
+Decisão: não mudar CSS deste título. Registrar o desvio aceito 6 em `design/design-spec.md`, sem editar PNG nem `frontend.json`:
+
+- No fim do parágrafo de texto da capa (seção 1), uma frase: abaixo de 768 px o título de 12 px em creme sobre `#5E7A5A`, `#D35013` e `#B8460F` é o desvio 6.
+- Na linha "Linha de livro (mobile)" (seção 2), uma frase apontando o mesmo desvio. A geometria escrita (72×104, raio 6, padding 8, Lilita 12 px) permanece.
+- Na lista "Desvios aceitos", item 6, sem renumerar 1–5: título da linha abaixo de 768 px, Lilita One 12 px peso 400, `--creme` sobre `#5E7A5A` (3,97:1), `#D35013` (3,56:1) e `#B8460F` (4,47:1). Motivo: 12 px exige 4,5:1, nenhuma cor da paleta chega lá sobre `#D35013`, e texto grande não cabe na caixa. As outras capas e o título a 30 px (768 px ou mais) não entram.
+
+No parágrafo de contraste medido, completar a ressalva de `#B8460F` sobre pêssego: 3,64:1 vale para texto grande, isto é ≥ 19 px negrito ou ≥ 24 px regular. Isso documenta a FR-041; não é desvio novo.
+
+### 3. Cabeçalho da estante sem recuo (F3, FR-042) — maior
+
+`src/pages/catalogo/index.astro` linha 61: `div.pagina-estante.miolo.estante-cabecalho`. `.miolo` (`src/styles/global.css` linhas 149–165) define `padding-inline` 20 / 40 / 96 px. `.estante-cabecalho { padding: 32px 0 24px }` (linhas 1674–1676) vem depois e zera os lados. Medido nas três larguras: `padding-left` e `padding-right` 0, topo 32 px, base 24 px. O H1 começa em x = 0 e a busca termina na borda da viewport. O irmão `.estante-corpo` (linha 83 do Astro, também `.miolo`) mantém 96 / 40 / 20 px. O frame do catálogo (`opcao-a-mobile-catalogo.txt` linha 88, nome "Cabeçalho estante") usa `p:[48,96,32]`: topo 48, lados 96, base 32. Os lados responsivos vêm do `.miolo`, não de um 96 px fixo.
+
+Trocar só o bloco:
+
+```css
+.estante-cabecalho {
+  padding-block: 48px 32px;
+}
+```
+
+Não usar o atalho `padding` (ele zera de novo o `padding-inline` do `.miolo`). Não editar `.estante-corpo` nem `.pagina-estante { padding-bottom: 48px }` (o corpo da estante também tem essa classe; o `padding-block` do cabeçalho, por vir depois, fica com base 32 px só nele). Não editar o Astro.
+
+Esperado, no mesmo elemento: `padding-top` 48 px e `padding-bottom` 32 px nas três larguras; `padding-left` e `padding-right` 20 px abaixo de 768, 40 px de 768 a 1199, 96 px de 1200 em diante. A borda direita de `.busca-pilula` fica aquém da viewport por esse recuo.
+
+### 4. Número da paginação a 17 px (F4, FR-043) — menor
+
+`.paginacao-circulos a, .paginacao-circulos span` (`src/styles/global.css` linhas 1843–1856) não declara `font-size` e herda o corpo (`1.0625rem` = 17 px). A referência pede Nunito 800 a 16 px, círculo 44 px. Acrescentar `font-size: 16px` nesse bloco. Não usar `rem`. Não mudar 44 px, raio, peso 800 nem as cores do `.atual`.
+
+### Fora deste ciclo (F5)
+
+Em `/`, com `font-size` do `html` em 32 px, a caixa do primeiro botão "Reservar" da estante passa de x = 1440 e o `overflow-x: clip` do `html` (linha 36) mais o `overflow-x: hidden` do `body` (linha 47) impedem rolar até o ícone. Nas três larguras, com a letra normal, `scrollWidth` continua igual a `clientWidth`. Não mexer nessas duas propriedades. Tirar o recorte reabriria a rolagem horizontal que a FR-039 e os ciclos anteriores travaram. F5 não reprova este ciclo.
+
+### Testes
+
+Não afrouxar asserção existente. O teste "capa linha mobile catalogo 390" continua exigindo 12 px, caixa 72×104 e o título dentro da capa. Não acrescentar asserção de axe que exija contraste nesse título nem no grito de 390 px. Acrescentar em `tests/e2e/design-fidelity.spec.ts`:
+
+| Viewport | URL | O que ler | Esperado |
+| --- | --- | --- | --- |
+| 768×1024 | `/` | `.megafone-box .marca-texto.grito` | `font-size` 24px, `font-weight` 400, cor `rgb(184, 70, 15)`, fundo `rgb(248, 206, 153)` |
+| 390×844 | `/` | o mesmo | `font-size` 22px |
+| 1440×900 | `/` | o mesmo | `font-size` 40px |
+| 1440×900 | `/catalogo` | `.estante-cabecalho` | `padding-left` e `padding-right` 96px, `padding-top` 48px, `padding-bottom` 32px |
+| 768×1024 | `/catalogo` | `.estante-cabecalho` | `padding-left` 40px, `padding-top` 48px, `padding-bottom` 32px |
+| 390×844 | `/catalogo` | `.estante-cabecalho` | `padding-left` 20px, `padding-top` 48px, `padding-bottom` 32px |
+| 1440×900 | `/catalogo` | `.paginacao-circulos .atual` | `font-size` 16px, `font-weight` 800, largura e altura 44px |
+
+Rodar `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` e `npm run test:e2e`. Lighthouse de `/`, `/catalogo` e `/contato` permanece ≥ 0,90 nas quatro categorias. O portão do implementador é:
+
+```bash
+bash /home/felipe/Documents/WebDev/.orquestracao/pipeline/gates.sh \
+  /home/felipe/Documents/WebDev/dog-shelter-site \
+  /home/felipe/Documents/WebDev/.orquestracao/tarefas/CQ-004-fidelidade-residual/ciclo2/gates-implementador
+```
+
+### O que não fazer
+
+- Não reabrir T001–T055 nem desmarcar tarefa concluída.
+- Não mudar os 12 px, o padding 8, o `overflow: hidden` nem a cor creme do título da linha. Não editar `src/lib/capa.ts` nem `tests/unit/capa.test.ts`.
+- Não mudar o cão, o autor a 19 px, a ficha, o cartão de 282 px, a barra, o login, o menu, o PIX, os H1.
+- Não editar `package.json`, `package-lock.json`, seeds, `migrations/`, `src/lib/auth/**`, `src/middleware.ts`, `src/lib/pix.ts`, PNG, `design/frontend.json`.
+- Não pôr `style` inline.
+
 ## Complexity Tracking
 
 > Nenhuma violação da constituição. Tabela vazia de propósito.

@@ -293,6 +293,30 @@ Projeto único na raiz: `src/`, `tests/unit/`, `tests/e2e/`. Não criar pasta `f
 
 ---
 
+## Phase 12: Correção CQ-004 ciclo 2
+
+**Purpose**: fechar D1/F1, D2/F2 e F3–F4 do ciclo 1 (HEAD `c35b690`). O prompt em `/home/felipe/Documents/WebDev/.orquestracao/tarefas/CQ-004-fidelidade-residual/ciclo2/prompt-implementador.md` repete a lista fechada. Não reabrir T001–T055. F5 (botão Reservar com letra a 200%) fica de fora: não mexer em `overflow-x` de `html` nem de `body`.
+
+**Independent Test**: em 768 px o grito do megafone mede 24 px e o cabeçalho da estante tem `padding-left` 40 px; em 390 px o título da linha continua 12 px dentro da capa; em 1440 px o círculo atual da paginação está a 16 px. `npm run test:e2e` verde e Lighthouse ≥ 0,90 em `/`, `/catalogo` e `/contato`.
+
+- [ ] T056 Em `tests/e2e/design-fidelity.spec.ts`, acrescentar os sete casos da tabela "Testes" da seção "Correção CQ-004 ciclo 2" de `plan.md` (grito 24/22/40 px, recuo do `.estante-cabecalho` nas três larguras, número da paginação a 16 px). Não afrouxar o teste "capa linha mobile catalogo 390". Não afirmar contraste do título de 12 px nem do grito em 390 px
+- [ ] T057 [US2] Em `src/styles/global.css`, depois da regra base de `.megafone-box .marca-texto.grito`, acrescentar `@media (min-width: 768px) and (max-width: 1199px)` com `font-size: 24px`. Não alterar `1.375rem`, nem `font-weight: 400`, nem o `2.5rem` de ≥1200 px
+- [ ] T058 [US3] No mesmo arquivo, trocar `.estante-cabecalho { padding: 32px 0 24px }` por `padding-block: 48px 32px`. Acrescentar `font-size: 16px` em `.paginacao-circulos a, .paginacao-circulos span`. Não editar `.estante-corpo`, `.pagina-estante` nem `src/pages/catalogo/index.astro`
+- [ ] T059 Em `design/design-spec.md`, registrar o desvio aceito 6 com o texto da seção "Correção CQ-004 ciclo 2" de `plan.md` (parágrafo da capa, linha mobile e item 6). Completar a ressalva de `#B8460F` sobre pêssego: 3,64:1 para texto grande (≥ 19 px negrito ou ≥ 24 px regular). Não editar PNG nem `design/frontend.json`. Não mudar o CSS do título de 12 px
+- [ ] T060 Rodar os cinco portões com `bash /home/felipe/Documents/WebDev/.orquestracao/pipeline/gates.sh /home/felipe/Documents/WebDev/dog-shelter-site /home/felipe/Documents/WebDev/.orquestracao/tarefas/CQ-004-fidelidade-residual/ciclo2/gates-implementador`. Corrigir só o que falhar, sem afrouxar asserção e sem baixar o Lighthouse de 0,90. Não adicionar dependência
+
+**Ordem**: T056 antes de T057–T058 (o teste novo falha primeiro). T057 e T058 editam `src/styles/global.css` em sequência, nunca em paralelo. T059 não altera medida de caixa. T060 por último.
+
+**Commits sugeridos** (só na branch `002-fidelidade-figma`):
+
+1. `test(e2e): cobre grito no tablet, recuo da estante e paginação` (T056)
+2. `fix(a11y): grito do megafone a 24px entre 768 e 1199` (T057)
+3. `fix(style): recua o cabeçalho da estante e fixa a paginação em 16px` (T058)
+4. `docs(design): registra o desvio do título de 12px na linha` (T059)
+5. `test: confirma os portões do ciclo 2` (T060, só se houver ajuste)
+
+---
+
 ## Notes
 
 - Não adicionar dependência. Não editar `migrations/`, `src/lib/auth/**`, `src/middleware.ts`, `src/lib/pix.ts`, `package.json`, CI ou seeds e2e.
