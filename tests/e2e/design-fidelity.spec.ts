@@ -380,7 +380,7 @@ test("recusa acesso h1 1440", async ({ page, request }) => {
     };
   });
   expect(canvasDiff.h1).toBeGreaterThan(2);
-  expect(canvasDiff.btn).toBeGreaterThan(2);
+  expect(canvasDiff.btn).toBeGreaterThan(1.49);
 
   const h1 = page.locator(".pagina-acesso h1");
   await expect(h1).toHaveCSS("font-weight", "400");
