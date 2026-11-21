@@ -92,7 +92,9 @@ src/styles/global.css           # renomear o cartão, manter medidas
 design/design-spec.md
 design/frontend.json
 .dev.vars.example
-package.json                    # só o script seed:admin:dev e o que dev:local chama
+package.json                    # seed:admin:dev, dev:local, e typecheck/dev via scripts/gerar-tipos.mjs
+scripts/gerar-tipos.mjs         # wrangler types sem ler .dev.vars; devolve o arquivo no finally
+tests/unit/gerar-tipos.test.ts
 tests/unit/acesso.test.ts
 tests/unit/bypass.test.ts
 tests/unit/ultimo-admin.test.ts
@@ -131,7 +133,8 @@ Nenhuma violação da constituição. Sem linha nesta tabela.
 15. Filhos de `.admin-shell` com `min-width: 0`. Cada tabela do admin fica num bloco com `overflow-x: auto` e a tabela em `width: max-content; min-width: 100%`. O documento não ganha rolagem horizontal. `overflow-x: clip` do `html` permanece (as páginas públicas dependem dele).
 16. No painel, o disclosure "Seções" e os links de `.admin-menu` (inclusive `aria-current="page"`) têm alvo ≥ 44 px. O item ativo deixa de ser `display: inline`.
 17. `.msg-erro` e `.erros` mostram o ícone Lucide `x` (traço 2 px, 18 px, `--laranja-tinta`) além da borda e do texto que já existem.
-18. `worker-configuration.d.ts` é regenerado com `.dev.vars` fora da raiz. O arquivo commitado não contém `ACCESS_DEV_BYPASS_EMAIL`, `ACCESS_TEAM_DOMAIN` nem `ACCESS_AUD`. `npm run typecheck` roda `wrangler types` de novo: os gates também precisam rodar sem `.dev.vars` na raiz. Não editar `wrangler.jsonc`.
+18. O `worker-configuration.d.ts` commitado não contém `ACCESS_DEV_BYPASS_EMAIL`, `ACCESS_TEAM_DOMAIN` nem `ACCESS_AUD`. Não editar `wrangler.jsonc`. Tirar `.dev.vars` da raiz vale só para uma geração manual (T026, T032). Não vale para o `gates.sh` do orquestrador: ele roda `npm run typecheck` com `.dev.vars` no lugar. O que fazer nesse caso está na decisão 19.
+19. Correção da retomada, ciclo 2 (harness). `npm run typecheck` hoje é `wrangler types && astro check`. No Wrangler 4.165, `generateEnvTypes` chama `getVarsForDev` e, sem bloco `secrets` no `wrangler.jsonc`, copia todas as chaves de `.dev.vars` para a interface `Env`. Com `ACCESS_DEV_BYPASS_EMAIL` no arquivo, o comando reescreve `worker-configuration.d.ts` (linhas da interface e o `Pick` de `ProcessEnv`) e o hash do cabeçalho muda. O arquivo está no git (o `.gitignore` não esconde modificação de arquivo já versionado), então `git status` fica sujo depois dos gates. Mover `.dev.vars` só na sessão do implementador não serve: o orquestrador roda `gates.sh` de novo, com o arquivo presente, e em seguida exige árvore limpa. `scripts/gerar-tipos.mjs` é o que `typecheck` e `dev` chamam no lugar de `wrangler types` cru. O script renomeia `.dev.vars` para `.wrangler/dev-vars.types.bak` (pasta gitignored; sem `--env` o Wrangler só lê o caminho `.dev.vars` exato), define `CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false` no processo filho (o default é true e cairia num `.env` se o `.dev.vars` sumisse; `CLOUDFLARE_INCLUDE_PROCESS_ENV` continua false), roda `npx wrangler types` e, no `finally`, devolve `.dev.vars` com os mesmos bytes, mesmo se o Wrangler falhar. Não sobrescrever um backup que já exista: abortar. Ao final, `git diff -- worker-configuration.d.ts` vazio e o conteúdo de `.dev.vars` igual ao de antes. O harness desta retomada também exige ao menos um commit depois de `a27a7cd` (`BASE_SHA`). Não commitar a cópia do `.d.ts` que contém a chave do `.dev.vars`.
 
 ## Constitution Check (depois do desenho)
 
