@@ -13,6 +13,7 @@ if (!pessoa) return Astro.rewrite(new URL("/404", Astro.url));
 
 const admin = Astro.locals.admin!;
 const csrf = Astro.locals.csrf!;
+let aviso = "";
 
 if (Astro.request.method === "POST") {
   const form = await Astro.request.formData();
@@ -26,19 +27,18 @@ if (Astro.request.method === "POST") {
   }
   const r = await removerMembro(db, id, admin.id, admin.email);
   if (!r.ok) {
+    aviso = r.msg ?? "";
     Astro.response.status = 400;
-    return;
+  } else {
+    return Astro.redirect("/admin/equipe", 303);
   }
-  return Astro.redirect("/admin/equipe", 303);
 }
 ---
 
 <Admin title="Remover pessoa">
   <h1>Remover {pessoa.nome}</h1>
   <p>Esta ação não pode ser desfeita.</p>
-  {Astro.response.status === 400 && (
-    <div class="msg-erro">Não é possível remover o último acesso ativo.</div>
-  )}
+  {aviso && <div class="msg-erro">{aviso}</div>}
   <form method="post">
     <input type="hidden" name="csrf" value={csrf} />
     <input type="hidden" name="confirmar" value="sim" />
