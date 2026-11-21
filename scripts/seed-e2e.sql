@@ -44,6 +44,14 @@ VALUES ('c2', 'oculto-e2e0002', 'Oculto (exemplo)', 'História curta (exemplo)',
 
 UPDATE caes SET disponivel_para_adocao = 1 WHERE id = 'c2';
 
+INSERT INTO caes (id, slug, nome, historia, custeado, publicado, ordem, criado_em, atualizado_em)
+VALUES ('c3', 'nina-e2e00003', 'Nina (exemplo)', 'História curta (exemplo)', 'Ração e vet (exemplo)', 1, 3, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z');
+
+UPDATE caes SET disponivel_para_adocao = 1 WHERE id = 'c3';
+
+INSERT INTO caes (id, slug, nome, historia, custeado, publicado, ordem, criado_em, atualizado_em)
+VALUES ('c4', 'thor-e2e00004', 'Thor (exemplo)', 'História curta (exemplo)', 'Ração e vet (exemplo)', 1, 4, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z');
+
 INSERT INTO livros (id, codigo, numero, titulo, autor, genero, titulo_norm, autor_norm, genero_norm,
   conservacao, preco_centavos, status, publicado, capa_chave, criado_em, atualizado_em)
 VALUES
