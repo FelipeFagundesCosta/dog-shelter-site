@@ -48,20 +48,20 @@ Não são colunas. Calculados em toda renderização da home.
 | --- | --- | --- |
 | livros vendidos | `COUNT(*)` de `livros` com `status = 'vendido'` | inteiro |
 | arrecadados | `COALESCE(SUM(preco_centavos), 0)` desses mesmos livros | `centavosParaReais` |
-| animais atendidos | `COUNT(*)` de `caes` com `publicado = 1` | inteiro |
+| animais ajudados | `COUNT(*)` de `caes` com `publicado = 1` | inteiro |
 | animais para adoção | `COUNT(*)` de `caes` com `publicado = 1` e `disponivel_para_adocao = 1` | inteiro |
 
-Emenda 2026-11-21 (`004-ajustes-visuais-adocao`): a linha antiga "castrações pagas" (`COUNT(*)` de `transparencia_itens` com `categoria = 'castracao'`) não alimenta mais a home. A categoria `castracao` continua no lançamento de transparência. A coluna `disponivel_para_adocao` entra só na migração `0003`, com padrão 0. Emenda 2026-11-21 (`005-gastos-medicos`): o rótulo público desse código passa a "Gastos médicos". O código e a coluna não mudam.
+Emenda 2026-11-21 (`004-ajustes-visuais-adocao`): a linha antiga "castrações pagas" (`COUNT(*)` de `transparencia_itens` com `categoria = 'castracao'`) não alimenta mais a home. A categoria `castracao` continua no lançamento de transparência. A coluna `disponivel_para_adocao` entra só na migração `0003`, com padrão 0. Emenda 2026-11-21 (`005-gastos-medicos`): o rótulo público desse código passa a "Gastos médicos". O código e a coluna não mudam. Emenda 2026-11-21 (`006-adocao`): o rótulo visível da terceira linha passa de "animais atendidos" para "animais ajudados". O cálculo não muda.
 
 Inclui livro vendido mesmo se `publicado = 0` (a venda não deixa de contar porque o anúncio saiu). Não inclui reservado.
 
 Conferência do seed de exemplo (`scripts/seed-exemplo.sql`), não do seed da suíte:
 
 - vendidos: 1 (O Guarani, 2100 centavos → R$ 21,00)
-- animais atendidos: 3 (Mel, Thor, Luna; Bidu está oculto)
-- animais para adoção: 1 (só Mel; Bidu está oculto mesmo com a marca ligada)
+- animais ajudados: 3 (Mel, Thor, Luna; Bidu está oculto)
+- animais para adoção: 2 (Mel e Thor publicados com a marca; Bidu está oculto mesmo com a marca ligada; Luna está publicada sem a marca). Emenda 2026-11-21 (`006-adocao`): antes era 1, só Mel.
 
-A suíte e2e não tem livro vendido: os dois primeiros indicadores são 0 e R$ 0,00; há 1 cão publicado (Rex, com a marca ligada) e portanto 1 animal para adoção. O lançamento de castração da suíte continua na transparência e não entra mais na faixa.
+A suíte e2e não tem livro vendido: os dois primeiros indicadores são 0 e R$ 0,00. Emenda 2026-11-21 (`006-adocao`): há 3 cães publicados (Rex e Nina com a marca, Thor sem a marca) e portanto 3 animais ajudados e 2 animais para adoção. Oculto continua rascunho com a marca e não entra. O lançamento de castração da suíte continua na transparência e não entra mais na faixa.
 
 ## Estante da home
 

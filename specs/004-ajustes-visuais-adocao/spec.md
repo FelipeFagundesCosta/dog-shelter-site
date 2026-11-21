@@ -30,6 +30,12 @@ A feature `005-gastos-medicos` não reabre as correções visuais nem a etiqueta
 
 - Q: O nome público "Castração" continua obrigatório nesta spec? → A: Não. A feature 005 troca só esse nome visível para "Gastos médicos". A categoria não é removida. O indicador "castrações pagas" continua ausente. Marca-texto, rodapé e histórias continuam. FR-013, FR-019 (no trecho que exigia o texto "Castração"), SC-008 e a entidade "Lançamento de transparência" ficam superados só nesse rótulo. O restante desta spec não se reabre.
 
+### Session 2026-11-21 (emenda 006)
+
+A feature `006-adocao` não reabre as correções visuais nem a etiqueta. Muda o rótulo do terceiro cartão e quantos exemplos nascem disponíveis.
+
+- Q: "Animais atendidos" e a conta 1 do exemplo longo continuam obrigatórios nesta spec? → A: Não. O rótulo visível passa a "animais ajudados". A conta continua todos os publicados (3 no exemplo longo). O quarto número continua "animais para adoção", e no exemplo longo passa a 2: Mel e Thor publicados com a marca. Luna continua publicada sem a marca. Bidu continua oculto com a marca. A frase desta spec que dizia "o quarto número é 1, não 2" fica superada só nessa conta. A etiqueta, as caixas, o fio, a faixa e o vão da marca não se reabrem. O detalhe está em `specs/006-adocao/spec.md`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Ler o botão em qualquer estado (Priority: P1)

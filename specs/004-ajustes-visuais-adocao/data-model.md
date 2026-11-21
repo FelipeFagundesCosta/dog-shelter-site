@@ -28,7 +28,7 @@ Quem mostra a etiqueta: a mesma condição, no cartão da home, no cartão da li
 | --- | --- | --- | --- |
 | 1 | livros vendidos | desde o início | `COUNT(*)` de `livros` com `status = 'vendido'` (inclui não publicado) |
 | 2 | arrecadados | em vendas | `COALESCE(SUM(preco_centavos), 0)` desses livros, em reais |
-| 3 | animais atendidos | publicados | `COUNT(*)` de `caes` com `publicado = 1` |
+| 3 | animais ajudados | publicados | `COUNT(*)` de `caes` com `publicado = 1` |
 | 4 | animais para adoção | disponíveis | `COUNT(*)` de `caes` com `publicado = 1` e `disponivel_para_adocao = 1` |
 
 Não existe mais `castracoesPagas` nem `SQL_CASTRACOES`.
@@ -50,7 +50,7 @@ Zero é o caractere `0`, não vazio.
 | ex-c3 Luna | 1 | 0 | sem etiqueta |
 | ex-c4 Bidu | 0 | 1 | invisível; não entra na conta |
 
-Conta do exemplo: livros vendidos 1, arrecadados R$ 21,00, animais atendidos 3, animais para adoção 1.
+Conta do exemplo: livros vendidos 1, arrecadados R$ 21,00, animais ajudados 3, animais para adoção 2 (Mel e Thor). Emenda 2026-11-21 (`006-adocao`): o rótulo deixou de ser "animais atendidos" e o quarto número deixou de ser 1.
 
 `scripts/seed-e2e.sql`:
 

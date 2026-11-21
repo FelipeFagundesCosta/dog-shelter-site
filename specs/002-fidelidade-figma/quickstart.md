@@ -27,7 +27,7 @@ npm run dev:local
 Abrir `http://127.0.0.1:4321/` e conferir, contra `design/referencias/A-desktop-home.png`, `A-detalhe-hero.png` e `A-mobile-home.png`:
 
 - Ordem: faixa, navegação, hero, quatro números, estante, como doar, cães, transparência, megafone, rodapé.
-- Com o seed de exemplo intacto: 1 livro vendido, R$ 21,00 arrecadados, 3 animais atendidos, 1 animal para adoção. Emenda 2026-11-21: não se confere mais "2 castrações pagas".
+- Com o seed de exemplo intacto: 1 livro vendido, R$ 21,00 arrecadados, 3 animais ajudados, 2 animais para adoção (Mel e Thor). Emenda 2026-11-21 (`006-adocao`): o terceiro rótulo não é mais "animais atendidos", e o quarto número deixou de ser 1. Não se confere "castrações pagas".
 - Quatro livros disponíveis mais recentes: Cinco Minutos, Memórias de um Sargento de Milícias, A Moreninha, Senhora (todos com "(exemplo)" no nome).
 - Três cães: Mel, Thor, Luna. Sem valor em reais inventado.
 - Transparência de novembro de 2025, total R$ 680,00, barras 29 / 47 / 8 / 4 / 12 por cento.

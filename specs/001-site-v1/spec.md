@@ -36,6 +36,10 @@ Emenda da feature `005-gastos-medicos`, no mesmo dia, só no nome público da ca
 
 - Q: A categoria que a pessoa lia como "Castração" continua com esse nome? → A: Não. O nome público passa a "Gastos médicos" nas barras, no seletor do painel, no relatório mensal e no exemplo da suíte que usava esse nome como título de lançamento. O item de gasto continua existindo, com o mesmo código já gravado (`castracao`); não se recria a tabela. A frase de financiamento (alimentação, castração, medicamentos e cuidados) e as histórias de cães não mudam. "Castrações pagas" continua fora. O detalhe está em `specs/005-gastos-medicos/spec.md` (FR-017, FR-041).
 
+Emenda da feature `006-adocao`, no mesmo dia. O menu ganha a área de adoção e o terceiro número da home muda de rótulo. Não se cria espécie nova.
+
+- Q: A visitante alcança uma lista só de quem está disponível para adoção? → A: Sim. Pelo menu, no item Adoção (`/adocao`), e por uma seção na home quando houver alguém. A lista geral de cães ajudados continua. O terceiro cartão passa a se chamar "animais ajudados" e continua contando todos os publicados. "Animais para adoção" não muda de conta (FR-003, FR-041). O detalhe está em `specs/006-adocao/spec.md`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Conhecer o sebo e falar com a equipe (Priority: P1)
@@ -48,7 +52,7 @@ Uma pessoa chega ao site, entende em poucos segundos que o Cão Quixote é um se
 
 **Acceptance Scenarios**:
 
-1. **Given** a página inicial, **When** a visitante a abre, **Then** ela vê o nome Cão Quixote, a frase de que a venda de livros usados financia alimentação, castração, medicamentos e cuidados básicos de animais comunitários, a ilustração do cão lendo e caminhos para catálogo, doar livros, doar dinheiro, cães ajudados, transparência e contato.
+1. **Given** a página inicial, **When** a visitante a abre, **Then** ela vê o nome Cão Quixote, a frase de que a venda de livros usados financia alimentação, castração, medicamentos e cuidados básicos de animais comunitários, a ilustração do cão lendo e caminhos para catálogo, doar livros, doar dinheiro, cães ajudados, adoção, transparência e contato. Emenda 2026-11-21 (006): adoção entra no menu.
 2. **Given** dados de contato cadastrados, **When** a visitante abre o contato, **Then** vê WhatsApp, Instagram, e-mail, endereço e horário, cada um acionável quando for link (WhatsApp, Instagram, e-mail).
 3. **Given** um campo de contato ainda não cadastrado, **When** a visitante abre o contato, **Then** esse campo não mostra telefone, endereço ou chave fictícios; indica que a informação ainda não foi informada.
 4. **Given** qualquer página pública, **When** a visitante usa apenas o teclado, **Then** alcança o conteúdo principal, os links do menu e o contato, com foco visível.
@@ -211,7 +215,7 @@ Quem já entrou no painel atualiza contato, horário, PIX e textos de doação; 
 
 - **FR-001**: O site público e o painel devem estar inteiramente em português do Brasil, incluindo rótulos, erros, datas por extenso, preços em reais (vírgula decimal, ponto de milhar) e o idioma declarado da página.
 - **FR-002**: A página inicial deve apresentar o Cão Quixote como sebo solidário cuja venda de livros usados financia alimentação, castração, medicamentos e cuidados básicos de animais comunitários, com a ilustração do cão lendo e a caixa de chamada com megafone.
-- **FR-003**: A visitante deve alcançar, a partir da página inicial e do menu, as áreas de catálogo, doação de livros, doação em dinheiro, cães ajudados, transparência e contato. A área da equipe não aparece nesse menu.
+- **FR-003**: A visitante deve alcançar, a partir da página inicial e do menu, as áreas de catálogo, doação de livros, doação em dinheiro, cães ajudados, transparência e contato. A área da equipe não aparece nesse menu. Emenda 2026-11-21 (006): o menu também alcança a área de adoção em `/adocao`, só com publicados marcados como disponíveis. A área da equipe continua de fora.
 - **FR-004**: O contato deve exibir WhatsApp, Instagram, e-mail, endereço e horário quando cadastrados. Cada dado ausente deve aparecer como ainda não informado, nunca com valor inventado.
 - **FR-005**: A página de doação de livros deve mostrar o passo a passo, o que é aceito, o que não é aceito e onde ou como entregar, com texto editável pela equipe.
 - **FR-006**: O catálogo público deve listar somente livros publicados, com capa ou alternativa textual, título, autor, gênero, estado de conservação, preço e status de venda.
@@ -249,7 +253,7 @@ Quem já entrou no painel atualiza contato, horário, PIX e textos de doação; 
 - **FR-038**: A última gravação confirmada de um mesmo registro prevalece quando duas pessoas editam ao mesmo tempo.
 - **FR-039**: Gênero é um texto curto escolhido pela equipe. O filtro de gênero lista os gêneros já usados em livros publicados, mais a opção de ver todos.
 - **FR-040**: Endereço e horário são texto livre editável. A chave PIX deve ser coerente com o tipo escolhido (CPF, e-mail, telefone ou chave aleatória) antes de ser salva.
-- **FR-041**: Emenda 2026-11-21. Cada cão tem a marca "disponível para adoção", desligada por padrão, editável no mesmo formulário de "Publicado". A etiqueta pública "Disponível para adoção" só aparece no cartão e na ficha quando o cão está publicado e com a marca ligada. O quarto número da home passa a ser "animais para adoção" e conta só esses cães. "Animais atendidos" continua sendo todos os publicados. A frase de que a venda financia alimentação, castração, medicamentos e cuidados (FR-002) não muda. A expressão "castrações pagas" não é usada. Superada em 2026-11-21 pela feature 005 só no nome público da categoria de gasto, que passa a "Gastos médicos" (FR-017). A categoria não é removida.
+- **FR-041**: Emenda 2026-11-21. Cada cão tem a marca "disponível para adoção", desligada por padrão, editável no mesmo formulário de "Publicado". A etiqueta pública "Disponível para adoção" só aparece no cartão e na ficha quando o cão está publicado e com a marca ligada. O quarto número da home passa a ser "animais para adoção" e conta só esses cães. O terceiro número continua sendo todos os publicados. Emenda 2026-11-21 (006): o rótulo visível desse terceiro número é "animais ajudados", não "animais atendidos". A página `/adocao` e a seção da home listam só os publicados com a marca. A frase de que a venda financia alimentação, castração, medicamentos e cuidados (FR-002) não muda. A expressão "castrações pagas" não é usada. Superada em 2026-11-21 pela feature 005 só no nome público da categoria de gasto, que passa a "Gastos médicos" (FR-017). A categoria não é removida.
 
 ### Key Entities *(include if feature involves data)*
 

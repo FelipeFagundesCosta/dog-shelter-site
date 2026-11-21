@@ -1,12 +1,15 @@
 # Contrato: navegação e casca
 
-## Endereços (inalterados)
+## Endereços
+
+Emenda 2026-11-21 (`006-adocao`): a linha Adoção entrou. Os endereços antigos não mudam. `/adocao` marca Adoção. `/caes` e `/caes/<slug>` continuam marcando Cães ajudados.
 
 | Rótulo visível | href |
 | --- | --- |
 | A estante | `/catalogo` |
 | Como doar | `/doar-livros` |
 | Cães ajudados | `/caes` |
+| Adoção | `/adocao` |
 | Transparência | `/transparencia` |
 | Contato | `/contato` |
 | Quero doar livros | `/doar-livros` |
