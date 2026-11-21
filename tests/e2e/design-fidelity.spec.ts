@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 const VETOR_PIX =
@@ -430,6 +430,93 @@ test("capa linha mobile catalogo 390", async ({ page }) => {
   await expect(capa.locator(".capa-autor")).not.toBeVisible();
   const card = page.locator(".livro-card").first();
   await expect(card.locator("p.autor")).toBeVisible();
+});
+
+const FRASES_CAPA_LARGA = [
+  "A Moreninha (exemplo)",
+  "A Cartomante (exemplo)",
+] as const;
+
+async function assertCapaLinha390Base(page: Page) {
+  const capa = page.locator(".livro-card .capa-poster").first();
+  await expect(capa).toBeVisible();
+  const capaBox = await capa.boundingBox();
+  expect(capaBox).not.toBeNull();
+  expect(capaBox!.width).toBeGreaterThanOrEqual(71);
+  expect(capaBox!.width).toBeLessThanOrEqual(73);
+  expect(capaBox!.height).toBeGreaterThanOrEqual(103);
+  expect(capaBox!.height).toBeLessThanOrEqual(105);
+  await expect(capa).toHaveCSS("padding-top", "8px");
+  await expect(capa).toHaveCSS("overflow", "hidden");
+  const titulo = capa.locator(".capa-titulo");
+  await expect(titulo).toHaveCSS("font-size", "12px");
+  const fam = await titulo.evaluate((el) => getComputedStyle(el).fontFamily);
+  expect(fam.toLowerCase()).toContain("lilita one");
+  await expect(titulo).toHaveCSS("text-transform", "uppercase");
+  await expect(capa.locator(".capa-autor")).not.toBeVisible();
+  const card = page.locator(".livro-card").first();
+  await expect(card.locator("p.autor")).toBeVisible();
+}
+
+test("titulo da capa linha cabe", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  for (const rota of ["/", "/catalogo"] as const) {
+    await page.goto(rota);
+    await assertCapaLinha390Base(page);
+    await page.evaluate(() => document.fonts.ready);
+
+    for (const frase of FRASES_CAPA_LARGA) {
+      const resultado = await page.evaluate((texto) => {
+        const capaEl = document.querySelector(
+          ".livro-card .capa-poster",
+        ) as HTMLElement | null;
+        const titEl = capaEl?.querySelector(".capa-titulo") as HTMLElement | null;
+        if (!capaEl || !titEl) {
+          return { ok: false, motivo: "elementos ausentes" };
+        }
+        titEl.textContent = texto;
+        const c = capaEl.getBoundingClientRect();
+        const tituloNode = titEl.firstChild;
+        if (!tituloNode || tituloNode.nodeType !== Node.TEXT_NODE) {
+          return { ok: false, motivo: "sem nó de texto" };
+        }
+        const textoStr = tituloNode.textContent ?? "";
+        for (let i = 0; i < textoStr.length; i++) {
+          const ch = textoStr[i];
+          if (ch === " " || ch === "\n") continue;
+          const range = document.createRange();
+          range.setStart(tituloNode, i);
+          range.setEnd(tituloNode, i + 1);
+          const r = range.getBoundingClientRect();
+          if (r.width === 0 && r.height === 0) continue;
+          if (r.left < c.left - 1) {
+            return { ok: false, motivo: `left ${ch} em ${texto}` };
+          }
+          if (r.right > c.right + 1) {
+            return { ok: false, motivo: `right ${ch} em ${texto}` };
+          }
+          if (r.top < c.top - 1) {
+            return { ok: false, motivo: `top ${ch} em ${texto}` };
+          }
+          if (r.bottom > c.bottom + 1) {
+            return { ok: false, motivo: `bottom ${ch} em ${texto}` };
+          }
+        }
+        if (titEl.scrollWidth > titEl.clientWidth + 1) {
+          return {
+            ok: false,
+            motivo: `scrollWidth ${titEl.scrollWidth} > ${titEl.clientWidth + 1}`,
+          };
+        }
+        return { ok: true, motivo: "" };
+      }, frase);
+      expect(resultado.ok, resultado.motivo).toBe(true);
+    }
+
+    const titulo = page.locator(".livro-card .capa-poster .capa-titulo").first();
+    await expect(titulo).toHaveCSS("overflow-wrap", "anywhere");
+  }
 });
 
 test("grito megafone tablet 768", async ({ page }) => {
