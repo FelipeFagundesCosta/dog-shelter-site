@@ -18,7 +18,7 @@ description: "Task list for aba de adoção, folga, animais ajudados e contraste
 
 **Purpose**: Registrar a emenda visual que o tester de front-end lê. Não cria app novo.
 
-- [ ] T001 Acrescentar ao fim de `design/design-spec.md` a seção "Emenda 2026-11-21 — adoção" com o markdown de `specs/006-adocao/contracts/visual.md`. Em `design/frontend.json`, inserir `{ "nome": "adocao", "path": "/adocao" }` na lista `rotas`, depois de `caes` e antes de `cao`, sem chave `referencias`. Não editar `design/referencias/` nem `design/figma-fonte/`.
+- [X] T001 Acrescentar ao fim de `design/design-spec.md` a seção "Emenda 2026-11-21 — adoção" com o markdown de `specs/006-adocao/contracts/visual.md`. Em `design/frontend.json`, inserir `{ "nome": "adocao", "path": "/adocao" }` na lista `rotas`, depois de `caes` e antes de `cao`, sem chave `referencias`. Não editar `design/referencias/` nem `design/figma-fonte/`.
 
 ---
 
@@ -26,7 +26,7 @@ description: "Task list for aba de adoção, folga, animais ajudados e contraste
 
 **Purpose**: Exemplos com dois publicados disponíveis. Bloqueia US1 e US2.
 
-- [ ] T002 Em `scripts/seed-exemplo.sql`, trocar o `UPDATE` da marca para `WHERE id IN ('ex-c1', 'ex-c2', 'ex-c4')` (Mel e Thor publicados com marca, Bidu rascunho com marca, Luna sem marca). Em `scripts/seed-e2e.sql`, manter Rex `c1` publicado com marca e Oculto `c2` rascunho com marca; inserir Nina `c3` slug `nina-e2e00003` nome `Nina (exemplo)` publicado ordem 3 com marca, e Thor `c4` slug `thor-e2e00004` nome `Thor (exemplo)` publicado ordem 4 sem marca. História e custeio no mesmo texto curto de Rex. Não usar animal real. Não editar `migrations/`.
+- [X] T002 Em `scripts/seed-exemplo.sql`, trocar o `UPDATE` da marca para `WHERE id IN ('ex-c1', 'ex-c2', 'ex-c4')` (Mel e Thor publicados com marca, Bidu rascunho com marca, Luna sem marca). Em `scripts/seed-e2e.sql`, manter Rex `c1` publicado com marca e Oculto `c2` rascunho com marca; inserir Nina `c3` slug `nina-e2e00003` nome `Nina (exemplo)` publicado ordem 3 com marca, e Thor `c4` slug `thor-e2e00004` nome `Thor (exemplo)` publicado ordem 4 sem marca. História e custeio no mesmo texto curto de Rex. Não usar animal real. Não editar `migrations/`.
 
 **Checkpoint**: Seeds prontos. Nenhuma página nova ainda.
 
@@ -40,16 +40,16 @@ description: "Task list for aba de adoção, folga, animais ajudados e contraste
 
 ### Tests for User Story 1
 
-- [ ] T003 [P] [US1] Criar `tests/unit/lista-adocao.test.ts`. `SQL_CAES_ADOCAO` e `SQL_CAES_ADOCAO_HOME` exportados de `src/lib/impacto.ts` contêm `publicado = 1` e `disponivel_para_adocao = 1`. Só a de home contém `LIMIT 3`. `SQL_CAES_HOME` não filtra pela marca no `WHERE`. `SQL_ANIMAIS` continua só `publicado = 1`. `SQL_ANIMAIS_ADOCAO` continua com as duas condições. O teste fica vermelho até T005.
-- [ ] T004 [P] [US1] Criar `tests/e2e/adocao-pagina.spec.ts` conforme `specs/006-adocao/contracts/pagina.md`: menu em 1440 (link Adoção visível, href `/adocao`, vão marca → A estante entre 48 e 72 px), hambúrguer em 390 e 768 (cabeçalho fechado ≤ 140 px, Adoção no menu aberto, clique vai a `/adocao` e `aria-expanded` volta a false), página com um `h1` "Disponíveis para adoção", Rex e Nina com etiqueta e links `/caes/rex-e2e00001` e `/caes/nina-e2e00003`, Thor e Oculto ausentes, "Falar com o sebo" para `/contato`, `aria-current="page"` em Adoção na página e em Cães ajudados na ficha do Rex, `/sitemap.xml` contém `/adocao`, axe sem `serious`/`critical`. O aviso vazio só com `process.env.CI === "1"`, senão `test.skip`: `wrangler d1 execute` em `.wrangler/e2e-state` zera a marca, a home não tem o título "Disponíveis para adoção", `/adocao` tem a frase exata do contrato, e o `finally` restaura `id IN ('c1','c2','c3')`. Não imprimir `.dev.vars`.
+- [X] T003 [P] [US1] Criar `tests/unit/lista-adocao.test.ts`. `SQL_CAES_ADOCAO` e `SQL_CAES_ADOCAO_HOME` exportados de `src/lib/impacto.ts` contêm `publicado = 1` e `disponivel_para_adocao = 1`. Só a de home contém `LIMIT 3`. `SQL_CAES_HOME` não filtra pela marca no `WHERE`. `SQL_ANIMAIS` continua só `publicado = 1`. `SQL_ANIMAIS_ADOCAO` continua com as duas condições. O teste fica vermelho até T005.
+- [X] T004 [P] [US1] Criar `tests/e2e/adocao-pagina.spec.ts` conforme `specs/006-adocao/contracts/pagina.md`: menu em 1440 (link Adoção visível, href `/adocao`, vão marca → A estante entre 48 e 72 px), hambúrguer em 390 e 768 (cabeçalho fechado ≤ 140 px, Adoção no menu aberto, clique vai a `/adocao` e `aria-expanded` volta a false), página com um `h1` "Disponíveis para adoção", Rex e Nina com etiqueta e links `/caes/rex-e2e00001` e `/caes/nina-e2e00003`, Thor e Oculto ausentes, "Falar com o sebo" para `/contato`, `aria-current="page"` em Adoção na página e em Cães ajudados na ficha do Rex, `/sitemap.xml` contém `/adocao`, axe sem `serious`/`critical`. O aviso vazio só com `process.env.CI === "1"`, senão `test.skip`: `wrangler d1 execute` em `.wrangler/e2e-state` zera a marca, a home não tem o título "Disponíveis para adoção", `/adocao` tem a frase exata do contrato, e o `finally` restaura `id IN ('c1','c2','c3')`. Não imprimir `.dev.vars`.
 
 ### Implementation for User Story 1
 
-- [ ] T005 [US1] Em `src/lib/impacto.ts`, exportar `SQL_CAES_ADOCAO` e `SQL_CAES_ADOCAO_HOME` com o SQL de `specs/006-adocao/data-model.md`. Não alterar `SQL_ANIMAIS`, `SQL_ANIMAIS_ADOCAO` nem o `WHERE` de `SQL_CAES_HOME`.
-- [ ] T006 [US1] Em `src/components/Cabecalho.astro`, inserir `{ href: "/adocao", label: "Adoção" }` depois de Cães ajudados. Não alterar `ativo()`.
-- [ ] T007 [US1] Criar `src/pages/adocao.astro` como em `specs/006-adocao/contracts/pagina.md`: `Publico`, title e description do contrato, um `h1`, `CaoCard` em `.grade-caes`, `EstadoVazio` com a frase exata, link `btn-prim` "Falar com o sebo" para `/contato`. Sem atributo `style`. Sem formulário. Em `src/styles/global.css`, classe `.pagina-adocao` com `padding-block: 48px`. Não copiar o `style=` de `src/pages/caes/index.astro`.
-- [ ] T008 [US1] Em `src/pages/sitemap.xml.ts`, incluir `"/adocao"` no array `estaticas`. Não editar `src/pages/robots.txt.ts`.
-- [ ] T009 [US1] Incluir `"/adocao"` no array `rotas` de `tests/e2e/design-fidelity.spec.ts` e em `rotasAxe` e na lista de hrefs visíveis de `tests/e2e/home-contato.spec.ts`.
+- [X] T005 [US1] Em `src/lib/impacto.ts`, exportar `SQL_CAES_ADOCAO` e `SQL_CAES_ADOCAO_HOME` com o SQL de `specs/006-adocao/data-model.md`. Não alterar `SQL_ANIMAIS`, `SQL_ANIMAIS_ADOCAO` nem o `WHERE` de `SQL_CAES_HOME`.
+- [X] T006 [US1] Em `src/components/Cabecalho.astro`, inserir `{ href: "/adocao", label: "Adoção" }` depois de Cães ajudados. Não alterar `ativo()`.
+- [X] T007 [US1] Criar `src/pages/adocao.astro` como em `specs/006-adocao/contracts/pagina.md`: `Publico`, title e description do contrato, um `h1`, `CaoCard` em `.grade-caes`, `EstadoVazio` com a frase exata, link `btn-prim` "Falar com o sebo" para `/contato`. Sem atributo `style`. Sem formulário. Em `src/styles/global.css`, classe `.pagina-adocao` com `padding-block: 48px`. Não copiar o `style=` de `src/pages/caes/index.astro`.
+- [X] T008 [US1] Em `src/pages/sitemap.xml.ts`, incluir `"/adocao"` no array `estaticas`. Não editar `src/pages/robots.txt.ts`.
+- [X] T009 [US1] Incluir `"/adocao"` no array `rotas` de `tests/e2e/design-fidelity.spec.ts` e em `rotasAxe` e na lista de hrefs visíveis de `tests/e2e/home-contato.spec.ts`.
 
 **Checkpoint**: US1 testável. A seção da home ainda não existe; o teste de vazio com `CI=1` exige que a home não mostre o título, o que já vale antes de US2.
 
@@ -63,12 +63,12 @@ description: "Task list for aba de adoção, folga, animais ajudados e contraste
 
 ### Tests for User Story 5
 
-- [ ] T010 [P] [US5] Estender `tests/unit/botoes-contraste.test.ts`: o seletor `.admin-topo-marinho a.btn-fantasma:any-link` contém `color: var(--pessego)` e o bloco cita `:active` e `:visited`. O seletor genérico `a.btn-fantasma:any-link` continua com `color: var(--marinho)`.
-- [ ] T011 [P] [US5] Criar `tests/e2e/admin-sair.spec.ts` conforme `specs/006-adocao/contracts/contraste.md`. Entrar por `goto /admin` como `tests/e2e/admin-livros.spec.ts`. Nas três larguras, Sair tem cor `rgb(248, 206, 153)`, href `/cdn-cgi/access/logout` e anel de foco que não é `none`. Em cada rota listada no contrato, cada `.btn` visível tem razão ≥ 4,5 entre o texto e o fundo efetivo, em repouso, hover e foco.
+- [X] T010 [P] [US5] Estender `tests/unit/botoes-contraste.test.ts`: o seletor `.admin-topo-marinho a.btn-fantasma:any-link` contém `color: var(--pessego)` e o bloco cita `:active` e `:visited`. O seletor genérico `a.btn-fantasma:any-link` continua com `color: var(--marinho)`.
+- [X] T011 [P] [US5] Criar `tests/e2e/admin-sair.spec.ts` conforme `specs/006-adocao/contracts/contraste.md`. Entrar por `goto /admin` como `tests/e2e/admin-livros.spec.ts`. Nas três larguras, Sair tem cor `rgb(248, 206, 153)`, href `/cdn-cgi/access/logout` e anel de foco que não é `none`. Em cada rota listada no contrato, cada `.btn` visível tem razão ≥ 4,5 entre o texto e o fundo efetivo, em repouso, hover e foco.
 
 ### Implementation for User Story 5
 
-- [ ] T012 [US5] Em `src/styles/global.css`, depois do bloco genérico de `a.btn-fantasma:any-link`, colar o override de `specs/006-adocao/contracts/contraste.md`. Não apagar a cor marinho do fantasma público. Não mudar o `href` em `src/layouts/Admin.astro`. Se T011 achar outro botão do painel abaixo de 4,5:1, corrigir só esse, com token já existente.
+- [X] T012 [US5] Em `src/styles/global.css`, depois do bloco genérico de `a.btn-fantasma:any-link`, colar o override de `specs/006-adocao/contracts/contraste.md`. Não apagar a cor marinho do fantasma público. Não mudar o `href` em `src/layouts/Admin.astro`. Se T011 achar outro botão do painel abaixo de 4,5:1, corrigir só esse, com token já existente.
 
 **Checkpoint**: Sair legível sem mexer no acesso.
 
@@ -82,11 +82,11 @@ description: "Task list for aba de adoção, folga, animais ajudados e contraste
 
 ### Tests for User Story 2
 
-- [ ] T013 [US2] Em `tests/e2e/adocao-pagina.spec.ts`, acrescentar: na home, a `section` que contém o `h2` "Disponíveis para adoção" também contém Rex e Nina e não contém Thor; Ver todos, dentro dessa seção, tem href `/adocao`; o `h2` "Cães que estamos ajudando" continua e a seção dele pode conter Thor.
+- [X] T013 [US2] Em `tests/e2e/adocao-pagina.spec.ts`, acrescentar: na home, a `section` que contém o `h2` "Disponíveis para adoção" também contém Rex e Nina e não contém Thor; Ver todos, dentro dessa seção, tem href `/adocao`; o `h2` "Cães que estamos ajudando" continua e a seção dele pode conter Thor.
 
 ### Implementation for User Story 2
 
-- [ ] T014 [US2] Em `src/pages/index.astro`, depois da `section.secao-painel` e antes da transparência, renderizar a seção só quando `SQL_CAES_ADOCAO_HOME` devolver linhas. `h2` exato "Disponíveis para adoção", link `btn-marinho` "Ver todos" para `/adocao`, `CaoCard` como na faixa de cima. Não mudar `SQL_CAES_HOME` nem o título "Cães que estamos ajudando".
+- [X] T014 [US2] Em `src/pages/index.astro`, depois da `section.secao-painel` e antes da transparência, renderizar a seção só quando `SQL_CAES_ADOCAO_HOME` devolver linhas. `h2` exato "Disponíveis para adoção", link `btn-marinho` "Ver todos" para `/adocao`, `CaoCard` como na faixa de cima. Não mudar `SQL_CAES_HOME` nem o título "Cães que estamos ajudando".
 
 **Checkpoint**: Home e página coerentes.
 
@@ -100,11 +100,11 @@ description: "Task list for aba de adoção, folga, animais ajudados e contraste
 
 ### Tests for User Story 3
 
-- [ ] T015 [US3] Criar `tests/e2e/doar-espacamento.spec.ts` medindo `getBoundingClientRect` como o contrato, nas três larguras, em `/doar-livros`. Falha se alguma distância for 0 ou se a distância 2 ou 3 diferir da referência em mais de 2 px.
+- [X] T015 [US3] Criar `tests/e2e/doar-espacamento.spec.ts` medindo `getBoundingClientRect` como o contrato, nas três larguras, em `/doar-livros`. Falha se alguma distância for 0 ou se a distância 2 ou 3 diferir da referência em mais de 2 px.
 
 ### Implementation for User Story 3
 
-- [ ] T016 [US3] Em `src/styles/global.css`, acrescentar só as duas regras de `specs/006-adocao/contracts/espacamento.md` (`.pagina-doar-livros .par-caixas` e `.pagina-doar-livros .cartao`). Não alterar `.par-caixas` global, `.caixa-aceita`, `.caixa-recusa`, `.megafone` nem a home. Se a distância do megafone passar de 2 px da referência, ajustar só a margem do cartão dentro de `.pagina-doar-livros`.
+- [X] T016 [US3] Em `src/styles/global.css`, acrescentar só as duas regras de `specs/006-adocao/contracts/espacamento.md` (`.pagina-doar-livros .par-caixas` e `.pagina-doar-livros .cartao`). Não alterar `.par-caixas` global, `.caixa-aceita`, `.caixa-recusa`, `.megafone` nem a home. Se a distância do megafone passar de 2 px da referência, ajustar só a margem do cartão dentro de `.pagina-doar-livros`.
 
 **Checkpoint**: Folga igual nas três larguras. Home intocada.
 
@@ -118,11 +118,11 @@ description: "Task list for aba de adoção, folga, animais ajudados e contraste
 
 ### Tests for User Story 4
 
-- [ ] T017 [P] [US4] Em `tests/e2e/home-contato.spec.ts`, exigir o texto "animais ajudados" e `not.toContainText("animais atendidos")`. Manter "animais para adoção", "alimentação", "castração", "medicação" e "cuidados".
+- [X] T017 [P] [US4] Em `tests/e2e/home-contato.spec.ts`, exigir o texto "animais ajudados" e `not.toContainText("animais atendidos")`. Manter "animais para adoção", "alimentação", "castração", "medicação" e "cuidados".
 
 ### Implementation for User Story 4
 
-- [ ] T018 [US4] Em `src/pages/index.astro`, trocar o rótulo do terceiro cartão para `animais ajudados`. A legenda continua `publicados`. Não renomear o campo `animaisAtendidos` se nenhum texto visível depender disso. Procurar `animais atendidos` em `src/` e `tests/` e zerar. Não trocar "Cães ajudados", "Cães que estamos ajudando", "Gastos médicos" nem a chave `castracao`.
+- [X] T018 [US4] Em `src/pages/index.astro`, trocar o rótulo do terceiro cartão para `animais ajudados`. A legenda continua `publicados`. Não renomear o campo `animaisAtendidos` se nenhum texto visível depender disso. Procurar `animais atendidos` em `src/` e `tests/` e zerar. Não trocar "Cães ajudados", "Cães que estamos ajudando", "Gastos médicos" nem a chave `castracao`.
 
 **Checkpoint**: Rótulo novo. Conta antiga.
 
@@ -132,8 +132,8 @@ description: "Task list for aba de adoção, folga, animais ajudados e contraste
 
 **Purpose**: Caber o menu e não regressar.
 
-- [ ] T019 Em 1440 px, se `document.documentElement.scrollWidth` passar de `clientWidth` por causa dos seis links, em `src/styles/global.css` reduzir só o `gap` de `#menu-principal` de 1024 px em diante, piso 16 px, até a rolagem sumir. Não reduzir `margin-left: 44px`. Não mudar o corte do hambúrguer. O teste de vão em `tests/e2e/cabecalho.spec.ts` continua 48–72 px.
-- [ ] T020 Rodar `npm test`. Se algum teste antigo quebrar por causa de Nina, Thor ou da conta 2, atualizar a asserção sem apagar o teste. Não editar `.github/`, `wrangler.jsonc`, `migrations/0001_init.sql`, `migrations/0002_acesso.sql`, `migrations/0003_adocao.sql`. Não reverter as emendas do analista em `specs/001-site-v1/`, `specs/002-fidelidade-figma/` e `specs/004-ajustes-visuais-adocao/`.
+- [X] T019 Em 1440 px, se `document.documentElement.scrollWidth` passar de `clientWidth` por causa dos seis links, em `src/styles/global.css` reduzir só o `gap` de `#menu-principal` de 1024 px em diante, piso 16 px, até a rolagem sumir. Não reduzir `margin-left: 44px`. Não mudar o corte do hambúrguer. O teste de vão em `tests/e2e/cabecalho.spec.ts` continua 48–72 px.
+- [X] T020 Rodar `npm test`. Se algum teste antigo quebrar por causa de Nina, Thor ou da conta 2, atualizar a asserção sem apagar o teste. Não editar `.github/`, `wrangler.jsonc`, `migrations/0001_init.sql`, `migrations/0002_acesso.sql`, `migrations/0003_adocao.sql`. Não reverter as emendas do analista em `specs/001-site-v1/`, `specs/002-fidelidade-figma/` e `specs/004-ajustes-visuais-adocao/`.
 
 ---
 
