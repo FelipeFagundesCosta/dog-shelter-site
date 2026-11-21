@@ -33,13 +33,7 @@
     "links": "header nav a",
     "alturaMaxCabecalho": 140
   },
-  "admin": {
-    "loginPath": "/admin/login",
-    "credenciais": ".dev-admin.txt",
-    "campoEmail": "input[name=email]",
-    "campoSenha": "input[name=senha]",
-    "enviar": "form button[type=submit]"
-  },
+  "admin": {},
   "rotas": [
     {
       "nome": "home",
@@ -68,22 +62,19 @@
     { "nome": "transparencia", "path": "/transparencia" },
     { "nome": "privacidade", "path": "/privacidade" },
     { "nome": "404", "path": "/pagina-que-nao-existe" },
-    { "nome": "admin-login", "path": "/admin/login" },
-    { "nome": "admin-painel", "path": "/admin", "auth": true },
-    { "nome": "admin-livros", "path": "/admin/livros", "auth": true },
-    { "nome": "admin-livro-novo", "path": "/admin/livros/novo", "auth": true },
-    { "nome": "admin-caes", "path": "/admin/caes", "auth": true },
+    { "nome": "admin-painel", "path": "/admin" },
+    { "nome": "admin-livros", "path": "/admin/livros" },
+    { "nome": "admin-livro-novo", "path": "/admin/livros/novo" },
+    { "nome": "admin-caes", "path": "/admin/caes" },
     {
       "nome": "admin-transparencia",
-      "path": "/admin/transparencia",
-      "auth": true
+      "path": "/admin/transparencia"
     },
-    { "nome": "admin-equipe", "path": "/admin/equipe", "auth": true },
+    { "nome": "admin-equipe", "path": "/admin/equipe" },
     {
       "nome": "admin-configuracoes",
-      "path": "/admin/configuracoes",
-      "auth": true
+      "path": "/admin/configuracoes"
     },
-    { "nome": "admin-historico", "path": "/admin/historico", "auth": true }
+    { "nome": "admin-historico", "path": "/admin/historico" }
   ]
 }
