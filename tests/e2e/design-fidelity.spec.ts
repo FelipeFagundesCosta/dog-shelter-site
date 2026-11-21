@@ -1,4 +1,11 @@
 import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+const VETOR_PIX =
+  "00020126390014br.gov.bcb.pix0117teste@example.com5204000053039865802BR5911CAO QUIXOTE6009SAO PAULO63040813";
+
+const EMAIL_ADMIN = "e2e-admin@test.local";
+const SENHA_ADMIN = "senha-local-123";
 
 const PALETA = new Set([
   "#f9e9c8",
@@ -197,4 +204,171 @@ test("menu mobile home", async ({ page }) => {
   await expect(botao).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Escape");
   await expect(botao).toHaveAttribute("aria-expanded", "false");
+});
+
+test("ficha capa proporção e H1 1440", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/catalogo/CQ-0001");
+  const capa = page.locator(".ficha-capa").first();
+  const box = await capa.boundingBox();
+  expect(box).not.toBeNull();
+  const razao = box!.height / box!.width;
+  expect(razao).toBeGreaterThanOrEqual(1.25);
+  expect(razao).toBeLessThanOrEqual(1.45);
+  const h1 = page.locator(".ficha-livro h1");
+  await expect(h1).toHaveCSS("font-size", "52px");
+});
+
+test("home fidelidade 1440", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const cta = page.locator("#menu-principal a.nav-cta");
+  await expect(cta).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(cta).toHaveCSS("background-color", "rgb(211, 80, 19)");
+  await expect(cta).toHaveCSS("padding", "15px 26px");
+  await expect(cta).toHaveCSS("font-size", "19px");
+
+  const btn = page.locator(".livro-card .btn-marinho").first();
+  const aria = await btn.getAttribute("aria-label");
+  expect(aria ?? "").toMatch(/sai do site/);
+  const texto = await btn.textContent();
+  expect(texto ?? "").toContain("Reservar");
+  expect(texto ?? "").not.toContain("sai do site");
+
+  const vw = await page.evaluate(() => document.documentElement.clientWidth);
+  const cards = page.locator(".livro-card");
+  const n = await cards.count();
+  for (let i = 0; i < n; i++) {
+    const right = await cards
+      .nth(i)
+      .evaluate((el) => el.getBoundingClientRect().right);
+    expect(right).toBeLessThanOrEqual(vw + 1);
+  }
+
+  const mega = page.locator(".megafone-box").first();
+  await expect(mega).not.toHaveCSS("background-color", "rgb(248, 206, 153)");
+  await expect(page.locator(".megafone-box .marca-texto").first()).toHaveCSS(
+    "background-color",
+    "rgb(248, 206, 153)",
+  );
+
+  await expect(page.locator(".passo-card").first()).toBeVisible();
+  await expect(page.locator(".caixa-aceita")).toBeVisible();
+  await expect(page.locator(".caixa-recusa")).toBeVisible();
+
+  const painel = page.locator(".hero-painel");
+  await expect(painel).toHaveCSS("min-height", "600px");
+  await expect(painel).toHaveCSS("padding-top", "24px");
+});
+
+test("home CTA menu mobile 390", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.locator("header button[aria-controls]").click();
+  const cta = page.locator("#menu-principal a.nav-cta");
+  await expect(cta).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(cta).toHaveCSS("background-color", "rgb(211, 80, 19)");
+  await expect(cta).toHaveCSS("font-size", "19px");
+  await expect(page.locator(".hero-home h1")).toHaveCSS("font-size", "38px");
+  const painel = page.locator(".hero-painel");
+  const h = await painel.evaluate((el) => el.getBoundingClientRect().height);
+  expect(h).toBeGreaterThanOrEqual(378);
+  expect(h).toBeLessThanOrEqual(382);
+});
+
+test("hero H1 tablet 768", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("/");
+  await expect(page.locator(".hero-home h1")).toHaveCSS("font-size", "56px");
+});
+
+test("catalogo como comprar e grade 1440", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/catalogo");
+  const box = await page.locator(".como-comprar").boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.width).toBeGreaterThan(1100);
+  expect(box!.x).toBeLessThan(120);
+
+  const vw = await page.evaluate(() => document.documentElement.clientWidth);
+  const cards = page.locator(".livro-card");
+  const n = await cards.count();
+  for (let i = 0; i < n; i++) {
+    const right = await cards
+      .nth(i)
+      .evaluate((el) => el.getBoundingClientRect().right);
+    expect(right).toBeLessThanOrEqual(vw + 1);
+  }
+
+  for (const rotulo of ["Gênero", "Estado", "Preço", "Disponibilidade"]) {
+    await expect(page.getByText(rotulo, { exact: true })).toBeVisible();
+  }
+
+  const results = await new AxeBuilder({ page }).analyze();
+  const heading = results.violations.filter((v) => v.id === "heading-order");
+  expect(heading).toEqual([]);
+});
+
+test("numeral passo doar-livros viewports", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/doar-livros");
+  await expect(page.locator(".num-passo").first()).toHaveCSS(
+    "font-size",
+    "34px",
+  );
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/doar-livros");
+  await expect(page.locator(".num-passo").first()).toHaveCSS(
+    "font-size",
+    "64px",
+  );
+});
+
+test("pix payload visível e clipboard 1440", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/doar");
+  await expect(page.locator("#payload-pix")).toBeVisible();
+  await expect(page.locator("#payload-pix")).toHaveValue(VETOR_PIX);
+  await page.getByRole("button", { name: "Copiar código PIX" }).click();
+  const clip = await page.evaluate(() => navigator.clipboard.readText());
+  expect(clip).toBe(VETOR_PIX);
+  await expect(page.locator(".copiar-rotulo")).toHaveText("Copiado!");
+});
+
+test("login vazio e admin h1 1440", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/admin/login");
+  await expect(page.locator(".pagina-login h1")).toHaveCSS("font-size", "44px");
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page.getByText("Preencha e-mail e senha.")).toBeVisible();
+  await expect(page.locator("#email")).toHaveCSS(
+    "border-top-color",
+    "rgb(161, 60, 13)",
+  );
+});
+
+test("detalhe cão sem foto 1440", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/caes/rex-e2e00001");
+  const ph = page.locator(".foto-placeholder");
+  await expect(ph).toContainText("foto do cão");
+  await expect(ph).toHaveCSS("background-color", "rgb(242, 220, 181)");
+  const h = await ph.evaluate((el) => el.getBoundingClientRect().height);
+  expect(h).toBeGreaterThan(200);
+  await expect(page.locator(".detalhe-cao h1")).toHaveCSS("font-size", "52px");
+});
+
+test("admin excluir e h1 painel 1440", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/admin/login");
+  await page.locator("#email").fill(EMAIL_ADMIN);
+  await page.locator("#senha").fill(SENHA_ADMIN);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.waitForURL("**/admin");
+  await expect(page.locator(".admin-corpo h1")).toHaveCSS("font-size", "44px");
+  await page.goto("/admin/caes/c1");
+  await expect(page.getByRole("link", { name: "Excluir" })).toHaveClass(
+    /btn-perigo/,
+  );
 });

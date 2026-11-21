@@ -15,7 +15,8 @@ test("pix vetor e svg", async ({ page }) => {
   });
 
   await page.goto("/doar");
-  await expect(page.locator("#payload-pix")).toHaveText(VETOR);
+  await expect(page.locator("#payload-pix")).toBeVisible();
+  await expect(page.locator("#payload-pix")).toHaveValue(VETOR);
   expect(VETOR).not.toMatch(/54\d{2}/);
 
   const img = page.getByRole("img", { name: "QR Code PIX da doação" });
