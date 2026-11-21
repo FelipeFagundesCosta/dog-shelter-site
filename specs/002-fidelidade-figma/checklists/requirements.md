@@ -33,3 +33,4 @@
 
 - Validação em 2026-11-20. As cinco clarificações da sessão estão integradas (indicadores, texto de doação, valor do cão, estados e atalho, PIX no celular). Nomes de parâmetro de endereço (`q`, `preco_min`, `ordem`) permanecem porque são o contrato já visível na barra de endereços, não uma escolha de implementação.
 - Itens de stack, arquivos e testes nomeados ficam no plano, não nesta spec.
+- Revalidação CQ-004 no mesmo dia: as cinco decisões residuais estão na sessão de clarificações e em FR-007, FR-023 e FR-036 a FR-040. Nenhum marcador de clarificação em aberto. Hex das duas capas laranja aparece porque é a cor que a pessoa vê, não uma escolha de biblioteca.
