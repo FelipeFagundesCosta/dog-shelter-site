@@ -1,5 +1,7 @@
 # Tasks: Fidelidade estrita ao pôster vintage
 
+> Emenda 2026-11-21 (`004-ajustes-visuais-adocao`): as tasks `[X]` abaixo são histórico. Onde citam o indicador "castrações pagas", o contrato vigente passou a ser "animais para adoção". Não refazer estas tasks.
+
 **Input**: Design documents from `/specs/002-fidelidade-figma/`
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md

@@ -103,6 +103,7 @@ Alternativa da capa, quando não houver imagem: o título, num bloco visual. Nã
 | custeado | 1–2000. O que a renda pagou |
 | foto_chave | chave R2 ou NULL. Alt: `Foto de {nome}` |
 | publicado | 0 ou 1 |
+| disponivel_para_adocao | 0 ou 1, padrão 0. Emenda 2026-11-21: a coluna entra na migração `0003`, não nas migrações já aplicadas. Só o cão publicado com o valor 1 entra na conta "animais para adoção" e mostra a etiqueta. |
 | ordem | inteiro, menor primeiro; empate por nome |
 | criado_em, atualizado_em | ISO UTC |
 

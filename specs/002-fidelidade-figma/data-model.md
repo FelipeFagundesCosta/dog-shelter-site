@@ -49,17 +49,19 @@ Não são colunas. Calculados em toda renderização da home.
 | livros vendidos | `COUNT(*)` de `livros` com `status = 'vendido'` | inteiro |
 | arrecadados | `COALESCE(SUM(preco_centavos), 0)` desses mesmos livros | `centavosParaReais` |
 | animais atendidos | `COUNT(*)` de `caes` com `publicado = 1` | inteiro |
-| castrações pagas | `COUNT(*)` de `transparencia_itens` com `categoria = 'castracao'` | inteiro |
+| animais para adoção | `COUNT(*)` de `caes` com `publicado = 1` e `disponivel_para_adocao = 1` | inteiro |
+
+Emenda 2026-11-21 (`004-ajustes-visuais-adocao`): a linha antiga "castrações pagas" (`COUNT(*)` de `transparencia_itens` com `categoria = 'castracao'`) não alimenta mais a home. A categoria `castracao` continua no lançamento de transparência. A coluna `disponivel_para_adocao` entra só na migração `0003`, com padrão 0.
 
 Inclui livro vendido mesmo se `publicado = 0` (a venda não deixa de contar porque o anúncio saiu). Não inclui reservado.
 
 Conferência do seed de exemplo (`scripts/seed-exemplo.sql`), não do seed da suíte:
 
 - vendidos: 1 (O Guarani, 2100 centavos → R$ 21,00)
-- animais: 3 (Mel, Thor, Luna; Bidu está oculto)
-- castrações: 2
+- animais atendidos: 3 (Mel, Thor, Luna; Bidu está oculto)
+- animais para adoção: 1 (só Mel; Bidu está oculto mesmo com a marca ligada)
 
-A suíte e2e não tem livro vendido: os dois primeiros indicadores são 0 e R$ 0,00; há 1 cão publicado e 1 lançamento de castração.
+A suíte e2e não tem livro vendido: os dois primeiros indicadores são 0 e R$ 0,00; há 1 cão publicado (Rex, com a marca ligada) e portanto 1 animal para adoção. O lançamento de castração da suíte continua na transparência e não entra mais na faixa.
 
 ## Estante da home
 

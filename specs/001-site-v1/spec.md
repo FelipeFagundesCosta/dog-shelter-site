@@ -28,6 +28,10 @@ Emenda aprovada pelo Felipe (CQ-005). O detalhe novo está em `specs/003-login-c
 - Q: Como fica a recusa de quem não pode entrar? → A: Prova inválida ou ausente mostra sempre "Não foi possível confirmar o seu acesso." Prova válida de e-mail inativo ou desconhecido mostra sempre "Esta conta Google não está autorizada a usar o painel." (FR-023, FR-026, SC-007).
 - Q: O que acontece com o último membro e com o histórico? → A: Continua proibido desativar ou remover o último ativo. A autoria no histórico é o e-mail da conta Google. O aviso de privacidade passa a citar esse login (FR-027, FR-029, FR-030, FR-031, SC-008).
 
+Emenda da feature `004-ajustes-visuais-adocao`, no mesmo dia, sem reabrir o acesso:
+
+- Q: O modelo do cão ganha algum dado novo? → A: Sim. A marca "disponível para adoção", desligada por padrão. A etiqueta pública e o quarto número da home usam só cães publicados com a marca ligada. A categoria de gasto Castração e a frase de financiamento (alimentação, castração, medicamentos e cuidados) permanecem (FR-002, FR-041).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Conhecer o sebo e falar com a equipe (Priority: P1)
@@ -241,11 +245,12 @@ Quem já entrou no painel atualiza contato, horário, PIX e textos de doação; 
 - **FR-038**: A última gravação confirmada de um mesmo registro prevalece quando duas pessoas editam ao mesmo tempo.
 - **FR-039**: Gênero é um texto curto escolhido pela equipe. O filtro de gênero lista os gêneros já usados em livros publicados, mais a opção de ver todos.
 - **FR-040**: Endereço e horário são texto livre editável. A chave PIX deve ser coerente com o tipo escolhido (CPF, e-mail, telefone ou chave aleatória) antes de ser salva.
+- **FR-041**: Emenda 2026-11-21. Cada cão tem a marca "disponível para adoção", desligada por padrão, editável no mesmo formulário de "Publicado". A etiqueta pública "Disponível para adoção" só aparece no cartão e na ficha quando o cão está publicado e com a marca ligada. O quarto número da home passa a ser "animais para adoção" e conta só esses cães. "Animais atendidos" continua sendo todos os publicados. A frase de que a venda financia alimentação, castração, medicamentos e cuidados (FR-002) e a categoria de gasto Castração não mudam. A expressão "castrações pagas" não é usada.
 
 ### Key Entities *(include if feature involves data)*
 
 - **Livro**: exemplar à venda. Atributos: código único, título, autor, gênero, conservação, preço, status de venda, visibilidade (publicado ou oculto), capa, datas de criação e atualização. Um código nunca volta a ser usado.
-- **Cão ajudado**: relato público de um animal. Atributos: nome, história, o que foi custeado, foto, visibilidade, ordem de exibição.
+- **Cão ajudado**: relato público de um animal. Atributos: nome, história, o que foi custeado, foto, visibilidade, ordem de exibição e, desde 2026-11-21, a marca "disponível para adoção" (desligada por padrão).
 - **Lançamento de transparência**: um destino de dinheiro dentro de um mês. Atributos: ano, mês, categoria, descrição, valor. O total do mês é a soma dos lançamentos.
 - **Membro da equipe**: quem acessa o painel. Atributos: nome, e-mail único da conta Google, ativo ou inativo. Não há senha. Só e-mail e nome são dados pessoais. Emenda 2026-11-21: senha irreversível e senha temporária pendente saíram.
 - **Prova de acesso**: reconhecimento, a cada visita, feito pelo Cloudflare Access. O site não guarda sessão. Emenda 2026-11-21: a entidade Sessão deixou de existir.
