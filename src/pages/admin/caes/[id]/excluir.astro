@@ -4,7 +4,7 @@ import { csrfDoForm } from "../../../../lib/admin/csrf-post";
 import { excluirCao } from "../../../../lib/caes";
 
 const id = Astro.params.id ?? "";
-const csrf = Astro.locals.sessao!.csrfToken;
+const csrf = Astro.locals.csrf!;
 
 if (Astro.request.method === "POST") {
   const form = await Astro.request.formData();
@@ -14,7 +14,7 @@ if (Astro.request.method === "POST") {
   );
   if (bloqueio) return bloqueio;
   if (form.get("confirmar")?.toString() === "sim") {
-    await excluirCao(Astro.locals.runtime.env.DB, id, Astro.locals.sessao!.adminId, Astro.locals.sessao!.adminEmail);
+    await excluirCao(Astro.locals.runtime.env.DB, id, Astro.locals.admin!.id, Astro.locals.admin!.email);
     return Astro.redirect("/admin/caes", 303);
   }
 }

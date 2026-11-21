@@ -84,7 +84,8 @@ h1 {
     line-height: 1;
   }
   .admin-corpo h1,
-  .pagina-login h1 {
+  .pagina-login h1,
+  .pagina-acesso h1 {
     font-size: 2.75rem;
     line-height: 1.05;
   }

@@ -3,18 +3,16 @@
 /// <reference path="../.astro/types.d.ts" />
 
 type AppEnv = Cloudflare.Env & {
-  PASSWORD_PEPPER: string;
+  ACCESS_TEAM_DOMAIN?: string;
+  ACCESS_AUD?: string;
+  ACCESS_DEV_BYPASS_EMAIL?: string;
 };
 
 type Runtime = import("@astrojs/cloudflare").Runtime<AppEnv>;
 
 declare namespace App {
   interface Locals extends Runtime {
-    sessao?: {
-      adminId: string;
-      adminEmail: string;
-      csrfToken: string;
-      trocaObrigatoria: boolean;
-    };
+    admin?: { id: string; email: string; nome: string };
+    csrf?: string;
   }
 }

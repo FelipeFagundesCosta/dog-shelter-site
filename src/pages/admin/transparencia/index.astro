@@ -7,7 +7,7 @@ import { stmtAuditoria } from "../../../lib/auditoria";
 import { agoraIso } from "../../../lib/db";
 
 const db = Astro.locals.runtime.env.DB;
-const csrf = Astro.locals.sessao!.csrfToken;
+const csrf = Astro.locals.csrf!;
 if (Astro.request.method === "POST" && !Astro.url.pathname.includes("/excluir")) {
   const form = await Astro.request.formData();
   const bloqueio = await csrfDoForm(
@@ -34,8 +34,8 @@ if (Astro.request.method === "POST" && !Astro.url.pathname.includes("/excluir"))
         .bind(id, ano, mes, categoria, descricao, valor, agora, agora),
       stmtAuditoria(
         db,
-        Astro.locals.sessao!.adminId,
-        Astro.locals.sessao!.adminEmail,
+        Astro.locals.admin!.id,
+        Astro.locals.admin!.email,
         "criar",
         "transparencia",
         id,

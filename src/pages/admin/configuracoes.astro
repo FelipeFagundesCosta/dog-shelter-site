@@ -7,7 +7,7 @@ import { stmtAuditoria } from "../../lib/auditoria";
 import { removerAcentoAscii, removerAcentoCidade } from "../../lib/pix";
 
 const db = Astro.locals.runtime.env.DB;
-const csrf = Astro.locals.sessao!.csrfToken;
+const csrf = Astro.locals.csrf!;
 const s = await lerSettings(db);
 let erros: string[] = [];
 
@@ -72,8 +72,8 @@ if (Astro.request.method === "POST") {
         ),
       stmtAuditoria(
         db,
-        Astro.locals.sessao!.adminId,
-        Astro.locals.sessao!.adminEmail,
+        Astro.locals.admin!.id,
+        Astro.locals.admin!.email,
         "editar",
         "settings",
         "1",

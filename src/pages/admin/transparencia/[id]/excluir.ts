@@ -3,10 +3,11 @@ import { csrfValido } from "../../../../lib/auth/csrf";
 import { stmtAuditoria } from "../../../../lib/auditoria";
 
 export const POST: APIRoute = async (context) => {
-  const sessao = context.locals.sessao;
-  if (!sessao) return new Response("Forbidden", { status: 403 });
+  const admin = context.locals.admin;
+  const csrf = context.locals.csrf;
+  if (!admin || !csrf) return new Response("Forbidden", { status: 403 });
   const form = await context.request.formData();
-  if (!csrfValido(sessao.csrfToken, form.get("csrf")?.toString())) {
+  if (!csrfValido(csrf, form.get("csrf")?.toString())) {
     return new Response("Forbidden", { status: 403 });
   }
   if (form.get("confirmar")?.toString() !== "sim") {
@@ -18,8 +19,8 @@ export const POST: APIRoute = async (context) => {
     db.prepare("DELETE FROM transparencia_itens WHERE id = ?1").bind(id),
     stmtAuditoria(
       db,
-      sessao.adminId,
-      sessao.adminEmail,
+      admin.id,
+      admin.email,
       "excluir",
       "transparencia",
       id,

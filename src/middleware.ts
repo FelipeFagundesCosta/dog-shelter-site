@@ -1,11 +1,12 @@
 import { defineMiddleware } from "astro:middleware";
 import { deveCachear } from "./lib/cache";
 import {
-  hashIdSessao,
-  novaExpiracao,
-  precisaRenovar,
-} from "./lib/auth/session";
-import { agoraIso } from "./lib/db";
+  avaliarMembro,
+  carregarAdminPorEmail,
+  provaParaEmail,
+  respostaRecusa,
+} from "./lib/auth/acesso";
+import { COOKIE_CSRF, cookieCsrf, novoCsrf } from "./lib/auth/csrf";
 
 function csp(env: AppEnv): string {
   const r2 = env.R2_PUBLIC_BASE_URL?.replace(/\/$/, "") ?? "";
@@ -37,79 +38,87 @@ function cabecalhosSeguranca(env: AppEnv): HeadersInit {
   return h;
 }
 
-async function carregarSessao(
-  locals: App.Locals,
-  cookieId: string | undefined,
-) {
-  if (!cookieId) return;
-  const db = locals.runtime.env.DB;
-  const idHash = await hashIdSessao(cookieId);
-  const row = await db
-    .prepare(
-      `SELECT s.csrf_token, s.expira_em, s.ultimo_toque_em, s.admin_id,
-              a.email, a.troca_obrigatoria, a.ativo
-       FROM sessoes s
-       INNER JOIN admins a ON a.id = s.admin_id
-       WHERE s.id_hash = ?1`,
-    )
-    .bind(idHash)
-    .first<{
-      csrf_token: string;
-      expira_em: string;
-      ultimo_toque_em: string;
-      admin_id: string;
-      email: string;
-      troca_obrigatoria: number;
-      ativo: number;
-    }>();
-  if (!row || row.ativo !== 1) return;
-  if (new Date(row.expira_em) <= new Date()) {
-    await db
-      .prepare("DELETE FROM sessoes WHERE id_hash = ?1")
-      .bind(idHash)
-      .run();
-    return;
+function aplicarCabecalhos(res: Response, env: AppEnv): Response {
+  const headers = new Headers(res.headers);
+  for (const [k, v] of Object.entries(cabecalhosSeguranca(env))) {
+    headers.set(k, v);
   }
-  if (precisaRenovar(row.ultimo_toque_em)) {
-    const exp = novaExpiracao();
-    await db
-      .prepare(
-        "UPDATE sessoes SET expira_em = ?1, ultimo_toque_em = ?2 WHERE id_hash = ?3",
-      )
-      .bind(exp, agoraIso(), idHash)
-      .run();
+  headers.set("Cache-Control", "no-store");
+  return new Response(res.body, {
+    status: res.status,
+    statusText: res.statusText,
+    headers,
+  });
+}
+
+async function buscarCertificados(
+  url: string,
+): Promise<{ keys: JsonWebKey[] } | null> {
+  const resp = await fetch(url, { cf: { cacheTtl: 0 } } as RequestInit);
+  if (!resp.ok) return null;
+  try {
+    return (await resp.json()) as { keys: JsonWebKey[] };
+  } catch {
+    return null;
   }
-  locals.sessao = {
-    adminId: row.admin_id,
-    adminEmail: row.email,
-    csrfToken: row.csrf_token,
-    trocaObrigatoria: row.troca_obrigatoria === 1,
-  };
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { locals, url, request, cookies } = context;
   const caminho = url.pathname;
-  const env = locals.runtime.env;
-  const sessaoId =
-    cookies.get("__Host-cq_session")?.value ?? cookies.get("cq_session")?.value;
+  const env = locals.runtime.env as AppEnv;
 
-  await carregarSessao(locals, sessaoId);
+  if (caminho.startsWith("/admin")) {
+    const ignorar = request.headers.get("x-cq-ignorar-bypass");
+    const agoraMs = Date.now();
+    const agoraSeg = Math.floor(agoraMs / 1000);
 
-  const admin = caminho.startsWith("/admin");
-  const login = caminho === "/admin/login";
+    const prova = await provaParaEmail(
+      env.AMBIENTE,
+      ignorar,
+      env.ACCESS_DEV_BYPASS_EMAIL,
+      request.headers.get("Cf-Access-Jwt-Assertion"),
+      {
+        teamDomain: env.ACCESS_TEAM_DOMAIN ?? "",
+        aud: env.ACCESS_AUD ?? "",
+        agoraSeg,
+      },
+      buscarCertificados,
+      agoraMs,
+    );
 
-  if (admin && !login) {
-    if (!locals.sessao) {
-      return context.redirect("/admin/login", 303);
+    const email = prova.ok ? prova.email : null;
+    const linha = email ? await carregarAdminPorEmail(env.DB, email) : null;
+    const membro = avaliarMembro(prova, linha);
+
+    if (membro.tipo === "recusa") {
+      return aplicarCabecalhos(respostaRecusa(membro.motivo), env);
     }
-    if (
-      locals.sessao.trocaObrigatoria &&
-      caminho !== "/admin/senha" &&
-      caminho !== "/admin/logout"
-    ) {
-      return context.redirect("/admin/senha", 303);
+
+    let csrf = cookies.get(COOKIE_CSRF)?.value ?? "";
+    if (!csrf) csrf = novoCsrf();
+
+    locals.admin = {
+      id: linha!.id,
+      email: linha!.email,
+      nome: linha!.nome,
+    };
+    locals.csrf = csrf;
+
+    const response = await next();
+    const headers = new Headers(response.headers);
+    for (const [k, v] of Object.entries(cabecalhosSeguranca(env))) {
+      headers.set(k, v);
     }
+    headers.set("Cache-Control", "no-store");
+    if (!cookies.get(COOKIE_CSRF)?.value) {
+      headers.append("Set-Cookie", cookieCsrf(csrf));
+    }
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
   }
 
   const response = await next();
@@ -118,9 +127,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     headers.set(k, v);
   }
 
-  if (admin) {
-    headers.set("Cache-Control", "no-store");
-  } else if (
+  if (
     deveCachear(
       env.AMBIENTE,
       request.method,
@@ -133,7 +140,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     const cache = (caches as CacheStorage & { default: Cache }).default;
     const clone = response.clone();
     context.locals.runtime.ctx.waitUntil(cache.put(request, clone));
-  } else if (!admin) {
+  } else {
     headers.set("Cache-Control", "no-store");
   }
 

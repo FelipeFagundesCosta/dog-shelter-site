@@ -4,7 +4,7 @@ import { csrfDoForm } from "../../../lib/admin/csrf-post";
 import { criarCao } from "../../../lib/caes";
 import { validarImagem, gravarMidia } from "../../../lib/midia";
 
-const csrf = Astro.locals.sessao!.csrfToken;
+const csrf = Astro.locals.csrf!;
 let erros: string[] = [];
 
 if (Astro.request.method === "POST") {
@@ -33,8 +33,8 @@ if (Astro.request.method === "POST") {
     await criarCao(
       Astro.locals.runtime.env.DB,
       { nome, historia, custeado, foto_chave, publicado, ordem },
-      Astro.locals.sessao!.adminId,
-      Astro.locals.sessao!.adminEmail,
+      Astro.locals.admin!.id,
+      Astro.locals.admin!.email,
     );
     return Astro.redirect("/admin/caes", 303);
   }

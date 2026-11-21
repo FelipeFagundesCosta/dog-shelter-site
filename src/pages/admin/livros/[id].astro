@@ -14,7 +14,7 @@ const livro = await db
 if (!livro) return Astro.rewrite(new URL("/404", Astro.url));
 
 let erros: string[] = [];
-const csrf = Astro.locals.sessao!.csrfToken;
+const csrf = Astro.locals.csrf!;
 
 if (Astro.request.method === "POST") {
   const form = await Astro.request.formData();
@@ -55,8 +55,8 @@ if (Astro.request.method === "POST") {
       db,
       id,
       { titulo, autor, genero, conservacao, preco_centavos: preco, status, publicado, capa_chave },
-      Astro.locals.sessao!.adminId,
-      Astro.locals.sessao!.adminEmail,
+      Astro.locals.admin!.id,
+      Astro.locals.admin!.email,
     );
     return Astro.redirect(`/admin/livros/${id}`, 303);
   }

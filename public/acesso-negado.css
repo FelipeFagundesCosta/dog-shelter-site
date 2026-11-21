@@ -1,0 +1,93 @@
+:root {
+  --creme: #f9e9c8;
+  --creme-claro: #fbf3e2;
+  --marinho: #0f2a48;
+  --pessego: #f8ce99;
+  --fonte-titulo: "Lilita One", cursive;
+  --fonte-corpo: "Alegreya", serif;
+  --fonte-ui: "Nunito", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--fonte-corpo);
+  color: var(--marinho);
+  background: var(--creme);
+}
+
+.pagina-acesso,
+.pagina-login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: var(--creme);
+}
+
+.acesso-cartao,
+.login-cartao {
+  width: 100%;
+  max-width: 400px;
+  border: 2px solid var(--marinho);
+  border-radius: 24px;
+  padding: 2rem;
+  background: var(--creme-claro);
+  text-align: center;
+}
+
+.acesso-cartao img,
+.login-cartao img {
+  border-radius: 50%;
+}
+
+h1 {
+  font-family: var(--fonte-titulo);
+  text-transform: uppercase;
+  font-size: 2rem;
+  line-height: 1.05;
+  margin: 1rem 0;
+}
+
+@media (min-width: 1200px) {
+  .pagina-acesso h1,
+  .pagina-login h1 {
+    font-size: 2.75rem;
+  }
+}
+
+.acesso-cartao p,
+.login-cartao p {
+  font-family: var(--fonte-corpo);
+  color: var(--marinho);
+  margin: 0 0 1.25rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.6rem 1.25rem;
+  border-radius: 999px;
+  font-family: var(--fonte-ui);
+  font-weight: 800;
+  text-decoration: none;
+  border: 2px solid transparent;
+}
+
+.btn-fantasma {
+  border-color: var(--marinho);
+  color: var(--marinho);
+  background: transparent;
+}
+
+.btn-bloco {
+  width: 100%;
+}

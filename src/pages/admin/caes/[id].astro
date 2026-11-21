@@ -8,7 +8,7 @@ const id = Astro.params.id ?? "";
 const db = Astro.locals.runtime.env.DB;
 const cao = await db.prepare("SELECT * FROM caes WHERE id = ?1").bind(id).first<Record<string, unknown>>();
 if (!cao) return Astro.rewrite(new URL("/404", Astro.url));
-const csrf = Astro.locals.sessao!.csrfToken;
+const csrf = Astro.locals.csrf!;
 
 if (Astro.request.method === "POST") {
   const form = await Astro.request.formData();
@@ -37,8 +37,8 @@ if (Astro.request.method === "POST") {
       publicado: form.get("publicado") === "1" ? 1 : 0,
       foto_chave: foto,
     },
-    Astro.locals.sessao!.adminId,
-    Astro.locals.sessao!.adminEmail,
+    Astro.locals.admin!.id,
+    Astro.locals.admin!.email,
   );
   return Astro.redirect(`/admin/caes/${id}`, 303);
 }
