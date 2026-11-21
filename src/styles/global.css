@@ -558,6 +558,12 @@ label {
   }
 }
 
+@media (min-width: 768px) and (max-width: 1023px) {
+  .barra-nav {
+    padding-inline: 40px;
+  }
+}
+
 .marca {
   display: flex;
   align-items: center;
@@ -1304,8 +1310,10 @@ label {
   }
   .hero-painel img {
     max-height: none;
-    width: auto;
+    width: 430px;
     height: auto;
+    aspect-ratio: 430 / 548;
+    max-width: 100%;
   }
 }
 
@@ -1383,6 +1391,11 @@ label {
     grid-template-columns: repeat(4, 1fr);
     gap: 40px;
   }
+  .pagina-estante .grade-livros .livro-card {
+    width: 100%;
+    max-width: 282px;
+    justify-self: start;
+  }
 }
 
 @media (min-width: 768px) {
@@ -1404,13 +1417,22 @@ label {
 }
 
 .ficha-capa.capa-poster .capa-titulo {
+  font-family: var(--fonte-titulo);
   font-size: 1.875rem;
+  font-weight: 400;
   line-height: 0.95;
+  text-transform: uppercase;
 }
 
 .ficha-capa.capa-poster .capa-autor {
   font-size: 0.9375rem;
   font-weight: 400;
+}
+
+.capa-poster.capa-idx-1 .capa-autor,
+.capa-poster.capa-idx-7 .capa-autor {
+  font-size: 19px;
+  font-weight: 700;
 }
 
 .ficha-capa,
@@ -1446,6 +1468,21 @@ img.ficha-capa {
     width: 72px;
     height: 104px;
     aspect-ratio: auto;
+  }
+  .grade-livros .livro-card .capa-poster {
+    padding: 8px;
+    overflow: hidden;
+    justify-content: flex-end;
+  }
+  .grade-livros .livro-card .capa-poster .capa-titulo {
+    font-family: var(--fonte-titulo);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+  .grade-livros .livro-card .capa-poster .capa-autor {
+    display: none;
   }
   .grade-livros .livro-card .corpo-linha,
   .grade-livros .livro-card > div:last-child {
