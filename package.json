@@ -7,11 +7,11 @@
     "node": ">=20.19.0"
   },
   "scripts": {
-    "dev": "wrangler types && astro dev",
+    "dev": "node scripts/gerar-tipos.mjs && astro dev",
     "build": "astro build",
     "preview": "wrangler dev --persist-to .wrangler/state --port 4321",
     "lint": "eslint . --max-warnings 0 && prettier --check .",
-    "typecheck": "wrangler types && astro check",
+    "typecheck": "node scripts/gerar-tipos.mjs && astro check",
     "test": "vitest run",
     "test:e2e": "playwright test && node scripts/lighthouse.mjs",
     "test:lighthouse": "node scripts/lighthouse.mjs",
