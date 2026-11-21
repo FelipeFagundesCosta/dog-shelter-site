@@ -61,6 +61,15 @@ Com `npm run dev:local` (seed de exemplo) e o Chromium:
 
 A suíte `npm run test:e2e` cobre o mesmo com o seed e2e (`/catalogo/CQ-0002` é a capa laranja sem foto). Lighthouse das três rotas permanece ≥ 0,90.
 
+## CQ-004 ciclo 2 — o que o ciclo 1 ainda reprovou
+
+1. Em 768 px, `.megafone-box .marca-texto.grito` a 24 px, peso 400, `#B8460F` sobre `#F8CE99`. Em 390 px continua 22 px (desvio 2, o axe pode marcar `serious`). Em 1440 px continua 40 px.
+2. Em 390 px o título da linha continua 12 px creme dentro da capa 72×104. Axe `serious` nesse título sobre `#5E7A5A`, `#D35013` e `#B8460F` é o desvio aceito 6 e não reprova. Em 768 e 1440 o título da capa volta a 30 px e não está isento.
+3. `.estante-cabecalho` em `/catalogo`: `padding-top` 48 px, `padding-bottom` 32 px, `padding-left` 20 / 40 / 96 px em 390 / 768 / 1440. O corpo da estante não perde o recuo.
+4. `.paginacao-circulos .atual` a 16 px, círculo 44 px.
+
+O botão "Reservar" com a letra da página em 200% fica de fora. Não se mexe em `overflow-x` de `html` nem de `body`.
+
 ## O que não precisa migrar
 
 Nenhum SQL novo. Se quiser ver três cartões de passo na home de desenvolvimento, o seed de exemplo pode ganhar quebras de linha em `doacao_passos`, `doacao_aceitos` e `doacao_recusados`. O seed `scripts/seed-e2e.sql` fica com uma linha cada.

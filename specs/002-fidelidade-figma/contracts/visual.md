@@ -69,3 +69,16 @@ Seletores e valores computados. Tolerância de 1 px na caixa. Fonte: `plan.md`, 
 - 768 px, `.barra-nav` e o miolo da página: `padding-left` 40px. Abaixo de 768 px, 20px. De 1024 px em diante, a barra fica em 96px.
 - 1440 px, `/catalogo` `.livro-card`: largura 282. `.grade-livros.home-quatro .livro-card` na home também 282. Vão da estante 31px. Filtro 260px.
 - `/admin/login`: `meta[name=description]` com "Acesso da equipe ao painel do Cão Quixote."; `meta[property="og:title"]` com "Entrar — Painel Cão Quixote"; `meta[name=robots]` contém `noindex`.
+
+## Medidas CQ-004 ciclo 2
+
+Fonte: `plan.md`, seção "Correção CQ-004 ciclo 2". Tolerância de 1 px na caixa. O título de 12 px não muda.
+
+| Onde | Seletor | Esperado |
+| --- | --- | --- |
+| 768–1199, home | `.megafone-box .marca-texto.grito` | `font-size` 24px, `font-weight` 400, cor `rgb(184, 70, 15)`, fundo `rgb(248, 206, 153)` |
+| abaixo de 768, home | o mesmo | `font-size` 22px (desvio aceito 2; o axe pode marcar `serious`) |
+| ≥1200, home | o mesmo | `font-size` 40px |
+| 390, 768 e 1440, `/catalogo` | `.estante-cabecalho` | `padding-top` 48px, `padding-bottom` 32px; `padding-left` 20px / 40px / 96px |
+| 1440, `/catalogo` | `.paginacao-circulos .atual` | `font-size` 16px, `font-weight` 800, 44×44 |
+| 390, home e `/catalogo` | `.livro-card .capa-poster .capa-titulo` | continua 12px Lilita, creme. Axe `serious` em `.capa-idx-1`, `.capa-idx-2` e `.capa-idx-7` é o desvio aceito 6 e não reprova |
