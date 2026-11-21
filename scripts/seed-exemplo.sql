@@ -64,6 +64,8 @@ INSERT INTO caes (id, slug, nome, historia, custeado, publicado, ordem, criado_e
 ('ex-c3', 'luna-exemplo03', 'Luna (exemplo)', 'Chegou filhote (exemplo)', 'Ração e vermífugo (exemplo)', 1, 3, '2025-02-01T00:00:00Z', '2025-02-01T00:00:00Z'),
 ('ex-c4', 'bidu-exemplo04', 'Bidu (exemplo)', 'Ainda em adaptação (exemplo)', 'Consulta (exemplo)', 0, 4, '2025-03-01T00:00:00Z', '2025-03-01T00:00:00Z');
 
+UPDATE caes SET disponivel_para_adocao = 1 WHERE id IN ('ex-c1', 'ex-c4');
+
 INSERT INTO transparencia_itens (id, ano, mes, categoria, descricao, valor_centavos, criado_em, atualizado_em) VALUES
 ('ex-t01', 2025, 9, 'alimentacao', 'Ração do mês (exemplo)', 18000, '2025-09-02T00:00:00Z', '2025-09-02T00:00:00Z'),
 ('ex-t02', 2025, 9, 'castracao', 'Mutirão (exemplo)', 25000, '2025-09-08T00:00:00Z', '2025-09-08T00:00:00Z'),

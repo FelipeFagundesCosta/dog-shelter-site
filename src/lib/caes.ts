@@ -16,8 +16,13 @@ export type DadosCao = {
   custeado: string;
   foto_chave: string | null;
   publicado: number;
+  disponivel_para_adocao: number;
   ordem: number;
 };
+
+function marcaAdocao(valor: number): number {
+  return valor === 1 ? 1 : 0;
+}
 
 export async function criarCao(
   db: D1Database,
@@ -31,8 +36,8 @@ export async function criarCao(
   const stmts = [
     db
       .prepare(
-        `INSERT INTO caes (id, slug, nome, historia, custeado, foto_chave, publicado, ordem, criado_em, atualizado_em)
-         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)`,
+        `INSERT INTO caes (id, slug, nome, historia, custeado, foto_chave, publicado, disponivel_para_adocao, ordem, criado_em, atualizado_em)
+         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)`,
       )
       .bind(
         id,
@@ -42,6 +47,7 @@ export async function criarCao(
         dados.custeado,
         dados.foto_chave,
         dados.publicado,
+        marcaAdocao(dados.disponivel_para_adocao),
         dados.ordem,
         agora,
         agora,
@@ -72,7 +78,7 @@ export async function atualizarCao(
   const stmts = [
     db
       .prepare(
-        `UPDATE caes SET slug=?2, nome=?3, historia=?4, custeado=?5, foto_chave=?6, publicado=?7, ordem=?8, atualizado_em=?9
+        `UPDATE caes SET slug=?2, nome=?3, historia=?4, custeado=?5, foto_chave=?6, publicado=?7, disponivel_para_adocao=?8, ordem=?9, atualizado_em=?10
          WHERE id=?1`,
       )
       .bind(
@@ -83,6 +89,7 @@ export async function atualizarCao(
         dados.custeado,
         dados.foto_chave,
         dados.publicado,
+        marcaAdocao(dados.disponivel_para_adocao),
         dados.ordem,
         agora,
       ),
