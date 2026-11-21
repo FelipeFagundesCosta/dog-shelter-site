@@ -35,6 +35,14 @@ Decisões da CQ-004 ciclo 2, tomadas pelo analista depois do ciclo 1 reprovado (
 - Q: O cabeçalho da estante encosta na borda da viewport. O recuo de 96/40/20 px vale para ele? → A: Vale. O atalho `padding` que zera os lados sai. O respiro vertical fica 48 px no topo e 32 px na base, como o frame. O corpo da estante não muda (FR-042).
 - Q: O número do círculo da paginação a 17 px volta para 16 px neste ciclo? → A: Sim. É o tamanho já escrito na referência. O círculo continua 44 px (FR-043).
 
+### Session 2026-11-21
+
+Decisões da CQ-006, tomadas pelo analista. A CQ-004-retomada esgotou os ciclos em 2026-11-21 com HEAD `b9805be`. O título da capa da linha já cabe na caixa, e o seletor de arquivo já não é o botão nativo. Restam duas divergências maiores. Cada decisão já está nos requisitos.
+
+- Q: Na página de livro novo, em 390 px, a pílula e o campo de título medem a mesma largura. «No máximo a largura do título» aceita essa igualdade? → A: Não. A pílula fica só na largura do texto «Escolher arquivo» e, nas três larguras (390, 768 e 1440), essa largura é menor que a do campo de título. Igualar os dois em 390 px continua sendo a barra esticada (FR-045).
+- Q: O texto visível «Escolher arquivo» vale só no livro novo, e os rótulos de campo também perdem a caixa-alta? → A: O texto visível da pílula é «Escolher arquivo» nas quatro páginas de envio (livro novo, edição de livro, cão novo, edição de cão) e nas três larguras. Os rótulos de campo («Capa», «Nova capa», «Foto», «Nova foto») continuam em caixa-alta (FR-044).
+- Q: O encolhimento da pílula vale para as quatro páginas? → A: Só a página de livro novo estica a pílula. As outras três já ficam na largura do texto e assim permanecem. A faixa em branco de 16 px acima da pílula, que só aparece no livro novo, sai junto: a pílula encosta como nas outras três páginas (FR-045).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Chegar e se orientar pelo pôster (Priority: P1)
@@ -129,7 +137,7 @@ Quem entra no painel vê topo marinho, navegação da equipe e formulários, tab
 2. **Given** uma sessão válida no computador, **When** a pessoa percorre o painel, **Then** o topo mostra logo, "PAINEL", o e-mail dela e "Sair", e a lateral lista Livros, Cães, Transparência, Equipe, Configurações e Histórico, com o item da página em marca-texto.
 3. **Given** a mesma sessão no celular, **When** a pessoa abre a navegação, **Then** os mesmos destinos aparecem num disclosure, e o conteúdo continua utilizável.
 4. **Given** a página Equipe, **When** a pessoa olha as ações, **Then** Criar é botão primário, Desativar é pílula de ação destrutiva, Reativar e Senha temporária são pílulas, e a senha temporária mostrada uma vez continua legível numa caixa de sucesso.
-5. **Given** qualquer formulário do painel (livros, cães, transparência, configurações, senha, exclusão), **When** a pessoa lê rótulos, campos, listas e botões, **Then** todos seguem o padrão de campo e de pílula, e a mensagem de erro usa a cor de tinta laranja com ícone. O seletor de capa ou de foto mostra «Escolher arquivo» em pílula marinho e não o botão nativo do navegador.
+5. **Given** qualquer formulário do painel (livros, cães, transparência, configurações, senha, exclusão), **When** a pessoa lê rótulos, campos, listas e botões, **Then** todos seguem o padrão de campo e de pílula, e a mensagem de erro usa a cor de tinta laranja com ícone. O seletor de capa ou de foto mostra «Escolher arquivo» em pílula marinho, na largura do texto e sem caixa-alta, e não o botão nativo do navegador.
 6. **Given** o histórico e as listas, **When** a pessoa lê a tabela, **Then** o cabeçalho é pequeno e em caixa-alta, as linhas se separam por fio, e o miolo fica num cartão claro.
 
 ---
@@ -181,6 +189,23 @@ Quem compartilha ou inspeciona a página de entrada do painel encontra uma descr
 
 ---
 
+### User Story 9 - Ler «Escolher arquivo» numa pílula da largura do texto (Priority: P1)
+
+Quem vai publicar a capa de um livro ou a foto de um cão vê uma pílula marinho com o texto «Escolher arquivo», só da largura desse texto. Na página de livro novo a pílula não vira uma barra do formulário. Os rótulos dos campos continuam em caixa-alta.
+
+**Why this priority**: O ciclo anterior tirou o botão nativo do navegador, mas a página de livro novo ainda estica a pílula nas três larguras, e nas quatro páginas o texto pintado sai em caixa-alta. As duas coisas reprovam a fidelidade.
+
+**Independent Test**: Entrar no painel e abrir livro novo, a edição de um livro, cão novo e a edição de um cão, em 390, 768 e 1440 px. O texto visível da pílula é «Escolher arquivo». No livro novo a pílula é mais estreita que o campo de título. Dá para escolher um arquivo, e o foco pelo teclado desenha o contorno marinho na pílula. «Capa», «Nova capa», «Foto» e «Nova foto» continuam em caixa-alta.
+
+**Acceptance Scenarios**:
+
+1. **Given** a página de livro novo em 1440, 768 ou 390 px, **When** a pessoa olha o controle da capa, **Then** lê «Escolher arquivo» (E maiúsculo, o resto minúsculo), numa pílula marinho só da largura desse texto, mais estreita que o campo de título, sem uma faixa em branco que a separe do rótulo como se fosse outro campo largo.
+2. **Given** a edição de um livro, o cão novo ou a edição de um cão, nas mesmas três larguras, **When** a pessoa olha o controle do arquivo, **Then** lê o mesmo «Escolher arquivo» numa pílula da largura do texto. Essas três páginas não passam a esticar a pílula.
+3. **Given** qualquer uma das quatro páginas, **When** a pessoa escolhe um arquivo ou chega ao controle pelo teclado, **Then** o arquivo entra e o foco desenha um contorno marinho de 3 px na pílula. Não aparecem «Choose File», «No file chosen» nem «Nenhum arquivo escolhido».
+4. **Given** o rótulo acima da pílula, **When** a pessoa o lê, **Then** «Capa», «Nova capa», «Foto» ou «Nova foto» continua em caixa-alta. Só a pílula perde a caixa-alta.
+
+---
+
 ### Edge Cases
 
 - Nenhum livro, nenhum cão ou nenhum mês de transparência: a seção existe, com uma frase no visual do pôster, sem número fictício e sem caixa vazia bege.
@@ -200,6 +225,9 @@ Quem compartilha ou inspeciona a página de entrada do painel encontra uma descr
 - Livro não publicado ou código inexistente: a ficha responde como página inexistente.
 - Cão não publicado: a ficha pública responde como página inexistente.
 - Cópia do PIX sem permissão do navegador: a pessoa ainda consegue selecionar o código no campo, como hoje.
+- Na página de livro novo em 390 px, a pílula com a mesma largura do campo de título ainda é falha: nessa largura o campo já ocupa o formulário inteiro, e a pílula certa continua mais estreita.
+- Nas outras três páginas de envio a pílula já está na largura do texto. Este ciclo não pode esticá-las nem devolver o botão nativo.
+- O texto gravado na página já é «Escolher arquivo». A falha é o que se lê pintado (caixa-alta) e a largura, não uma troca da frase.
 
 ## Requirements *(mandatory)*
 
@@ -232,7 +260,7 @@ Quem compartilha ou inspeciona a página de entrada do painel encontra uma descr
 - **FR-025**: A ficha do livro, a lista e a ficha do cão, como doar, PIX, contato, transparência, privacidade e a página inexistente seguem a seção 3 da referência (páginas sem mockup). Privacidade conserva o texto atual. A página inexistente conserva o status de não encontrado.
 - **FR-026**: O PIX conserva o código, o QR em endereço próprio (não embutido na página como dado enorme), a cópia anunciada e a regra de não incluir valor no payload. O botão visível é "Copiar código PIX" e, depois de copiar, "Copiado!".
 - **FR-027**: O painel inteiro (entrada, início, livros e ficha e exclusão, cães e ficha e exclusão, transparência, equipe, configurações, histórico e troca de senha) usa a marca da User Story 5. O logo do topo leva ao início do painel. "Sair" continua encerrando a sessão. Há um único título principal por página; "PAINEL" não é esse título.
-- **FR-028**: Todo botão do painel e do site público é pílula (primário laranja, marinho ou fantasma). Ação destrutiva é fantasma com borda e texto na cor de tinta laranja. Não resta botão, campo, lista ou caixa de marcação com a aparência padrão do navegador. O seletor de arquivo da capa do livro e da foto do cão (novo e edição) mostra a pílula «Escolher arquivo», Nunito extra-negrito, fundo marinho e texto branco, e não o botão nativo do navegador.
+- **FR-028**: Todo botão do painel e do site público é pílula (primário laranja, marinho ou fantasma). Ação destrutiva é fantasma com borda e texto na cor de tinta laranja. Não resta botão, campo, lista ou caixa de marcação com a aparência padrão do navegador. O seletor de arquivo da capa do livro e da foto do cão (novo e edição) mostra a pílula «Escolher arquivo», Nunito extra-negrito a 16 px, fundo marinho e texto branco, na largura do texto e sem caixa-alta, como na FR-044 e na FR-045, e não o botão nativo do navegador.
 - **FR-029**: Sucesso no painel é caixa escura com texto pêssego. Erro é texto e borda na cor de tinta laranja, com ícone. As frases de erro já existentes (senha inválida, último acesso ativo, CSRF recusado) não mudam de sentido.
 - **FR-030**: As únicas cores de texto, fundo e borda visíveis são as da referência, mais as oito cores de capa. As únicas famílias de letra são Lilita One, Alegreya e Nunito, com o peso extra-negrito da Nunito e o itálico da Alegreya disponíveis. Vale o desvio aceito da referência: rótulo branco sobre laranja em 19 px, ou laranja escuro com rótulo em 16 px; texto laranja pequeno na cor de tinta; marca-texto com laranja escuro.
 - **FR-031**: O site continua em português do Brasil, com um título principal por página, caminho para pular ao conteúdo, foco visível, rótulos nos campos e contraste no nível AA, respeitando os desvios aceitos da referência. Alvos de toque no celular têm pelo menos 44 px.
@@ -248,6 +276,8 @@ Quem compartilha ou inspeciona a página de entrada do painel encontra uma descr
 - **FR-041**: De 768 a 1199 px, o grito do megafone (o marca-texto "nos chama e traz pra gente!") é Lilita One, peso 400, 24 px, cor `--laranja-escuro` sobre `--pessego`. Abaixo de 768 px continua 22 px, que é o desvio aceito 2. De 1200 px em diante continua 40 px. A cor não muda.
 - **FR-042**: O cabeçalho da estante (kicker, título "A ESTANTE", busca e contagem) usa o mesmo recuo lateral do miolo: 20 px abaixo de 768 px, 40 px de 768 a 1199 px e 96 px de 1200 px em diante. O respiro vertical desse cabeçalho é 48 px no topo e 32 px na base. O corpo da estante (filtro e grade) conserva o recuo que já tem. A busca não encosta na borda da viewport.
 - **FR-043**: O número dentro do círculo de paginação da estante é Nunito extra-negrito a 16 px. O círculo continua com 44 px de lado.
+- **FR-044**: Nas quatro páginas de envio de arquivo (livro novo, edição de livro, cão novo e edição de cão), em 390, 768 e 1440 px, o texto visível da pílula é «Escolher arquivo», com só o E maiúsculo. Não se lê «ESCOLHER ARQUIVO». Os rótulos de campo dessas páginas, inclusive «Capa», «Nova capa», «Foto» e «Nova foto», continuam em caixa-alta.
+- **FR-045**: Na página de livro novo, em 390, 768 e 1440 px, a pílula de arquivo tem só a largura do texto e essa largura é menor que a do campo de título. Ela não forma uma barra da largura do formulário nem fica com uma faixa em branco acima, diferente das outras três páginas. Nessas três a pílula permanece na largura do texto. O arquivo ainda pode ser escolhido. O foco pelo teclado desenha na pílula um contorno marinho de 3 px. Não aparecem «Choose File», «No file chosen» nem «Nenhum arquivo escolhido».
 
 ### Key Entities *(include if feature involves data)*
 
@@ -277,6 +307,7 @@ Quem compartilha ou inspeciona a página de entrada do painel encontra uma descr
 - **SC-013**: Na ficha sem foto, o título da capa está em caixa-alta na letra de cartaz, a 30 px, nas três larguras. Na capa dourada o texto é marinho.
 - **SC-014**: Em 768 px a marca e o miolo compartilham o recuo de 40 px. Em 1440 px cada cartão da estante mede 282 px. A entrada do painel tem descrição e título de compartilhamento e continua fora do índice.
 - **SC-015**: Nas três larguras, o cabeçalho da estante tem o mesmo recuo lateral do corpo (20, 40 e 96 px) e respiro vertical de 48 px no topo e 32 px na base. O número do círculo atual da paginação está a 16 px. O título de 12 px do desvio 6 pode falhar contraste e isso não reprova.
+- **SC-016**: Nas quatro páginas de envio de arquivo, em 390, 768 e 1440 px, a pessoa lê «Escolher arquivo» e não a forma em caixa-alta. Na página de livro novo, em cada uma dessas larguras, a pílula é mais estreita que o campo de título. O texto nativo do navegador para escolher arquivo não aparece. Os rótulos de campo continuam em caixa-alta. O grito, o recuo da estante, a paginação, o título inteiro na capa da linha e a troca do botão nativo pela pílula permanecem como já aceitos.
 
 ## Assumptions
 
@@ -303,3 +334,7 @@ Quem compartilha ou inspeciona a página de entrada do painel encontra uma descr
 - O título de 12 px da linha mobile não muda de tamanho nem de cor. A falha de contraste nas capas `#5E7A5A`, `#D35013` e `#B8460F` é o desvio aceito 6. Não se cria hex novo e não se aumenta a letra para caber no limiar de texto grande.
 - O cabeçalho da estante alinha o recuo lateral ao miolo. O corpo da estante, a faixa do topo e a barra da marca não são redesenhados por causa disso.
 - O botão "Reservar" que, com a letra da página em 200%, ultrapassa a viewport por causa de `overflow-x` no `html` e no `body` fica de fora deste ciclo. Não se tira esse `overflow` para não reabrir a rolagem horizontal já medida como ausente em 390, 768 e 1440 px.
+- A CQ-006 não redesenha o pôster. Só corrige a pílula de arquivo: texto visível «Escolher arquivo» nas quatro páginas de envio, e largura do texto na página de livro novo. Grito do megafone, recuo da estante, paginação a 16 px, desvio aceito 6, título inteiro na capa de 72 por 104 px e a ausência do botão nativo continuam como o ciclo anterior deixou.
+- Os rótulos de campo seguem a referência (caixa-alta). Os botões da referência não levam caixa-alta. A pílula de arquivo é botão, não rótulo de campo.
+- O identificador do livro no seed de exemplo muda a cada carga. A edição conferida à mão é o primeiro «Editar» da lista de livros. O cão de exemplo estável é `ex-c1`. A suíte automática usa os identificadores fixos `e2e-l1` e `c1`.
+- Autenticação, entrada, middleware, fluxos de publicação e a configuração da Cloudflare ficam de fora. Isso não é desta correção.

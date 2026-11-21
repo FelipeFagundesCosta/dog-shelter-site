@@ -114,3 +114,17 @@ Excerpts are capped at 25 words. IDs match curated.md (E001, E002…).
 - Locator: font-size 1.875rem e line-height 0.95
 - Excerpt: "só tamanho e entrelinha, sem família nem uppercase"
 - Supports: spec FR-038
+
+## E017
+- Claim: O escopo do Astro faz form label ganhar de label.arquivo-acao.
+- Source: dist/_astro/novo.CYaDvddN.css
+- Locator: dois seletores com data-astro-cid-bpm2ep3u
+- Excerpt: "form label display block; label.arquivo-acao inline-flex perde"
+- Supports: plan.md Correção CQ-006 / mission #3
+
+## E018
+- Claim: label em global.css põe uppercase e o botão do Figma não.
+- Source: src/styles/global.css:483-491 e design/figma-fonte/opcao-a-mobile-catalogo.txt:54
+- Locator: regra label e função btn()
+- Excerpt: "text-transform uppercase no label; btn() sem upper"
+- Supports: plan.md Correção CQ-006 / FR-044

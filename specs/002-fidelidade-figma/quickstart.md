@@ -70,6 +70,22 @@ A suíte `npm run test:e2e` cobre o mesmo com o seed e2e (`/catalogo/CQ-0002` é
 
 O botão "Reservar" com a letra da página em 200% fica de fora. Não se mexe em `overflow-x` de `html` nem de `body`.
 
+## CQ-006 — pílula de arquivo
+
+Com a suíte (`npm run test:e2e`), o teste `pilula de arquivo no painel admin` entra em `/admin/livros/novo`, `/admin/livros/e2e-l1`, `/admin/caes/novo` e `/admin/caes/c1`, nas larguras 1440, 768 e 390. Em cada uma, `label.arquivo-acao` tem `text-transform` `none`, `innerText` `Escolher arquivo`, `display` `inline-flex` e `margin-top` `0px`. No livro novo a pílula é mais estreita que `#titulo`. O rótulo de campo continua em caixa-alta. `#capa` ainda recebe `tests/fixtures/capa.png` sem enviar o formulário.
+
+Com `npm run dev:local` (conta de `.dev-admin.txt`), repetir o olhar em `/admin/livros/novo`, no primeiro «Editar» de `/admin/livros`, em `/admin/caes/novo` e em `/admin/caes/ex-c1`. O texto pintado não é `ESCOLHER ARQUIVO`. No livro novo a pílula não é uma barra da largura do formulário.
+
+Portões, com a porta 4321 livre:
+
+```bash
+bash /home/felipe/Documents/WebDev/.orquestracao/pipeline/gates.sh \
+  /home/felipe/Documents/WebDev/dog-shelter-site \
+  /home/felipe/Documents/WebDev/.orquestracao/tarefas/CQ-006-fidelidade-admin-arquivo/ciclo1/gates-implementador
+```
+
+`ERR_CONNECTION_REFUSED` no meio da suíte: liberar a 4321 e rodar de novo. Não é defeito do site, e o ciclo só fecha com PASS.
+
 ## O que não precisa migrar
 
 Nenhum SQL novo. Se quiser ver três cartões de passo na home de desenvolvimento, o seed de exemplo pode ganhar quebras de linha em `doacao_passos`, `doacao_aceitos` e `doacao_recusados`. O seed `scripts/seed-e2e.sql` fica com uma linha cada.

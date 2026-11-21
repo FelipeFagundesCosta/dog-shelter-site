@@ -82,3 +82,17 @@ Fonte: `plan.md`, seção "Correção CQ-004 ciclo 2". Tolerância de 1 px na ca
 | 390, 768 e 1440, `/catalogo` | `.estante-cabecalho` | `padding-top` 48px, `padding-bottom` 32px; `padding-left` 20px / 40px / 96px |
 | 1440, `/catalogo` | `.paginacao-circulos .atual` | `font-size` 16px, `font-weight` 800, 44×44 |
 | 390, home e `/catalogo` | `.livro-card .capa-poster .capa-titulo` | continua 12px Lilita, creme. Axe `serious` em `.capa-idx-1`, `.capa-idx-2` e `.capa-idx-7` é o desvio aceito 6 e não reprova |
+
+## Medidas CQ-006 — pílula de arquivo
+
+Fonte: `plan.md`, seção "Correção CQ-006". Quatro rotas, três larguras (390×844, 768×1024, 1440×900). Seletor `label.arquivo-acao`. Tolerância de 1 px não se aplica à comparação de largura: a pílula do livro novo tem de ser estritamente mais estreita que `#titulo`.
+
+| Onde | Esperado |
+| --- | --- |
+| as quatro rotas, nas três larguras | `text-transform` `none`; `innerText` trimado `Escolher arquivo`; `display` `inline-flex`; `margin-top` `0px`; Nunito; peso 800; `font-size` `16px`; fundo `rgb(15, 42, 72)`; texto `rgb(255, 255, 255)`; `border-radius` `999px`; borda de cima `2px solid rgb(15, 42, 72)` |
+| `/admin/livros/novo`, nas três larguras | largura da pílula `<` largura de `#titulo` |
+| rótulo `label[for]:not(.arquivo-acao)` | `text-transform` `uppercase`. Livro novo: `CAPA`. Edição de livro: `NOVA CAPA`. Cão novo: `FOTO`. Edição de cão: `NOVA FOTO` |
+| input | um só; livro `id`/`name` `capa` e `accept` `image/jpeg,image/png,image/webp`; cão `foto` e `image/*`; caixa no máximo 2×2 px se o retângulo existir |
+| 1440, `/admin/livros/novo`, foco visível em `#capa` | outline da pílula `3px solid rgb(15, 42, 72)`, offset `2px` |
+
+Rotas da suíte: `/admin/livros/novo`, `/admin/livros/e2e-l1`, `/admin/caes/novo`, `/admin/caes/c1`. Na conferência com `dev:local`, a edição do livro é o primeiro «Editar» de `/admin/livros` (o id do seed de exemplo é aleatório) e a do cão é `/admin/caes/ex-c1`.

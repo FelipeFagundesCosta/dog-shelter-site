@@ -3,13 +3,14 @@
 ## Mission
 1. Conferir, contra o código e a pasta design/ desta branch, as afirmações que mudariam o plano da fidelidade visual: tokens e fontes já instaladas, parâmetros do catálogo, ausência de coluna para os indicadores, CSP que exige script externo, dados de exemplo e rótulos que os testes atuais procuram.
 2. CQ-004: decidir o contraste do autor nas capas laranja, o tamanho usado do cão-leitor e o miolo da capa mobile contra a paleta, o axe instalado, o CSS e os scripts do Figma — sem cor nova e sem trocar o arquivo da ilustração.
+3. CQ-006: conferir, na fonte, por que a pílula de `/admin/livros/novo` fica `display: block` e por que o texto visível das quatro rotas sai em caixa-alta — sem trocar a pilha.
 
 ## Budget
 | Resource | Budget | Spent | Remaining |
 |----------|-------:|------:|----------:|
 | searches | 30 | 0 | 30 |
 | inspections | 40 | 8 | 32 |
-| verifications | 20 | 18 | 2 |
+| verifications | 20 | 20 | 0 |
 
 Context render cap: 4000 tokens per iteration.
 
@@ -39,3 +40,5 @@ Context render cap: 4000 tokens per iteration.
 | 15 | verify | V016 CQ-0002 é #D35013 sem foto | verifications 1 | yes |
 | 16 | verify | V017 capa mobile não reduz padding nem esconde o autor | verifications 1 | yes |
 | 17 | verify | V018 título da ficha sem Lilita | verifications 1 | yes |
+| 18 | verify | V019 especificidade do CSS com escopo em novo.astro | verifications 1 | yes |
+| 19 | verify | V020 text-transform da pílula vem de label | verifications 1 | yes |

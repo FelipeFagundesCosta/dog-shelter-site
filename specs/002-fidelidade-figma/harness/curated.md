@@ -17,3 +17,5 @@ observations.md. Findings are ≤ 2 sentences; details live behind the evidence 
 | E009 | critical | Nenhuma cor da paleta chega a 4,5:1 sobre #D35013 a 15 px. O autor dessas capas fica creme, Alegreya 700, 19 px, porque o axe trata isso como texto grande. | C009 | E011 |
 | E010 | high | O webp do cão é 314×400; width auto no desktop largo é o que impede desenhar 430×548. | C010 | E009 |
 | E011 | high | Axe 4.14.1: 18 px negrito ainda é texto pequeno; 19 px negrito não é. | C011 | E012 |
+| E014 | critical | O CSS com escopo de livro novo faz `form label` (0,2,2) ganhar de `label.arquivo-acao` (0,2,1). A correção é `form label.arquivo-acao`. | C012 | E017 |
+| E015 | critical | A caixa-alta da pílula vem de `label` em global.css. `.btn` não zera. A regra nova declara só `text-transform: none`. | C013 | E018 |

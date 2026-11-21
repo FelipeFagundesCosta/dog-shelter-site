@@ -11,7 +11,7 @@
 ## Format: `[ID] [P?] [Story] Description`
 
 - **[P]**: pode andar em paralelo (outro arquivo, sem depender de tarefa incompleta)
-- **[Story]**: história da spec (US1…US5)
+- **[Story]**: história da spec (US1…US9)
 - Setup e fundação não levam história
 
 ## Path Conventions
@@ -338,6 +338,28 @@ Projeto único na raiz: `src/`, `tests/unit/`, `tests/e2e/`. Não criar pasta `f
 3. `test(e2e): exige a pílula de arquivo no painel` (T063)
 4. `fix(style): troca o botão nativo de arquivo por pílula` (T064)
 5. `test: confirma os portões da retomada` (T065, só se houver ajuste)
+
+---
+
+## Phase 14: Correção CQ-006 — pílula de arquivo
+
+**Purpose**: fechar as duas divergências maiores que restaram no HEAD `b9805be` (pílula esticada em `/admin/livros/novo` e texto visível `ESCOLHER ARQUIVO` nas quatro rotas). O prompt em `/home/felipe/Documents/WebDev/.orquestracao/tarefas/CQ-006-fidelidade-admin-arquivo/ciclo1/prompt-implementador.md` repete a lista fechada. Não reabrir T001–T065. A falha `ERR_CONNECTION_REFUSED` do harness não é defeito de produto.
+
+**Independent Test**: nas quatro rotas de upload e nas larguras 390, 768 e 1440, o texto visível de `label.arquivo-acao` é `Escolher arquivo` (`text-transform` `none` e `innerText`). Em `/admin/livros/novo` a pílula é `inline-flex` e mais estreita que `#titulo`. `#capa` ainda recebe arquivo. `npm run test:e2e` verde e Lighthouse ≥ 0,90 em `/`, `/catalogo` e `/contato`.
+
+- [ ] T066 [US9] Em `tests/e2e/design-fidelity.spec.ts`, estender o teste `pilula de arquivo no painel admin` com os casos da seção "Testes" de "Correção CQ-006" em `plan.md` (quatro rotas, três larguras, `innerText`, `text-transform`, `display`, `margin-top`, largura menor que `#titulo` só no livro novo, rótulo de campo em caixa-alta, foco visível e um arquivo em `#capa`). Não afrouxar asserção existente. Não editar `scripts/seed-e2e.sql`. Não enviar o formulário
+- [ ] T067 [US9] Em `src/styles/global.css`, logo depois de `input[type="file"].campo:focus-visible + label.arquivo-acao`, acrescentar `label.arquivo-acao { text-transform: none; }` e nada mais nessa regra. Não alterar o `text-transform: uppercase` de `label`
+- [ ] T068 [US9] Em `src/pages/admin/livros/novo.astro`, no `<style>`, trocar o seletor `label.arquivo-acao` por `form label.arquivo-acao`, mantendo `display: inline-flex`, `width: auto`, `max-width: none` e `margin-top: 0`. Não apagar `form label { display: block; margin-top: 1rem; }`. Não copiar esse `<style>` para as outras três páginas. Não mudar o HTML
+- [ ] T069 Rodar os cinco portões com `bash /home/felipe/Documents/WebDev/.orquestracao/pipeline/gates.sh /home/felipe/Documents/WebDev/dog-shelter-site /home/felipe/Documents/WebDev/.orquestracao/tarefas/CQ-006-fidelidade-admin-arquivo/ciclo1/gates-implementador`. A porta 4321 livre antes e depois. Se aparecer `ERR_CONNECTION_REFUSED` em `127.0.0.1:4321`, liberar a porta e rodar de novo. Corrigir só asserção que falhar, sem afrouxar e sem baixar o Lighthouse de 0,90. Não adicionar dependência
+
+**Ordem**: T066 antes de T067 e de T068 (o teste novo falha primeiro). T067 e T068 editam arquivos diferentes e podem ir em sequência; não os misturar no mesmo commit. T069 por último, com a suíte verde.
+
+**Commits sugeridos** (só na branch `002-fidelidade-figma`):
+
+1. `test(e2e): mede display, largura e texto visível da pílula` (T066)
+2. `fix(style): tira a caixa-alta da pílula de arquivo` (T067)
+3. `fix(style): impede a pílula de esticar em livro novo` (T068)
+4. `test: confirma os portões da pílula de arquivo` (T069, só se houver ajuste)
 
 ---
 

@@ -121,3 +121,7 @@ Sem coluna nova. Na renderização:
 ## O que não muda
 
 Admins, sessões, tentativas, livros (colunas), cães (colunas), itens de transparência, auditoria, settings, sequência `CQ-`. Reserva não escreve status.
+
+## CQ-006
+
+Nenhuma entidade, coluna ou estado novo. A pílula de arquivo não grava nada: o arquivo continua no mesmo `input` (`capa` ou `foto`) e só muda a apresentação do rótulo visível.

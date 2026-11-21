@@ -16,3 +16,5 @@ Status: `new` → `inspected` → `curated:<E-id>` | `discarded(<reason>)`.
 | C009 | design/design-spec.md | file | contraste sobre #D35013 | curated:E011 | 2026-11-20 |
 | C010 | public/brand/cao-lendo.webp | file | bitmap 314×400 | curated:E009 | 2026-11-20 |
 | C011 | node_modules/axe-core/axe.js | file | limiar de texto grande | curated:E012 | 2026-11-20 |
+| C012 | dist/_astro/novo.CYaDvddN.css | file | especificidade da pílula | curated:E014 | 2026-11-21 |
+| C013 | src/styles/global.css | file | text-transform de label | curated:E015 | 2026-11-21 |

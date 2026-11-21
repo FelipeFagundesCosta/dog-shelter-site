@@ -799,6 +799,110 @@ Lighthouse de `/`, `/catalogo` e `/contato` permanece ≥ 0,90 nas quatro catego
 - Não editar `package.json`, `package-lock.json`, seeds, `migrations/`, `src/lib/auth/**`, `src/middleware.ts`, `src/lib/pix.ts`, PNG, `design/design-spec.md`, `design/frontend.json`.
 - Não pôr `style` inline e não acrescentar script.
 
+## Correção CQ-006 — pílula de arquivo (HEAD `b9805be`)
+
+A retomada da CQ-004 fechou o título da capa e tirou o botão nativo. Gates e 87 testes e2e passaram. O tester e o Tester de Front-end reprovaram duas divergências maiores. Esta seção é a lista fechada. Não reabrir T001–T065. A pilha não muda: Astro 5.18, TypeScript strict, Vitest, Playwright, axe, Node v24.22.1. Nenhum pacote novo.
+
+### 1. Pílula esticada em `/admin/livros/novo` (FR-045) — maior
+
+Medido nas três larguras, com `display: block`: 1008 px contra 448 px do `#titulo` em 1440; 688 contra 448 em 768; 350 contra 350 em 390. Nas outras três rotas a mesma pílula fica `inline-flex` a cerca de 224 px, com `margin-top` 0. Em 390 a igualdade com o `#titulo` é a falha, não o aceite.
+
+Causa, no CSS já gerado em `dist/_astro/novo.CYaDvddN.css` (o hash `bpm2ep3u` é do escopo atual e muda se o componente mudar; não escrever o hash na fonte):
+
+| Seletor na fonte | O que o Astro emite | Especificidade | Efeito |
+| --- | --- | --- | --- |
+| `form label` | `form[data-astro-cid] label[data-astro-cid]` | 0, 2, 2 | `display: block` e `margin-top: 1rem` ganham |
+| `label.arquivo-acao` | `label[data-astro-cid].arquivo-acao` | 0, 2, 1 | `inline-flex`, `width: auto` e `margin-top: 0` perdem, mesmo vindo depois |
+| `form label.arquivo-acao` | `form[data-astro-cid] label[data-astro-cid].arquivo-acao` | 0, 3, 2 | passa na frente dos dois |
+
+`.btn` em `src/styles/global.css` (por volta da linha 189) também pede `inline-flex`, com especificidade 0, 1, 0, e perde para o `form label` com escopo. Trocar a ordem das regras não resolve. `!important` e `:global()` ficam de fora.
+
+Em `src/pages/admin/livros/novo.astro`, no `<style>` (linhas 106–122), trocar só o seletor. O bloco `form label` permanece, porque os rótulos de campo continuam em bloco com o respiro de 1 rem.
+
+```css
+form label.arquivo-acao {
+  display: inline-flex;
+  width: auto;
+  max-width: none;
+  margin-top: 0;
+}
+```
+
+`width: auto` sozinho, com `display: block`, continua esticando. Os dois declarados juntos é que encolhem. As outras três páginas não têm esse `<style>` (`src/pages/admin/livros/[id].astro`, `src/pages/admin/caes/novo.astro`, `src/pages/admin/caes/[id].astro`). Não copiar o `<style>` para elas.
+
+### 2. Texto visível em caixa-alta (FR-044) — maior
+
+O DOM já tem `Escolher arquivo`. O pintado é `ESCOLHER ARQUIVO` porque `label` em `src/styles/global.css` (linhas 483–491) define `text-transform: uppercase` (especificidade 0, 0, 1). `.btn`, `.btn-marinho` e o bloco `.arquivo` (linhas 281–308) não zeram isso. `toHaveText` lê o texto do DOM e por isso o teste atual passa.
+
+A referência não põe caixa-alta no botão: `design/figma-fonte/opcao-a-mobile-catalogo.txt` linha 54, `btn()`, não passa `upper: true`. A design-spec, seção "Campos de formulário", pede caixa-alta só no rótulo de campo (Nunito 800 13 px). A pílula é botão.
+
+Em `src/styles/global.css`, logo depois de `input[type="file"].campo:focus-visible + label.arquivo-acao`, acrescentar só isto:
+
+```css
+label.arquivo-acao {
+  text-transform: none;
+}
+```
+
+Especificidade 0, 1, 1, ganha de `label`. Vale nas quatro páginas. Não declarar `font-size`, `color`, `display` nem `font-weight` nessa regra: `label.arquivo-acao` (0, 1, 1) ganharia de `.btn` (0, 1, 0) e a pílula cairia para os 13 px do rótulo. O tamanho continua 16 px (`1rem` de `.btn`), o peso 800, o fundo `var(--marinho)` e o texto branco de `.btn-marinho`.
+
+Não mudar `label { text-transform: uppercase }`. Os rótulos «Capa», «Nova capa», «Foto» e «Nova foto» permanecem em caixa-alta.
+
+### O que a pílula já satisfaz e não pode regredir
+
+Nas quatro rotas: Nunito, peso 800, 16 px, `border-radius: 999px`, fundo `rgb(15, 42, 72)`, texto `rgb(255, 255, 255)`, borda 2 px sólida da mesma cor, padding 15×26. O `input` fica no DOM a 1×1 px, `appearance: none`, irmão imediatamente anterior do `label`. `id`/`name`/`accept`: `capa` com `image/jpeg,image/png,image/webp` no livro; `foto` com `image/*` no cão. `setInputFiles("#capa", tests/fixtures/capa.png)` não lança e o input fica com 1 arquivo. Sem «Choose File», «No file chosen» ou «Nenhum arquivo escolhido». Foco visível em `#capa` (com `focus({ focusVisible: true })`, porque o CSS usa `:focus-visible`) desenha no rótulo `outline: 3px solid rgb(15, 42, 72)` e `outline-offset: 2px`. O botão cujo nome acessível é Salvar tem classe `btn btn-prim`. Não há script novo (FR-032). Não usar `display: none` no input.
+
+### Testes
+
+Não afrouxar asserção existente. Estender o teste `pilula de arquivo no painel admin` em `tests/e2e/design-fidelity.spec.ts`. Não criar outro teste de login. Entrar uma vez com `EMAIL_ADMIN` e `SENHA_ADMIN` já do arquivo.
+
+Larguras, nesta ordem: 1440×900, 768×1024, 390×844. Rotas, nesta ordem:
+
+| Rota | Rótulo de campo (DOM) | Input |
+| --- | --- | --- |
+| `/admin/livros/novo` | Capa | `#capa` |
+| `/admin/livros/e2e-l1` | Nova capa | `#capa` |
+| `/admin/caes/novo` | Foto | `#foto` |
+| `/admin/caes/c1` | Nova foto | `#foto` |
+
+Antes de medir, `await page.evaluate(() => document.fonts.ready)`.
+
+Em cada par largura × rota, em `label.arquivo-acao`:
+
+- visível; `textContent` trimado `Escolher arquivo`; `innerText` trimado `Escolher arquivo`; `text-transform` computado `none`
+- `display` computado `inline-flex`; `margin-top` computado `0px`
+- família contendo `nunito`; `font-weight` `800`; `font-size` `16px`
+- `background-color` `rgb(15, 42, 72)`; `color` `rgb(255, 255, 255)`; `border-radius` `999px`
+- borda de cima `2px` `solid` `rgb(15, 42, 72)`
+
+O rótulo `label[for="<id>"]:not(.arquivo-acao)` mantém `text-transform` `uppercase` e o `innerText` trimado é o rótulo em caixa-alta (`CAPA`, `NOVA CAPA`, `FOTO`, `NOVA FOTO`).
+
+O `input[type=file]` é um só, com o `id`, o `name` e o `accept` da tabela. Se `boundingBox()` não for nulo, largura e altura ≤ 2. O `innerText` de `body` não contém `Choose File`, `No file chosen` nem `Nenhum arquivo escolhido`.
+
+Só em `/admin/livros/novo`, nas três larguras: a largura da borda da pílula (`boundingBox().width`) é estritamente menor que a de `#titulo`. Não usar `<=`: em 390 px os dois medem 350 px hoje, e essa igualdade tem de falhar.
+
+Depois dos laços, em `/admin/livros/novo` a 1440 px: `setInputFiles("#capa", "tests/fixtures/capa.png")` e o input fica com 1 arquivo. Não enviar o formulário. No mesmo ponto, `focus({ focusVisible: true })` em `#capa` e a pílula fica com `outline-width` `3px`, `outline-style` `solid`, `outline-color` `rgb(15, 42, 72)`, `outline-offset` `2px`. O botão com nome acessível `Salvar` tem classe que casa com `btn-prim`.
+
+### Portões
+
+A porta 4321 livre antes e depois. Não deixar `dev:local` nem `workerd` escutando.
+
+```bash
+bash /home/felipe/Documents/WebDev/.orquestracao/pipeline/gates.sh \
+  /home/felipe/Documents/WebDev/dog-shelter-site \
+  /home/felipe/Documents/WebDev/.orquestracao/tarefas/CQ-006-fidelidade-admin-arquivo/ciclo1/gates-implementador
+```
+
+Se o harness falhar com `ERR_CONNECTION_REFUSED` em `127.0.0.1:4321` no meio da suíte, isso já ocorreu duas vezes depois do tester de front-end e não é defeito do site. Liberar a porta 4321 e rodar o mesmo comando de novo. O ciclo só fecha com `GATES: PASS`. Não editar Playwright, Wrangler, `package.json` nem o banco por causa dessa recusa. Lighthouse de `/`, `/catalogo` e `/contato` permanece ≥ 0,90 nas quatro categorias.
+
+### O que não fazer
+
+- Não reabrir T001–T065 nem desmarcar tarefa concluída.
+- Não mudar o grito, o recuo da estante, a paginação a 16 px, o desvio aceito 6, os 12 px da capa da linha, o `overflow-wrap: anywhere`, o cão, o autor a 19 px, a ficha, o cartão de 282 px, a barra, o login, o menu, o PIX, os H1 nem o `overflow-x` de `html` ou de `body`.
+- Não editar o HTML das quatro páginas além do que já está (o `label.arquivo-acao` e o `input` já existem). Não acrescentar «Nenhum arquivo escolhido». Não pôr `style` inline. Não acrescentar script.
+- Não editar `package.json`, `package-lock.json`, seeds, `migrations/`, `src/lib/auth/**`, `src/middleware.ts`, `src/lib/pix.ts`, `.github/workflows`, `wrangler.jsonc`, PNG, `design/design-spec.md`, `design/frontend.json`.
+- Não mexer em autenticação, login ou middleware (CQ-005). Não fazer push, PR nem deploy.
+
 ## Complexity Tracking
 
 > Nenhuma violação da constituição. Tabela vazia de propósito.
