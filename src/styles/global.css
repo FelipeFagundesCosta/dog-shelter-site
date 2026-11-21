@@ -1617,6 +1617,12 @@ img.ficha-capa {
   line-height: 1;
 }
 
+@media (min-width: 768px) and (max-width: 1199px) {
+  .megafone-box .marca-texto.grito {
+    font-size: 24px;
+  }
+}
+
 @media (min-width: 1200px) {
   .megafone-box {
     display: flex;
