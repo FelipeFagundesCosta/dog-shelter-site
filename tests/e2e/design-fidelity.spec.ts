@@ -661,10 +661,25 @@ test("pilula de arquivo no painel admin", async ({ page }) => {
   ] as const;
 
   const rotas = [
-    { path: "/admin/livros/novo", rotulo: "CAPA", id: "capa", accept: "image/jpeg,image/png,image/webp" },
-    { path: "/admin/livros/e2e-l1", rotulo: "NOVA CAPA", id: "capa", accept: "image/jpeg,image/png,image/webp" },
+    {
+      path: "/admin/livros/novo",
+      rotulo: "CAPA",
+      id: "capa",
+      accept: "image/jpeg,image/png,image/webp",
+    },
+    {
+      path: "/admin/livros/e2e-l1",
+      rotulo: "NOVA CAPA",
+      id: "capa",
+      accept: "image/jpeg,image/png,image/webp",
+    },
     { path: "/admin/caes/novo", rotulo: "FOTO", id: "foto", accept: "image/*" },
-    { path: "/admin/caes/c1", rotulo: "NOVA FOTO", id: "foto", accept: "image/*" },
+    {
+      path: "/admin/caes/c1",
+      rotulo: "NOVA FOTO",
+      id: "foto",
+      accept: "image/*",
+    },
   ] as const;
 
   for (const largura of larguras) {
@@ -677,7 +692,9 @@ test("pilula de arquivo no painel admin", async ({ page }) => {
       await expect(acao).toHaveCount(1);
       await expect(acao).toBeVisible();
       await expect(acao).toHaveText("Escolher arquivo");
-      const pintado = await acao.evaluate((el) => el.innerText.trim());
+      const pintado = await acao.evaluate((el) =>
+        (el as HTMLElement).innerText.trim(),
+      );
       expect(pintado).toBe("Escolher arquivo");
       await expect(acao).toHaveCSS("text-transform", "none");
       await expect(acao).toHaveCSS("display", "inline-flex");
@@ -695,7 +712,9 @@ test("pilula de arquivo no painel admin", async ({ page }) => {
 
       const campo = page.locator(`label[for="${rota.id}"]:not(.arquivo-acao)`);
       await expect(campo).toHaveCSS("text-transform", "uppercase");
-      const rotuloPintado = await campo.evaluate((el) => el.innerText.trim());
+      const rotuloPintado = await campo.evaluate((el) =>
+        (el as HTMLElement).innerText.trim(),
+      );
       expect(rotuloPintado).toBe(rota.rotulo);
 
       const input = page.locator('input[type="file"]');
@@ -728,16 +747,22 @@ test("pilula de arquivo no painel admin", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/admin/livros/novo");
   await page.setInputFiles("#capa", "tests/fixtures/capa.png");
-  const arquivos = await page.locator("#capa").evaluate((el: HTMLInputElement) => el.files?.length ?? 0);
+  const arquivos = await page
+    .locator("#capa")
+    .evaluate((el: HTMLInputElement) => el.files?.length ?? 0);
   expect(arquivos).toBe(1);
 
   await page.locator("#capa").evaluate((el) => {
-    (el as HTMLElement).focus({ focusVisible: true });
+    (el as HTMLInputElement).focus({
+      focusVisible: true,
+    } as Parameters<HTMLInputElement["focus"]>[0]);
   });
   const acao = page.locator("label.arquivo-acao");
   await expect(acao).toHaveCSS("outline-width", "3px");
   await expect(acao).toHaveCSS("outline-style", "solid");
   await expect(acao).toHaveCSS("outline-color", "rgb(15, 42, 72)");
   await expect(acao).toHaveCSS("outline-offset", "2px");
-  await expect(page.getByRole("button", { name: "Salvar" })).toHaveClass(/btn-prim/);
+  await expect(page.getByRole("button", { name: "Salvar" })).toHaveClass(
+    /btn-prim/,
+  );
 });
