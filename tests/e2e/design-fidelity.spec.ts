@@ -471,7 +471,9 @@ test("titulo da capa linha cabe", async ({ page }) => {
         const capaEl = document.querySelector(
           ".livro-card .capa-poster",
         ) as HTMLElement | null;
-        const titEl = capaEl?.querySelector(".capa-titulo") as HTMLElement | null;
+        const titEl = capaEl?.querySelector(
+          ".capa-titulo",
+        ) as HTMLElement | null;
         if (!capaEl || !titEl) {
           return { ok: false, motivo: "elementos ausentes" };
         }
@@ -514,7 +516,9 @@ test("titulo da capa linha cabe", async ({ page }) => {
       expect(resultado.ok, resultado.motivo).toBe(true);
     }
 
-    const titulo = page.locator(".livro-card .capa-poster .capa-titulo").first();
+    const titulo = page
+      .locator(".livro-card .capa-poster .capa-titulo")
+      .first();
     await expect(titulo).toHaveCSS("overflow-wrap", "anywhere");
   }
 });
