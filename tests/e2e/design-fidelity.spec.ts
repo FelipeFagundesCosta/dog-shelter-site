@@ -648,45 +648,96 @@ test("admin excluir e h1 painel 1440", async ({ page }) => {
 });
 
 test("pilula de arquivo no painel admin", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/admin/login");
   await page.locator("#email").fill(EMAIL_ADMIN);
   await page.locator("#senha").fill(SENHA_ADMIN);
   await page.getByRole("button", { name: "Entrar" }).click();
   await page.waitForURL("**/admin");
 
-  const rotas = [
-    "/admin/livros/novo",
-    "/admin/livros/e2e-l1",
-    "/admin/caes/novo",
-    "/admin/caes/c1",
+  const larguras = [
+    { width: 1440, height: 900 },
+    { width: 768, height: 1024 },
+    { width: 390, height: 844 },
   ] as const;
 
-  for (const rota of rotas) {
-    await page.goto(rota);
-    const acao = page.locator("label.arquivo-acao");
-    await expect(acao).toBeVisible();
-    await expect(acao).toHaveText("Escolher arquivo");
-    const fam = await acao.evaluate((el) => getComputedStyle(el).fontFamily);
-    expect(fam.toLowerCase()).toContain("nunito");
-    await expect(acao).toHaveCSS("font-weight", "800");
-    await expect(acao).toHaveCSS("background-color", "rgb(15, 42, 72)");
-    await expect(acao).toHaveCSS("color", "rgb(255, 255, 255)");
-    await expect(acao).toHaveCSS("border-radius", "999px");
+  const rotas = [
+    { path: "/admin/livros/novo", rotulo: "CAPA", id: "capa", accept: "image/jpeg,image/png,image/webp" },
+    { path: "/admin/livros/e2e-l1", rotulo: "NOVA CAPA", id: "capa", accept: "image/jpeg,image/png,image/webp" },
+    { path: "/admin/caes/novo", rotulo: "FOTO", id: "foto", accept: "image/*" },
+    { path: "/admin/caes/c1", rotulo: "NOVA FOTO", id: "foto", accept: "image/*" },
+  ] as const;
 
-    const input = page.locator('input[type="file"]');
-    await expect(input).toHaveCount(1);
-    const box = await input.boundingBox();
-    if (box !== null) {
-      expect(box.width).toBeLessThanOrEqual(2);
-      expect(box.height).toBeLessThanOrEqual(2);
+  for (const largura of larguras) {
+    await page.setViewportSize(largura);
+    for (const rota of rotas) {
+      await page.goto(rota.path);
+      await page.evaluate(() => document.fonts.ready);
+
+      const acao = page.locator("label.arquivo-acao");
+      await expect(acao).toHaveCount(1);
+      await expect(acao).toBeVisible();
+      await expect(acao).toHaveText("Escolher arquivo");
+      const pintado = await acao.evaluate((el) => el.innerText.trim());
+      expect(pintado).toBe("Escolher arquivo");
+      await expect(acao).toHaveCSS("text-transform", "none");
+      await expect(acao).toHaveCSS("display", "inline-flex");
+      await expect(acao).toHaveCSS("margin-top", "0px");
+      const fam = await acao.evaluate((el) => getComputedStyle(el).fontFamily);
+      expect(fam.toLowerCase()).toContain("nunito");
+      await expect(acao).toHaveCSS("font-weight", "800");
+      await expect(acao).toHaveCSS("font-size", "16px");
+      await expect(acao).toHaveCSS("background-color", "rgb(15, 42, 72)");
+      await expect(acao).toHaveCSS("color", "rgb(255, 255, 255)");
+      await expect(acao).toHaveCSS("border-radius", "999px");
+      await expect(acao).toHaveCSS("border-top-width", "2px");
+      await expect(acao).toHaveCSS("border-top-style", "solid");
+      await expect(acao).toHaveCSS("border-top-color", "rgb(15, 42, 72)");
+
+      const campo = page.locator(`label[for="${rota.id}"]:not(.arquivo-acao)`);
+      await expect(campo).toHaveCSS("text-transform", "uppercase");
+      const rotuloPintado = await campo.evaluate((el) => el.innerText.trim());
+      expect(rotuloPintado).toBe(rota.rotulo);
+
+      const input = page.locator('input[type="file"]');
+      await expect(input).toHaveCount(1);
+      await expect(input).toHaveAttribute("id", rota.id);
+      await expect(input).toHaveAttribute("name", rota.id);
+      await expect(input).toHaveAttribute("accept", rota.accept);
+      const box = await input.boundingBox();
+      if (box !== null) {
+        expect(box.width).toBeLessThanOrEqual(2);
+        expect(box.height).toBeLessThanOrEqual(2);
+      }
+
+      const bodyText = await page.locator("body").innerText();
+      expect(bodyText).not.toContain("Choose File");
+      expect(bodyText).not.toContain("No file chosen");
+      expect(bodyText).not.toContain("Nenhum arquivo escolhido");
+
+      if (rota.path === "/admin/livros/novo") {
+        const pill = await acao.boundingBox();
+        const titulo = await page.locator("#titulo").boundingBox();
+        if (pill === null || titulo === null) {
+          throw new Error("caixa da pílula ou do título ausente");
+        }
+        expect(pill.width).toBeLessThan(titulo.width);
+      }
     }
-
-    const bodyText = await page.locator("body").innerText();
-    expect(bodyText).not.toContain("Choose File");
-    expect(bodyText).not.toContain("No file chosen");
   }
 
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/admin/livros/novo");
   await page.setInputFiles("#capa", "tests/fixtures/capa.png");
+  const arquivos = await page.locator("#capa").evaluate((el: HTMLInputElement) => el.files?.length ?? 0);
+  expect(arquivos).toBe(1);
+
+  await page.locator("#capa").evaluate((el) => {
+    (el as HTMLElement).focus({ focusVisible: true });
+  });
+  const acao = page.locator("label.arquivo-acao");
+  await expect(acao).toHaveCSS("outline-width", "3px");
+  await expect(acao).toHaveCSS("outline-style", "solid");
+  await expect(acao).toHaveCSS("outline-color", "rgb(15, 42, 72)");
+  await expect(acao).toHaveCSS("outline-offset", "2px");
+  await expect(page.getByRole("button", { name: "Salvar" })).toHaveClass(/btn-prim/);
 });
