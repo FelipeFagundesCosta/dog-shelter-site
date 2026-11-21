@@ -317,6 +317,30 @@ Projeto único na raiz: `src/`, `tests/unit/`, `tests/e2e/`. Não criar pasta `f
 
 ---
 
+## Phase 13: Correção CQ-004 retomada ciclo 2
+
+**Purpose**: fechar D1/F1 (título cortado na capa da linha em 390 px) e F2 (botão nativo de arquivo) do ciclo 1 (HEAD `6199d13`). O prompt em `/home/felipe/Documents/WebDev/.orquestracao/tarefas/CQ-004-retomada/ciclo2/prompt-implementador.md` repete a lista fechada. Não reabrir T001–T060. A falha `SQLITE_BUSY` / `ERR_CONNECTION_REFUSED` do harness não é defeito de produto.
+
+**Independent Test**: em 390 px, cada glifo de "A Moreninha (exemplo)" e de "A Cartomante (exemplo)" cabe na capa de 72×104, que continua a 12 px. Em `/admin/livros/novo` o texto visível do arquivo é a pílula "Escolher arquivo", e `#capa` ainda recebe arquivo. `npm run test:e2e` verde e Lighthouse ≥ 0,90 em `/`, `/catalogo` e `/contato`.
+
+- [ ] T061 Em `tests/e2e/design-fidelity.spec.ts`, acrescentar a medição de glifos da seção "Testes" de "Correção CQ-004 retomada ciclo 2" em `plan.md` (as duas frases, em `/` e em `/catalogo`, a 390 px). Não afrouxar "capa linha mobile catalogo 390". Não editar `scripts/seed-e2e.sql`
+- [ ] T062 No bloco `@media (max-width: 767px)` de `.grade-livros .livro-card .capa-poster .capa-titulo` em `src/styles/global.css`, acrescentar `overflow-wrap: anywhere`, `min-width: 0` e `max-width: 100%`. Não mudar 12 px, peso 400, cor, caixa-alta, padding, raio, 72×104 nem `overflow: hidden`
+- [ ] T063 No mesmo spec e2e, acrescentar o teste do botão de arquivo da seção "Testes" do plano (quatro rotas, pílula "Escolher arquivo", `#capa` ainda aceita arquivo). Usar `EMAIL_ADMIN` e `SENHA_ADMIN` já do arquivo. Não enviar o formulário
+- [ ] T064 Esconder `input[type="file"].campo` e mostrar `label.btn.btn-marinho.arquivo-acao` com o texto "Escolher arquivo" nas quatro páginas e no CSS, como a seção 2 do plano. Conservar `id`, `name` e `accept`. No `<style>` de `src/pages/admin/livros/novo.astro`, impedir que `form label { display: block }` estique a pílula. Não acrescentar script
+- [ ] T065 Rodar os cinco portões com `bash /home/felipe/Documents/WebDev/.orquestracao/pipeline/gates.sh /home/felipe/Documents/WebDev/dog-shelter-site /home/felipe/Documents/WebDev/.orquestracao/tarefas/CQ-004-retomada/ciclo2/gates-implementador`. A porta 4321 livre antes e depois. Corrigir só asserção que falhar, sem afrouxar e sem baixar o Lighthouse de 0,90. Não adicionar dependência
+
+**Ordem**: T061 antes de T062. T063 antes de T064. T062 e T064 editam `src/styles/global.css` em sequência, nunca em paralelo. T061 e T063 editam o mesmo spec e2e em sequência. T065 por último.
+
+**Commits sugeridos** (só na branch `002-fidelidade-figma`):
+
+1. `test(e2e): exige o título inteiro na capa da linha` (T061)
+2. `fix(style): quebra o título largo na capa da linha` (T062)
+3. `test(e2e): exige a pílula de arquivo no painel` (T063)
+4. `fix(style): troca o botão nativo de arquivo por pílula` (T064)
+5. `test: confirma os portões da retomada` (T065, só se houver ajuste)
+
+---
+
 ## Notes
 
 - Não adicionar dependência. Não editar `migrations/`, `src/lib/auth/**`, `src/middleware.ts`, `src/lib/pix.ts`, `package.json`, CI ou seeds e2e.

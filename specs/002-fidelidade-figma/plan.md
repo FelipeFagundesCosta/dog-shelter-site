@@ -675,6 +675,130 @@ bash /home/felipe/Documents/WebDev/.orquestracao/pipeline/gates.sh \
 - Não editar `package.json`, `package-lock.json`, seeds, `migrations/`, `src/lib/auth/**`, `src/middleware.ts`, `src/lib/pix.ts`, PNG, `design/frontend.json`.
 - Não pôr `style` inline.
 
+## Correção CQ-004 retomada ciclo 2
+
+O ciclo 1 da retomada (HEAD `6199d13`) reprovou no tester, no Tester de Front-end e no harness. Esta seção é a lista fechada. Não reabrir T001–T060. Não desfazer o que aquele ciclo mediu como fiel (grito 24/22/40 px, recuo da estante 48/32 e laterais do miolo, paginação 16 px, desvio 6, cão 430×548, autor laranja a 19 px, ficha em Lilita, cartão 282 px, meta do login).
+
+A pilha não muda. Sem dependência nova. Sem script novo (FR-032). Sem emenda da constituição.
+
+### 1. Título da capa da linha cortado em 390 px (D1 / F1, FR-037, SC-012) — maior
+
+Medido em `/` e `/catalogo`, viewport 390×844, fonte já carregada. A caixa passou: `.capa-poster` 72×104, `border-radius: 6px`, `padding: 8px`, `overflow: hidden`, título Lilita One 12 px peso 400 caixa-alta creme, `.capa-autor` oculto, `p.autor` visível. A regra está em `src/styles/global.css` linhas 1472–1486. O que falha é o glifo: `.capa-titulo` tem `clientWidth` 56 e `scrollWidth` 69 em "A Moreninha (exemplo)"; a letra "a" de "MORENINHA" termina 5 px à direita da capa e o `overflow: hidden` pinta "MORENINH". "A Cartomante (exemplo)" perde "te". O teste "capa linha mobile catalogo 390" (`tests/e2e/design-fidelity.spec.ts` linhas 401–433) só exige `t.bottom <= c.bottom + 1`, por isso continua verde.
+
+O frame `design/figma-fonte/opcao-a-mobile-catalogo.txt` linha 61 pede o título com `fill: true` (a palavra quebra na largura da capa). A área útil é 56×88 px. Não mudar 12 px, peso 400, `line-height: 0.95`, caixa-alta, creme, 72×104, raio 6, padding 8, `overflow: hidden` nem `justify-content: flex-end`. Não mudar cor para fugir do desvio 6.
+
+No mesmo bloco, só acrescentar em `.grade-livros .livro-card .capa-poster .capa-titulo`:
+
+```css
+overflow-wrap: anywhere;
+min-width: 0;
+max-width: 100%;
+```
+
+`overflow-wrap: anywhere` quebra a palavra só quando ela não cabe. Não usar `word-break: break-all`, não baixar de 12 px e não tirar o `overflow: hidden`.
+
+### 2. Botão nativo de arquivo no admin (F2, FR-028) — maior
+
+Medido em `/admin/livros/novo` nas três larguras. `input#capa.campo[type=file]` está no padrão do campo (Nunito, creme-claro, borda marinho 2 px, raio 12). O pseudo `::file-selector-button` está nativo: Arial, fundo `#EFEFEF`, borda `outset` preta, texto "Choose File", e ao lado "No file chosen". Não há regra para esse pseudo em `src/styles/global.css` (o campo está nas linhas 265–276). O mesmo `input` está em:
+
+- `src/pages/admin/livros/novo.astro` linha 98 (`id="capa"`, `accept="image/jpeg,image/png,image/webp"`)
+- `src/pages/admin/livros/[id].astro` linha 98 (rótulo "Nova capa")
+- `src/pages/admin/caes/novo.astro` linha 59 (`id="foto"`, `accept="image/*"`)
+- `src/pages/admin/caes/[id].astro` linha 61 (rótulo "Nova foto")
+
+Estilizar só o pseudo deixaria o texto em inglês, que depende do idioma do navegador. Sem script novo (FR-032), o controle visível é um `<label class="btn btn-marinho arquivo-acao">` com o texto `Escolher arquivo`. O `<input type="file">` continua no formulário, com o mesmo `id`, `name` e `accept`, fora da tela. Não mostrar "Nenhum arquivo escolhido" parado: sem script esse texto mentiria depois da escolha.
+
+Em cada uma das quatro páginas, no lugar da linha do `input`, com o rótulo que já existe (`Capa`, `Nova capa`, `Foto` ou `Nova foto`) intacto:
+
+```html
+<div class="arquivo">
+  <input class="campo" id="capa" name="capa" type="file" accept="image/jpeg,image/png,image/webp" />
+  <label class="btn btn-marinho arquivo-acao" for="capa">Escolher arquivo</label>
+</div>
+```
+
+No cão, `id` e `for` são `foto`, `name` é `foto`, `accept` continua `image/*`. O `input` é o irmão imediatamente anterior do `label`, para o foco com `+`.
+
+Em `src/styles/global.css`, depois do bloco `.campo` (por volta da linha 279), acrescentar:
+
+```css
+.arquivo {
+  position: relative;
+}
+
+input[type="file"].campo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  max-width: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  appearance: none;
+}
+
+input[type="file"].campo:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+input[type="file"].campo:focus-visible + label.arquivo-acao {
+  outline: 3px solid var(--marinho);
+  outline-offset: 2px;
+}
+```
+
+A especificidade `input[type="file"].campo` (0, 2, 1) ganha de `.campo` e do `input { width: 100% }` com escopo do Astro em `novo.astro`. Não usar `display: none` (o `setInputFiles("#capa")` de `tests/e2e/admin-livros.spec.ts` linha 80 precisa do nó).
+
+`src/pages/admin/livros/novo.astro` linhas 103–113 tem `form label { display: block }`, que estica o segundo rótulo. No mesmo `<style>`, acrescentar:
+
+```css
+label.arquivo-acao {
+  display: inline-flex;
+  width: auto;
+  max-width: none;
+  margin-top: 0;
+}
+```
+
+As outras três páginas não têm esse `<style>`. A classe `.btn` já é `inline-flex`, Nunito 800, 16 px, padding 15×26, raio 999. `.btn-marinho` é fundo `var(--marinho)` (`#0F2A48`), texto branco, borda 2 px marinho. Não criar componente novo e não pôr `style` inline.
+
+### Fora deste ciclo
+
+O `gates.sh` do harness falhou com `SQLITE_BUSY` e, em seguida, os 85 testes em `net::ERR_CONNECTION_REFUSED`. No mesmo HEAD `6199d13` o tester rodou os cinco portões e o Playwright passou 85/85. Não é defeito de produto. Não editar Playwright, Wrangler, `package.json` nem o banco por causa disso. Antes dos portões, a porta 4321 tem de estar livre. Se a falha voltar só com conexão recusada, encerrar o `workerd` que sobrou e rodar de novo. Ao terminar, não deixar `dev:local` nem `workerd` na 4321.
+
+O aviso "nenhum commit na branch da feature além da base" compara o HEAD com o `BASE_SHA` gravado no início da tarefa (`run-tarefa.sh`). O ciclo 1 não acrescentou commit depois desse ponto. Os commits deste ciclo (spec e código) são obrigatórios. Não criar commit vazio.
+
+### Testes
+
+Não afrouxar asserção existente. Não afirmar contraste do título de 12 px nem do grito em 390 px. Em `tests/e2e/design-fidelity.spec.ts`:
+
+1. No teste da capa em 390, ou num teste novo, em `/` e em `/catalogo`: manter 72×104, padding 8, overflow hidden, 12 px, Lilita, caixa-alta, `.capa-autor` oculto e `p.autor` visível. Depois de `document.fonts.ready`, escrever no primeiro `.capa-titulo` o texto `A Moreninha (exemplo)` e medir cada glifo com `Range`; repetir com `A Cartomante (exemplo)`. Cada retângulo de letra fica dentro da capa, com folga de 1 px. `scrollWidth` do título não passa de `clientWidth + 1`. `overflow-wrap` computado é `anywhere`. O seed e2e só tem títulos curtos (`Dom Casmurro`, `O Cortiço`, `Quixote` em `scripts/seed-e2e.sql`); por isso o teste escreve essas duas frases. Não editar o seed.
+
+2. Entrar com as constantes `EMAIL_ADMIN` e `SENHA_ADMIN` já desse arquivo (o mesmo jeito de `#email` / `#senha` do teste "admin excluir e h1 painel 1440"). Em 1440 px, abrir `/admin/livros/novo`, `/admin/livros/e2e-l1`, `/admin/caes/novo` e `/admin/caes/c1`. Em cada uma, `label.arquivo-acao` visível com texto `Escolher arquivo`, família contendo `nunito`, peso 800, fundo `rgb(15, 42, 72)`, texto `rgb(255, 255, 255)`, `border-radius` `999px`. O `input[type=file]` continua no DOM com o `id` de antes; a caixa dele, se existir, tem largura e altura de no máximo 2 px. A página não mostra `Choose File` nem `No file chosen`. Em `/admin/livros/novo`, `setInputFiles("#capa", tests/fixtures/capa.png)` não lança. Não enviar o formulário (o teste "crud livro" já grava).
+
+### Portões
+
+```bash
+bash /home/felipe/Documents/WebDev/.orquestracao/pipeline/gates.sh \
+  /home/felipe/Documents/WebDev/dog-shelter-site \
+  /home/felipe/Documents/WebDev/.orquestracao/tarefas/CQ-004-retomada/ciclo2/gates-implementador
+```
+
+Lighthouse de `/`, `/catalogo` e `/contato` permanece ≥ 0,90 nas quatro categorias.
+
+### O que não fazer
+
+- Não reabrir T001–T060 nem desmarcar tarefa concluída.
+- Não mudar os 12 px, o peso 400, o creme, o padding 8, o raio 6, os 72×104 nem o `overflow: hidden` da capa. Não editar `src/lib/capa.ts` nem `tests/unit/capa.test.ts`.
+- Não mudar o grito, a estante, a paginação, o cão, o autor a 19 px, a ficha, o cartão de 282 px, a barra, o login, o menu, o PIX, os H1, o `overflow-x` de `html` nem o de `body`.
+- Não editar `package.json`, `package-lock.json`, seeds, `migrations/`, `src/lib/auth/**`, `src/middleware.ts`, `src/lib/pix.ts`, PNG, `design/design-spec.md`, `design/frontend.json`.
+- Não pôr `style` inline e não acrescentar script.
+
 ## Complexity Tracking
 
 > Nenhuma violação da constituição. Tabela vazia de propósito.
