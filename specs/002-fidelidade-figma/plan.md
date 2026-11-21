@@ -903,6 +903,14 @@ Se o harness falhar com `ERR_CONNECTION_REFUSED` em `127.0.0.1:4321` no meio da 
 - Não editar `package.json`, `package-lock.json`, seeds, `migrations/`, `src/lib/auth/**`, `src/middleware.ts`, `src/lib/pix.ts`, `.github/workflows`, `wrangler.jsonc`, PNG, `design/design-spec.md`, `design/frontend.json`.
 - Não mexer em autenticação, login ou middleware (CQ-005). Não fazer push, PR nem deploy.
 
+### Retomada CQ-006, ciclo 2 — sem defeito de produto
+
+O ciclo 1 da retomada fotografou a base do harness em `5cee165`. Tester, tester de front-end e `gates.sh` aprovaram. O veredito final foi REPROVADO só porque `git rev-list --count 5cee165..HEAD` era 0: T066–T069 já estavam nesse commit (`label.arquivo-acao { text-transform: none }` em `src/styles/global.css`; `form label.arquivo-acao` com `inline-flex`, `width: auto`, `max-width: none` e `margin-top: 0` em `src/pages/admin/livros/novo.astro`). Não há CSS, HTML nem teste novo.
+
+O texto visível medido é `Escolher arquivo` (`text-transform: none` e `innerText` iguais). A pílula mede 183 px nas quatro rotas e nas três larguras (`inline-flex`, `margin-top: 0`). Em `/admin/livros/novo` isso é menor que `#titulo` (448 px em 1440, 448 px em 768, 350 px em 390). Os cerca de 224 px do enunciado eram a ordem de grandeza com o texto em caixa-alta. 183 px é a largura de «Escolher arquivo» com Nunito 800 a 16 px e padding 15×26. Esticar de novo (1008, 688 ou 350 px, ou `display: block`) continua sendo a falha.
+
+Não reabrir T066–T069. Não desmarcar. Não editar `src/` nem `tests/` para fabricar um commit: o registro desta seção é o que tira o intervalo `5cee165..HEAD` do zero.
+
 ## Complexity Tracking
 
 > Nenhuma violação da constituição. Tabela vazia de propósito.

@@ -361,6 +361,8 @@ Projeto único na raiz: `src/`, `tests/unit/`, `tests/e2e/`. Não criar pasta `f
 3. `fix(style): impede a pílula de esticar em livro novo` (T068)
 4. `test: confirma os portões da pílula de arquivo` (T069, só se houver ajuste)
 
+**Retomada ciclo 2** (ver `plan.md`, «Retomada CQ-006, ciclo 2»): T066–T069 permanecem `[X]`. Não criar T070. A reprovação do ciclo 1 da retomada não é defeito de pílula: o harness fotografou `5cee165`, que já contém estas tasks, e `git rev-list --count 5cee165..HEAD` ficou 0. Tester, tester de front-end e `gates.sh` tinham aprovado. Não editar `src/` nem `tests/` por causa dessa reprovação.
+
 ---
 
 ## Notes
