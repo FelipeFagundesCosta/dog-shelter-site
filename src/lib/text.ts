@@ -40,7 +40,7 @@ export function mesAnoBr(ano: number, mes: number): string {
 
 export const CATEGORIA_LABEL: Record<string, string> = {
   alimentacao: "Alimentação",
-  castracao: "Castração",
+  castracao: "Gastos médicos",
   medicamentos: "Medicamentos",
   cuidados: "Cuidados básicos",
   outros: "Outros",

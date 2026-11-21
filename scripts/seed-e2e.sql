@@ -31,7 +31,7 @@ UPDATE sequencias SET valor = 3 WHERE nome = 'livro';
 INSERT INTO transparencia_itens (id, ano, mes, categoria, descricao, valor_centavos, criado_em, atualizado_em)
 VALUES
 ('t1', 2025, 6, 'alimentacao', 'Ração (exemplo)', 50000, '2025-06-01T00:00:00Z', '2025-06-01T00:00:00Z'),
-('t2', 2025, 6, 'castracao', 'Castração (exemplo)', 30000, '2025-06-01T00:00:00Z', '2025-06-01T00:00:00Z'),
+('t2', 2025, 6, 'castracao', 'Gastos médicos (exemplo)', 30000, '2025-06-01T00:00:00Z', '2025-06-01T00:00:00Z'),
 ('t3', 2025, 5, 'medicamentos', 'Remédios (exemplo)', 20000, '2025-05-01T00:00:00Z', '2025-05-01T00:00:00Z');
 
 INSERT INTO caes (id, slug, nome, historia, custeado, publicado, ordem, criado_em, atualizado_em)
