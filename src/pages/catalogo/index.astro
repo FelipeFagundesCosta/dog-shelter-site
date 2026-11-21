@@ -89,7 +89,7 @@ const todosAtivo =
         {filtros.precoMax != null && <input type="hidden" name="preco_max" value={filtros.precoMax / 100} />}
 
         <div class="grupo-filtro">
-          <h3>Gênero</h3>
+          <p class="rotulo-filtro">Gênero</p>
           <label class="opcao">
             <input class="escolha" type="radio" name="genero" value="todos" checked={filtros.genero === "todos"} />
             Todos
@@ -109,7 +109,7 @@ const todosAtivo =
         </div>
 
         <div class="grupo-filtro">
-          <h3>Estado</h3>
+          <p class="rotulo-filtro">Estado</p>
           {(["todas", "otimo", "bom", "regular", "gasto"] as const).map((v) => (
             <label class="opcao">
               <input class="escolha" type="radio" name="conservacao" value={v} checked={filtros.conservacao === v} />
@@ -119,7 +119,7 @@ const todosAtivo =
         </div>
 
         <div class="grupo-filtro">
-          <h3>Preço</h3>
+          <p class="rotulo-filtro">Preço</p>
           <div class="faixas-preco">
             <a class:list={{ ativo: faixa15 }} href={linkComPreco(null, 15)}>Até R$ 15</a>
             <a class:list={{ ativo: faixa1530 }} href={linkComPreco(15, 30)}>R$ 15–30</a>
@@ -128,7 +128,7 @@ const todosAtivo =
         </div>
 
         <div class="grupo-filtro">
-          <h3>Disponibilidade</h3>
+          <p class="rotulo-filtro">Disponibilidade</p>
           {(
             [
               ["disponivel", "Disponíveis"],
@@ -212,8 +212,10 @@ const todosAtivo =
         )}
       </nav>
 
-      <ComoComprar />
     </div>
+  </div>
+  <div class="miolo">
+    <ComoComprar />
   </div>
   <script>
     const painelFiltros = document.querySelector("details.filtros");

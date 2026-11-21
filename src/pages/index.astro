@@ -28,6 +28,8 @@ const mesDestaque = meses[0] ?? null;
 const settings = await lerSettings(db);
 const completo = doacaoCompleta(settings);
 const passos = linhasTexto(settings.doacao_passos);
+const aceitos = linhasTexto(settings.doacao_aceitos);
+const recusados = linhasTexto(settings.doacao_recusados);
 const listaLivros = livros.results ?? [];
 const listaCaes = caes.results ?? [];
 ---
@@ -178,16 +180,45 @@ const listaCaes = caes.results ?? [];
       !completo ? (
         <p class="cartao">As orientações para doação de livros ainda serão publicadas pela equipe.</p>
       ) : (
-        <div class="grade-livros grade-passos">
-          {passos.map((texto, i) => (
-            <article class="cartao">
-              <p class="num-passo">
-                {String(i + 1).padStart(2, "0")}
-              </p>
-              <p>{texto}</p>
-            </article>
-          ))}
-        </div>
+        <>
+          <div class="grade-passos">
+            {passos.map((texto, i) => (
+              <article class="passo-card">
+                <div class="passo-topo">
+                  <p class="num-passo">{String(i + 1).padStart(2, "0")}</p>
+                  <div class="passo-icone-circulo">
+                    <Icone nome="book" tamanho={28} cor="var(--creme)" />
+                  </div>
+                </div>
+                <h2 class="passo-titulo">{texto}</h2>
+              </article>
+            ))}
+          </div>
+          <div class="par-caixas">
+            <section class="caixa-aceita">
+              <h2>A gente aceita</h2>
+              <ul>
+                {aceitos.map((t) => (
+                  <li>
+                    <Icone nome="check" tamanho={20} cor="var(--pessego)" />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section class="caixa-recusa">
+              <h2>Não dá pra aceitar</h2>
+              <ul>
+                {recusados.map((t) => (
+                  <li>
+                    <Icone nome="x" tamanho={20} cor="var(--laranja)" />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        </>
       )
     }
   </section>

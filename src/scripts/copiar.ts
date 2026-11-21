@@ -1,6 +1,8 @@
 function copiarIniciar() {
   const btn = document.getElementById("copiar-chave");
-  const campo = document.getElementById("chave-pix") as HTMLInputElement | null;
+  const campo = document.getElementById(
+    "payload-pix",
+  ) as HTMLInputElement | null;
   const rotulo = btn?.querySelector(".copiar-rotulo");
   const anuncio = document.getElementById("copiar-anuncio");
   if (!btn || !campo || !rotulo) return;

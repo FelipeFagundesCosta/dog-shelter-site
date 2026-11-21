@@ -99,6 +99,6 @@ const precoReais = (Number(livro.preco_centavos) / 100).toFixed(2).replace(".", 
     <button type="submit" class="btn btn-prim">Salvar</button>
   </form>
   <p>
-    <a href={`/admin/livros/${id}/excluir`}>Excluir livro</a>
+    <a class="btn btn-perigo" href={`/admin/livros/${id}/excluir`}>Excluir livro</a>
   </p>
 </Admin>

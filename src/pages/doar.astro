@@ -26,10 +26,17 @@ const mes = meses[0] ?? null;
         <>
           <p>Escaneie o QR ou copie a chave PIX. Não há valor fixo no código.</p>
           <div class="cartao cartao-pix">
-            <img src="/doar/qr" width="280" height="280" alt="QR Code PIX da doação" />
+            <img
+              class="qr-pix"
+              src="/doar/qr"
+              width="280"
+              height="280"
+              alt="QR Code PIX da doação"
+            />
             <label for="chave-pix">Chave PIX</label>
             <input id="chave-pix" class="campo" type="text" readonly value={s.pix_chave!} />
-            <p class="payload-oculto" hidden id="payload-pix">{payload}</p>
+            <label for="payload-pix">Copia e cola</label>
+            <input id="payload-pix" class="campo" type="text" readonly value={payload} />
             <p>
               <button type="button" class="btn btn-prim" id="copiar-chave">
                 <Icone nome="check" tamanho={18} cor="var(--branco)" class="icone-copiado" />
