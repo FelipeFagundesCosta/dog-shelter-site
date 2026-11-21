@@ -44,3 +44,17 @@ Excerpts are capped at 25 words. IDs match curated.md (E001, E002…).
 - Locator: Access signing keys and Avoid key rotation issues
 - Excerpt: "rotates the signing key every 6 weeks" and "Previous keys remain valid for 7 days"
 - Supports: plan.md cache de JWKS
+
+## E007
+- Claim: Workers WebCrypto verifies RSASSA-PKCS1-v1_5 and imports that key type; SHA-256 digest exists.
+- Source: https://developers.cloudflare.com/workers/runtime-apis/web-crypto/
+- Locator: table Supported algorithms, rows RSASSA PKCS1 v1.5 and SHA-256
+- Excerpt: "RSASSA PKCS1 v1.5 | sign() verify() ✓ | importKey() ✓"
+- Supports: plan.md WebCrypto sem jose
+
+## E008
+- Claim: wrangler.jsonc has assets and ASSETS and no PASSWORD_PEPPER; local .dev.vars key list is only PASSWORD_PEPPER.
+- Source: wrangler.jsonc; .dev.vars key names only
+- Locator: assets.binding ASSETS; awk key print of .dev.vars
+- Excerpt: "assets True, PASSWORD_PEPPER in wrangler.jsonc False"
+- Supports: plan.md não gerar types com .dev.vars presente

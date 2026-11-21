@@ -7,8 +7,8 @@
 | Resource | Budget | Spent | Remaining |
 |----------|-------:|------:|----------:|
 | searches | 30 | 3 | 27 |
-| inspections | 40 | 4 | 36 |
-| verifications | 20 | 0 | 20 |
+| inspections | 40 | 6 | 34 |
+| verifications | 20 | 7 | 13 |
 
 Context render cap: 4000 tokens per iteration.
 
@@ -27,3 +27,12 @@ Context render cap: 4000 tokens per iteration.
 | 5 | inspection | Workers limits / pricing snippets | inspections 1 | yes |
 | 6 | inspection | session-management logout snippet | inspections 1 | yes |
 | 7 | inspection | ctx.access limitations snippet | inspections 1 | yes |
+| 8 | inspection | workers/runtime-apis/web-crypto supported algorithms | inspections 1 | yes |
+| 9 | inspection | wrangler.jsonc assets and .dev.vars key names | inspections 1 | yes |
+| 10 | verify | V001 JWT header, certs, iss | verifications 1 | no (confirms E001) |
+| 11 | verify | V002 ctx.access and assets binding | verifications 1 | no |
+| 12 | verify | V003 CPU 10 ms | verifications 1 | no |
+| 13 | verify | V004 logout path | verifications 1 | no |
+| 14 | verify | V005 aud array and key URL | verifications 1 | no |
+| 15 | verify | V006 WebCrypto RSASSA | verifications 1 | yes (E007) |
+| 16 | verify | V007 pepper source is .dev.vars | verifications 1 | yes (E008) |
