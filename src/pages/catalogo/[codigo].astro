@@ -90,13 +90,21 @@ const tagClass =
   .ficha-capa {
     width: 100%;
     max-width: 360px;
+    aspect-ratio: 1 / 1.35;
     border-radius: 16px;
     border: 1.5px solid var(--marinho);
+    box-sizing: border-box;
+  }
+  .capa-poster.ficha-capa {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 320px;
     padding: 20px;
+  }
+  img.ficha-capa {
+    display: block;
+    object-fit: cover;
+    padding: 0;
   }
   .preco-ficha {
     font-family: var(--fonte-titulo);
