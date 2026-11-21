@@ -223,12 +223,12 @@ Projeto único na raiz: `src/`, `tests/unit/`, `tests/e2e/`. Não criar pasta `f
 
 **Independent Test**: `npm run test:e2e` com Lighthouse ≥ 0,90 nas quatro categorias de `/`, `/catalogo` e `/contato` na mesma execução; em 1440 px o painel do cão mede bem mais que 32 px e todo "Doe via PIX" tem `href="/doar"`.
 
-- [ ] T033 [US1] Em `src/styles/global.css`, esconder `#menu-principal:not(.aberto)` abaixo de 1024 px sem a classe `js`. Criar `public/menu-sem-js.css` e ligá-lo só no `<noscript>` de `src/layouts/Publico.astro`. Manter abrir/fechar, Esc e `aria-expanded` em `src/scripts/menu.ts`
-- [ ] T034 [US2] Corrigir o hero (F1), a capa do cartão (F2), a linha mobile na home e na estante (F3), o megafone (F4), a grade de transparência e o `href="/doar"` (F7/F10/D2) e o ritmo das seções (F11) conforme a seção "Correção ciclo 2" de `plan.md`
-- [ ] T035 [US3] "Como comprar" em três colunas (F5), rodapé compacto só em `/catalogo` (F6), gap 31 px (F11), H1 interno 88 px (F13) e "Ordenar" na linha dos atalhos (F16)
-- [ ] T036 [US4] Cartões de passo e caixas aceita/recusa em `src/pages/doar-livros.astro` sem atributo `style` (F9). Em `src/scripts/copiar.ts` e `src/pages/doar.astro`, ícone check e `aria-live` sem apagar o botão com `textContent` (F17)
-- [ ] T037 [US5] `class="btn btn-perigo"` no Excluir de `src/pages/admin/transparencia/index.astro` e `class="campo"` em toda `textarea` de configurações e de cão (novo e edição). Borda do `.cao-card` em 1,5 px (F8, F14)
-- [ ] T038 Acrescentar asserções de regressão (todo "Doe via PIX" com `href="/doar"`, frase do hero, painel largo em 1440, linha de livro em 390) e rodar `npm run test:e2e` até o Lighthouse passar. Não baixar o limiar de 0,90
+- [X] T033 [US1] Em `src/styles/global.css`, esconder `#menu-principal:not(.aberto)` abaixo de 1024 px sem a classe `js`. Criar `public/menu-sem-js.css` e ligá-lo só no `<noscript>` de `src/layouts/Publico.astro`. Manter abrir/fechar, Esc e `aria-expanded` em `src/scripts/menu.ts`
+- [X] T034 [US2] Corrigir o hero (F1), a capa do cartão (F2), a linha mobile na home e na estante (F3), o megafone (F4), a grade de transparência e o `href="/doar"` (F7/F10/D2) e o ritmo das seções (F11) conforme a seção "Correção ciclo 2" de `plan.md`
+- [X] T035 [US3] "Como comprar" em três colunas (F5), rodapé compacto só em `/catalogo` (F6), gap 31 px (F11), H1 interno 88 px (F13) e "Ordenar" na linha dos atalhos (F16)
+- [X] T036 [US4] Cartões de passo e caixas aceita/recusa em `src/pages/doar-livros.astro` sem atributo `style` (F9). Em `src/scripts/copiar.ts` e `src/pages/doar.astro`, ícone check e `aria-live` sem apagar o botão com `textContent` (F17)
+- [X] T037 [US5] `class="btn btn-perigo"` no Excluir de `src/pages/admin/transparencia/index.astro` e `class="campo"` em toda `textarea` de configurações e de cão (novo e edição). Borda do `.cao-card` em 1,5 px (F8, F14)
+- [X] T038 Acrescentar asserções de regressão (todo "Doe via PIX" com `href="/doar"`, frase do hero, painel largo em 1440, linha de livro em 390) e rodar `npm run test:e2e` até o Lighthouse passar. Não baixar o limiar de 0,90
 
 ---
 
