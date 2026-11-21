@@ -138,3 +138,14 @@ pêssego/marinho 9,9:1 · dourado/painel 6,0:1.
 4. Fotos reais (livros/cães) substituem os placeholders quando existirem.
 5. Autor nas capas `#D35013` e `#B8460F`: Alegreya 700, 19 px, `--creme`. Motivo: 15 px não atinge 4,5:1 com a paleta. As outras capas continuam com o autor a 15 px peso 400.
 6. Título da linha de livro abaixo de 768 px: Lilita One 12 px, peso 400, `--creme` sobre `#5E7A5A` (3,97:1), `#D35013` (3,56:1) e `#B8460F` (4,47:1). Motivo: 12 px pede 4,5:1; nenhuma cor da paleta atinge 4,5:1 sobre `#D35013` (branco fica em 4,26:1); 12 px negrito continua texto pequeno; 24 px ou 19 px negrito cortam o título na caixa de 72×104. As outras capas e o título a 30 px não entram neste desvio.
+
+## Emenda 2026-11-21
+
+Esta emenda prevalece sobre o cartaz em `design/referencias/` e em `figma-fonte/` nos pontos abaixo. PNG e `design/frontend.json` não mudam.
+
+- Quarto cartão da faixa de impacto: rótulo **animais para adoção**, legenda **disponíveis** (no lugar de “castrações pagas”). A categoria **Castração** nas barras de transparência permanece.
+- Etiqueta **Disponível para adoção**: pílula, Nunito 800 12 px (`0.75 rem`), caixa-alta, fundo `--pessego`, texto `--marinho`.
+- Botão primário e marinho: texto `--branco` em repouso, hover, foco, ativo e visitado. Fantasma: texto `--marinho`. Anel de foco 3 px; no botão marinho o anel é `--pessego`.
+- Caixas “A gente aceita” e “Não dá pra aceitar”: mesma largura; de 768 px em diante, mesma altura, na home e em `/doar-livros`.
+- Fio vertical do hero: 2 px no centro de um vão de 80 px, sem o painel azul por cima do fio, só a partir de 1200 px.
+- De 1024 px em diante, “Doe via PIX”, o ícone e o arroba na mesma linha (`inline-flex`); 56 px entre a marca e “A estante” (`gap` 12 px + `margin-left` 44 px na navegação).
