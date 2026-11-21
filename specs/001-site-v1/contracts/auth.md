@@ -1,5 +1,7 @@
 # Contrato de autenticação
 
+**Substituído em 2026-11-21** por `specs/003-login-cloudflare-access/contracts/acesso.md`. O texto abaixo é histórico da v1 (PBKDF2, sessão, bloqueio e senha temporária) e não deve ser implementado. A emenda da spec está em `specs/001-site-v1/spec.md` (sessão 2026-11-21) e em `specs/003-login-cloudflare-access/spec.md`.
+
 Complementa `contracts/http.md`. Constantes que o código e o `scripts/seed-admin.mjs` devem compartilhar (importar o mesmo módulo, não copiar o número em dois lugares sem teste):
 
 | Constante | Valor |

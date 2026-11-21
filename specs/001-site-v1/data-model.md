@@ -1,5 +1,7 @@
 # Data model: Site v1 do Cão Quixote
 
+**Emenda 2026-11-21:** as seções `admins`, `sessoes`, `tentativas_login` e `tentativas_login_ip` abaixo descrevem o modelo antigo. O modelo vigente da equipe está em `specs/003-login-cloudflare-access/data-model.md`. A tabela `auditoria` permanece; a autoria nova é o e-mail da conta Google. Não apagar o histórico.
+
 Banco: Cloudflare D1 (SQLite). Horários em texto ISO-8601 UTC (`YYYY-MM-DDTHH:MM:SSZ`). Exibição em `America/Sao_Paulo`. Dinheiro em centavos inteiros. A migração `migrations/0001_init.sql` deve criar exatamente estas tabelas. Textos de visitante são texto puro; a página escapa na renderização e usa `white-space: pre-line`. Proibido `set:html` com dado do banco.
 
 ## site_settings

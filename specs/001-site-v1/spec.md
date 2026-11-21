@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-20
 
-**Status**: Draft
+**Status**: Emendada em 2026-11-21 pela feature `003-login-cloudflare-access` (acesso da equipe por Cloudflare Access com conta Google). O parágrafo Input abaixo é o pedido original e fica como histórico.
 
 **Input**: User description: "Site v1 do sebo solidário Cão Quixote: a venda de livros usados financia alimentação, castração, medicamentos e cuidados básicos de animais comunitários. Conteúdo público em português do Brasil (contato, como doar livros, catálogo com busca e filtros, cães ajudados, transparência mensal). Reserva de livro abre conversa no WhatsApp, sem pagamento online. Doação em dinheiro por chave PIX estática e QR Code. Painel interno com e-mail e senha para a equipe manter livros, cães, transparência, contato e outros admins. Identidade visual Pôster vintage."
 
@@ -16,9 +16,17 @@ Respostas decididas pelo analista neste ciclo (não havia pessoa disponível par
 
 - Q: O botão Reservar tira o livro da disponibilidade ou só abre o WhatsApp? → A: Só abre o WhatsApp com título, autor e código. O status só muda quando a equipe marca reservado, vendido ou disponível (FR-013, FR-014).
 - Q: Livros já vendidos ou reservados continuam no catálogo? → A: Sim. A lista abre em "disponíveis" e a visitante pode incluir os demais (FR-009).
-- Q: Como a equipe recupera a senha se o site não envia e-mail? → A: Outro membro define uma senha temporária com troca obrigatória. Se só houver um membro, a recuperação é a operação de setup, fora do site (FR-028).
+- Q: Como a equipe recupera a senha se o site não envia e-mail? → A: Outro membro define uma senha temporária com troca obrigatória. Se só houver um membro, a recuperação é a operação de setup, fora do site (FR-028). **Superada em 2026-11-21:** não há mais senha; ver a sessão abaixo.
 - Q: WhatsApp, endereço, horário e PIX ficam gravados no site ou a equipe altera quando quiser? → A: A equipe altera no painel. Campo vazio não é preenchido com dado inventado (FR-004, FR-032).
 - Q: Em quanto tempo a visitante vê um livro recém-marcado como reservado? → A: Em até 60 segundos, sem republicar o site (FR-015, SC-004).
+
+### Session 2026-11-21
+
+Emenda aprovada pelo Felipe (CQ-005). O detalhe novo está em `specs/003-login-cloudflare-access/spec.md`. Os identificadores abaixo mudam de sentido; o texto antigo de senha não vale mais.
+
+- Q: A equipe continua entrando com e-mail e senha? → A: Não. Entra com a conta Google pelo Cloudflare Access. Senha, bloqueio por tentativas, senha temporária e sessão própria saem (FR-022, FR-023, FR-024, FR-026, FR-028).
+- Q: Como fica a recusa de quem não pode entrar? → A: Prova inválida ou ausente mostra sempre "Não foi possível confirmar o seu acesso." Prova válida de e-mail inativo ou desconhecido mostra sempre "Esta conta Google não está autorizada a usar o painel." (FR-023, FR-026, SC-007).
+- Q: O que acontece com o último membro e com o histórico? → A: Continua proibido desativar ou remover o último ativo. A autoria no histórico é o e-mail da conta Google. O aviso de privacidade passa a citar esse login (FR-027, FR-029, FR-030, FR-031, SC-008).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -63,24 +71,24 @@ A visitante percorre o catálogo, busca por título, autor ou gênero, filtra po
 
 ### User Story 3 - Equipe mantém o catálogo (Priority: P1)
 
-Uma pessoa da equipe entra no painel com e-mail e senha, publica um livro com capa, corrige os dados, troca o status entre disponível, reservado e vendido e, se precisar, exclui o livro. Quem não entrou não acessa o painel nem altera nada.
+Uma pessoa da equipe entra no painel com a conta Google, pelo Cloudflare Access, publica um livro com capa, corrige os dados, troca o status entre disponível, reservado e vendido e, se precisar, exclui o livro. Quem o portão não reconhece, ou cujo e-mail não está ativo na equipe, não acessa o painel nem altera nada. Não há senha do site.
 
 **Why this priority**: Sem a equipe conseguir atualizar o acervo, o catálogo público fica parado e a reserva perde a confiança.
 
-**Independent Test**: Criar o primeiro acesso por fora do site, entrar, publicar um livro, vê-lo no catálogo, marcá-lo como reservado e confirmar que um novo visitante vê o status atualizado em até 60 segundos. Sair e confirmar que o painel pede senha de novo.
+**Independent Test**: Criar o primeiro acesso por fora do site, entrar com a conta Google já cadastrada, publicar um livro, vê-lo no catálogo, marcá-lo como reservado e confirmar que um novo visitante vê o status atualizado em até 60 segundos. Sair pelo botão do portão e confirmar que uma nova visita depende de o portão reconhecer a conta de novo.
 
 **Acceptance Scenarios**:
 
 1. **Given** nenhuma conta criada, **When** uma pessoa abre o endereço do painel, **Then** não consegue se cadastrar sozinha nem criar a primeira conta por uma página pública.
-2. **Given** a primeira conta já preparada pela operação de setup, **When** a pessoa informa e-mail e senha corretos, **Then** entra no painel.
-3. **Given** e-mail ou senha errados, **When** a pessoa tenta entrar, **Then** vê uma mensagem genérica, igual quando o e-mail não existe e quando só a senha está errada, sem dizer qual dos dois falhou.
-4. **Given** cinco tentativas inválidas para o mesmo e-mail em 15 minutos, **When** ocorre uma nova tentativa nesse prazo, **Then** o acesso daquele e-mail fica recusado por 15 minutos, ainda com a mensagem genérica.
+2. **Given** a primeira conta já preparada pela operação de setup e o portão reconhecendo a conta Google dela, **When** a pessoa abre o painel, **Then** entra sem digitar senha do site.
+3. **Given** prova de acesso ausente, inválida, expirada ou portão sem configuração, **When** a pessoa tenta abrir o painel, **Then** vê "Não foi possível confirmar o seu acesso." e a página não diz a causa.
+4. **Given** prova válida de um e-mail que não está ativo na equipe, **When** a pessoa tenta abrir o painel, **Then** vê "Esta conta Google não está autorizada a usar o painel.", igual para e-mail desconhecido e para e-mail inativo.
 5. **Given** a pessoa autenticada, **When** ela inclui um livro com título, autor, gênero, conservação, preço e capa e o marca como publicado, **Then** o livro aparece no catálogo público com um código único no formato CQ- seguido de número, que não é reaproveitado se o livro for excluído.
 6. **Given** um livro publicado, **When** a pessoa muda o status para reservado, vendido ou de volta para disponível, **Then** um visitante que abre o catálogo de novo vê o novo status em até 60 segundos, sem precisar de uma republicação do site.
 7. **Given** um livro em rascunho (não publicado), **When** um visitante abre o catálogo, **Then** esse livro não aparece.
 8. **Given** a pessoa pede para excluir um livro, **When** ela ainda não confirmou, **Then** nada é apagado; após confirmar, o livro some do catálogo e do painel.
-9. **Given** a pessoa encerra a sessão ou fica 12 horas sem atividade, **When** ela tenta usar o painel, **Then** precisa entrar de novo.
-10. **Given** uma pessoa não autenticada, **When** ela tenta abrir ou alterar qualquer endereço do painel, **Then** é levada ao login e nenhuma alteração acontece.
+9. **Given** a pessoa aciona Sair, **When** ela tenta usar o painel de novo sem o portão reconhecer a conta, **Then** não entra. O site não mantém sessão própria de 12 horas.
+10. **Given** uma pessoa sem prova aceitável ou sem e-mail ativo, **When** ela tenta abrir ou alterar qualquer endereço do painel, **Then** vê a recusa correspondente e nenhuma alteração acontece.
 
 ---
 
@@ -153,21 +161,21 @@ A visitante vê, mês a mês, quanto entrou e para onde foi: alimentação, cast
 
 ### User Story 8 - Cuidar da equipe, dos dados públicos e do histórico (Priority: P2)
 
-Quem já entrou no painel atualiza contato, horário, PIX e textos de doação; convida outra pessoa da equipe pelo e-mail; desativa ou remove alguém, sem nunca apagar o último acesso ativo; pede que a outra pessoa troque uma senha temporária; e consulta quem alterou o quê e quando.
+Quem já entrou no painel atualiza contato, horário, PIX e textos de doação; adiciona outra pessoa da equipe com nome e e-mail da conta Google; desativa, reativa ou remove alguém, sem nunca desativar ou remover o último acesso ativo; e consulta quem alterou o quê e quando. Não há senha temporária.
 
 **Why this priority**: Evita dependência de uma única pessoa e de um programador para mudar o WhatsApp ou a chave PIX, depois que o miolo do catálogo já funciona.
 
-**Independent Test**: Com duas contas ativas, a primeira cria a segunda, define senha temporária, a segunda entra e é obrigada a trocar a senha, e a primeira não consegue desativar a si mesma se for a única ativa. O histórico mostra as alterações com autoria e horário.
+**Independent Test**: Com duas contas ativas, a primeira cria a segunda só com nome e e-mail, a segunda entra com a conta Google, e a primeira não consegue desativar a si mesma se for a única ativa. O histórico mostra as alterações com o e-mail de quem fez e o horário.
 
 **Acceptance Scenarios**:
 
-1. **Given** uma pessoa autenticada, **When** ela adiciona nome, e-mail e senha inicial de outra pessoa, **Then** a nova pessoa consegue entrar e não existe cadastro aberto ao público.
-2. **Given** duas ou mais pessoas ativas, **When** uma desativa ou remove a outra, **Then** a pessoa removida perde o acesso nas próximas tentativas e a que ficou continua entrando.
+1. **Given** uma pessoa autenticada, **When** ela adiciona nome e e-mail de outra pessoa, **Then** a nova pessoa consegue entrar com a conta Google e não existe cadastro aberto ao público.
+2. **Given** duas ou mais pessoas ativas, **When** uma desativa ou remove a outra, **Then** a pessoa removida perde o acesso nas próximas visitas e a que ficou continua entrando.
 3. **Given** uma única pessoa ativa, **When** ela tenta desativar ou remover a si mesma, **Then** a operação é recusada e ela continua conseguindo entrar.
-4. **Given** uma pessoa ativa, **When** outra pessoa da equipe define uma senha temporária para ela, **Then** no próximo acesso ela é obrigada a escolher uma senha nova antes de usar o painel, e a senha temporária deixa de valer depois de 72 horas se não for usada.
-5. **Given** a única pessoa da equipe esqueceu a senha, **When** se procura um e-mail automático de redefinição, **Then** ele não existe; a recuperação é uma operação local de quem administra o site, fora das páginas públicas.
-6. **Given** qualquer inclusão, edição, exclusão, mudança de status, mudança de dados públicos ou mudança de equipe, **When** a ação é concluída, **Then** o histórico guarda quem fez, o que fez e quando, e uma pessoa autenticada consegue ler esse histórico.
-7. **Given** senha com menos de 12 caracteres ou sem letra ou sem número, **When** alguém tenta defini-la, **Then** o painel recusa e explica a regra.
+4. **Given** uma pessoa inativa, **When** outra pessoa da equipe a reativa, **Then** a conta Google dela volta a abrir o painel.
+5. **Given** a única pessoa da equipe perde a conta Google, **When** se procura um e-mail automático de redefinição ou uma senha temporária, **Then** isso não existe; a recuperação é uma operação de quem administra o site, fora das páginas públicas.
+6. **Given** qualquer inclusão, edição, exclusão, mudança de status, mudança de dados públicos ou mudança de equipe, **When** a ação é concluída, **Then** o histórico guarda o e-mail da conta que entrou, o que fez e quando, e uma pessoa autenticada consegue ler esse histórico.
+7. **Given** um pedido para definir senha do site, **When** alguém procura essa ação no painel, **Then** ela não existe.
 
 ---
 
@@ -181,7 +189,7 @@ Quem já entrou no painel atualiza contato, horário, PIX e textos de doação; 
 - Código de livro excluído não volta a ser usado.
 - Busca só com espaços ou com caracteres especiais: tratada como busca vazia, sem erro técnico exposto à visitante.
 - Página de livro, cão ou mês inexistente: mensagem de não encontrado com caminho de volta, sem detalhes internos.
-- Sessão expirada no meio de um formulário: a alteração não é salva e a pessoa é convidada a entrar de novo; o que ela tinha digitado pode se perder, e o texto da tela avisa isso.
+- Prova de acesso vencida no meio de um formulário: a alteração não é salva e a pessoa vê "Não foi possível confirmar o seu acesso."; o que ela tinha digitado pode se perder.
 - Pedido de alteração vindo de outro site, sem a pessoa ter submetido o formulário do próprio painel: a alteração não acontece.
 - Link de WhatsApp ou Instagram: abre fora do site e o texto acessível avisa isso.
 - Visitante com ampliação de texto em 200%: o conteúdo continua legível, sem corte de botões essenciais.
@@ -214,16 +222,16 @@ Quem já entrou no painel atualiza contato, horário, PIX e textos de doação; 
 - **FR-019**: O preço de um livro deve ser no mínimo R$ 1,00 e no máximo R$ 9.999,99. O painel deve recusar valores fora dessa faixa.
 - **FR-020**: Capas e fotos devem aceitar somente JPEG, PNG ou WebP de até 5 MB. Arquivo recusado não substitui a imagem anterior. Toda imagem informativa deve ter alternativa textual (título do livro ou nome do cão).
 - **FR-021**: Excluir livro, cão, item de transparência ou membro da equipe deve exigir confirmação explícita.
-- **FR-022**: O acesso da equipe é somente por e-mail e senha. Não há entrada por rede social, não há cadastro público e a primeira conta não pode ser criada por uma página aberta do site; ela nasce de uma operação de setup feita por quem administra o site.
-- **FR-023**: A senha não pode ser guardada de forma recuperável. Ela deve ter pelo menos 12 caracteres, incluindo ao menos uma letra e um número. Senha fora da regra é recusada com explicação.
-- **FR-024**: A sessão da equipe deve terminar ao sair e após 12 horas sem atividade. Uma pessoa não autenticada não vê nem altera dados do painel.
+- **FR-022**: O acesso da equipe é pela conta Google, por meio do Cloudflare Access. Não há senha do site, não há cadastro público e a primeira conta não pode ser criada por uma página aberta do site; ela nasce de uma operação de setup feita por quem administra o site, uma vez por ambiente. Emenda 2026-11-21: o texto anterior, que exigia e-mail e senha e proibia rede social, não vale mais.
+- **FR-023**: O site não pede nem guarda senha. Prova de acesso ausente, inválida, expirada ou portão sem configuração utilizável mostra exatamente "Não foi possível confirmar o seu acesso." e não revela a causa. Emenda 2026-11-21: a regra antiga de 12 caracteres não vale mais.
+- **FR-024**: O site não mantém sessão própria da equipe. Cada visita ao painel confere a prova de novo. O botão Sair leva a `/cdn-cgi/access/logout`. Uma pessoa sem prova aceitável, ou cujo e-mail não está ativo, não vê nem altera dados do painel. Emenda 2026-11-21: o prazo de 12 horas sem atividade não vale mais; o prazo é o da prova do portão.
 - **FR-025**: Toda ação que grava, altera ou apaga dados deve recusar pedidos forjados a partir de outro site.
-- **FR-026**: Depois de 5 tentativas de entrada inválidas para o mesmo e-mail dentro de 15 minutos, novas tentativas desse e-mail devem ser recusadas por 15 minutos. A mensagem de falha deve ser sempre a mesma, sem revelar se o e-mail existe.
-- **FR-027**: Qualquer membro ativo deve poder adicionar outro membro (nome, e-mail e senha inicial) e desativar ou remover outro membro. O sistema deve recusar desativar ou remover o último membro ativo, inclusive quando a pessoa tenta fazer isso consigo mesma.
-- **FR-028**: Um membro ativo deve poder definir senha temporária para outro. No acesso seguinte a pessoa é obrigada a criar uma senha nova antes de usar o painel. A senha temporária expira em 72 horas. Não há redefinição por e-mail. Se o único membro perder a senha, a recuperação é a mesma operação de setup, fora do site.
-- **FR-029**: O painel deve registrar em histórico quem alterou o quê e quando, para livros, cães, transparência, dados públicos e membros. Membros autenticados podem ler esse histórico. O histórico cobre pelo menos os últimos 24 meses.
-- **FR-030**: Os únicos dados pessoais armazenados são nome e e-mail dos membros da equipe. O site público não oferece formulário de nome, e-mail ou telefone da visitante, nem cookies de rastreamento. O contato da visitante acontece pelo WhatsApp, Instagram ou e-mail já exibidos.
-- **FR-031**: O site deve ter um aviso de privacidade em linguagem simples, dizendo quais dados a equipe guarda, que a visitante não é cadastrada e como falar com a equipe.
+- **FR-026**: O site não conta tentativas de senha nem bloqueia e-mail por 15 minutos. Prova válida de e-mail desconhecido ou inativo mostra exatamente "Esta conta Google não está autorizada a usar o painel.", a mesma frase nos dois casos, sem repetir o e-mail. Emenda 2026-11-21: o bloqueio de 5 tentativas não vale mais.
+- **FR-027**: Qualquer membro ativo deve poder adicionar outro membro (nome e e-mail da conta Google, sem senha), desativar, reativar ou remover outro membro. O sistema deve recusar desativar ou remover o último membro ativo, inclusive quando a pessoa tenta fazer isso consigo mesma. Remover exige confirmação.
+- **FR-028**: Não há senha temporária, troca obrigatória de senha nem redefinição por e-mail. Se o único membro perder a conta Google, a recuperação é uma operação de quem administra o site, fora do site, da mesma classe da operação de setup. Emenda 2026-11-21: as regras de senha temporária de 72 horas não valem mais.
+- **FR-029**: O painel deve registrar em histórico quem alterou o quê e quando, para livros, cães, transparência, dados públicos e membros. A autoria é o e-mail da conta Google com a qual a pessoa entrou. Membros autenticados podem ler esse histórico. O histórico cobre pelo menos os últimos 24 meses. Só abrir o painel ou acionar Sair não cria linha nova.
+- **FR-030**: Os únicos dados pessoais armazenados são nome e e-mail dos membros da equipe. O site público não oferece formulário de nome, e-mail ou telefone da visitante, nem cookies de rastreamento. Um cookie funcional que só impede pedido forjado no painel é permitido e não é rastreamento nem sessão de login. O contato da visitante acontece pelo WhatsApp, Instagram ou e-mail já exibidos. A entrada da equipe usa a conta Google via Cloudflare Access; o site guarda o nome digitado pela equipe e o e-mail.
+- **FR-031**: O site deve ter um aviso de privacidade em linguagem simples, dizendo que a equipe entra com a conta Google por meio do Cloudflare Access, que o site guarda nome e e-mail dessas pessoas, que a visitante não é cadastrada e como falar com a equipe.
 - **FR-032**: A equipe deve poder editar, pelo painel, WhatsApp, Instagram, e-mail público, endereço, horário, chave PIX (com tipo), nome do recebedor, cidade do recebedor e os textos de doação de livros.
 - **FR-033**: Páginas públicas devem ter título próprio, descrição e dados básicos para compartilhamento em redes. O painel não deve ser oferecido para indexação; as páginas públicas sim.
 - **FR-034**: Cada página deve ter um único título principal, hierarquia de títulos, rótulos nos campos, foco visível e caminho por teclado. Links que abrem WhatsApp ou Instagram devem avisar que saem do site.
@@ -239,10 +247,9 @@ Quem já entrou no painel atualiza contato, horário, PIX e textos de doação; 
 - **Livro**: exemplar à venda. Atributos: código único, título, autor, gênero, conservação, preço, status de venda, visibilidade (publicado ou oculto), capa, datas de criação e atualização. Um código nunca volta a ser usado.
 - **Cão ajudado**: relato público de um animal. Atributos: nome, história, o que foi custeado, foto, visibilidade, ordem de exibição.
 - **Lançamento de transparência**: um destino de dinheiro dentro de um mês. Atributos: ano, mês, categoria, descrição, valor. O total do mês é a soma dos lançamentos.
-- **Membro da equipe**: quem acessa o painel. Atributos: nome, e-mail único, senha irreversível, ativo ou inativo, indicação de senha temporária pendente. Só e-mail e nome são dados pessoais.
-- **Sessão**: acesso em andamento de um membro, com prazo de 12 horas sem atividade e encerramento voluntário.
-- **Tentativa de entrada**: registro usado para contar falhas recentes de um e-mail e aplicar a pausa de 15 minutos.
-- **Histórico**: quem fez qual alteração, em qual registro, e quando.
+- **Membro da equipe**: quem acessa o painel. Atributos: nome, e-mail único da conta Google, ativo ou inativo. Não há senha. Só e-mail e nome são dados pessoais. Emenda 2026-11-21: senha irreversível e senha temporária pendente saíram.
+- **Prova de acesso**: reconhecimento, a cada visita, feito pelo Cloudflare Access. O site não guarda sessão. Emenda 2026-11-21: a entidade Sessão deixou de existir.
+- **Histórico**: quem fez qual alteração, em qual registro, e quando. A autoria é o e-mail da conta Google. Emenda 2026-11-21: a entidade Tentativa de entrada deixou de existir.
 - **Dados públicos do site**: um único conjunto editável com WhatsApp, Instagram, e-mail, endereço, horário, PIX e textos de como doar livros.
 - **Página pública**: início, contato, como doar livros, catálogo, ficha do livro, cães, ficha do cão, transparência, doação em dinheiro e privacidade.
 
@@ -254,9 +261,9 @@ Quem já entrou no painel atualiza contato, horário, PIX e textos de doação; 
 - **SC-002**: A partir da ficha de um livro disponível, a visitante chega ao WhatsApp com título, autor e código corretos em um único acionamento (Reservar).
 - **SC-003**: Um membro já autenticado publica um livro completo, com capa, em menos de 3 minutos.
 - **SC-004**: Depois que a equipe marca um livro como reservado, um visitante que abre a ficha de novo vê o status novo em até 60 segundos, em pelo menos 95% das verificações feitas em sequência.
-- **SC-005**: Todas as páginas públicas e a tela de entrada da equipe passam em uma verificação automática de acessibilidade sem problemas graves ou críticos, e cada página tem um único título principal.
+- **SC-005**: Todas as páginas públicas, a tela de acesso negado e o painel passam em uma verificação automática de acessibilidade sem problemas graves ou críticos, e cada página tem um único título principal.
 - **SC-006**: Cada página pública atinge nota mínima de 90 em desempenho, acessibilidade, boas práticas e SEO numa auditoria padrão de página web, em visualização de celular.
-- **SC-007**: Em 100% das tentativas de entrada inválidas testadas, a mensagem é a mesma para e-mail inexistente e para senha errada.
+- **SC-007**: Em 100% das tentativas com prova ausente, inválida, expirada ou portão sem configuração, a frase é "Não foi possível confirmar o seu acesso." e a causa não aparece. Em 100% das tentativas com prova válida e e-mail inativo ou desconhecido, a frase é "Esta conta Google não está autorizada a usar o painel." Emenda 2026-11-21: o critério antigo, de uma só frase para e-mail inexistente e senha errada, não vale mais.
 - **SC-008**: Em 100% das tentativas de desativar ou remover o último membro ativo, a operação é recusada e esse membro ainda consegue entrar.
 - **SC-009**: Uma visitante lê o total de um mês e a lista de destinos sem criar conta e sem informar dados pessoais.
 - **SC-010**: Nenhuma página pública apresenta formulário pedindo nome, e-mail ou telefone da visitante.
@@ -268,15 +275,14 @@ Quem já entrou no painel atualiza contato, horário, PIX e textos de doação; 
 - O botão Reservar apenas abre o WhatsApp. Quem marca o livro como reservado ou vendido é a equipe, depois da conversa. Isso evita reserva anônima duplicada e qualquer gravação feita por visitante.
 - Livros vendidos e reservados continuam no acervo, para a visitante ver o movimento do sebo. A lista abre filtrada em disponíveis.
 - Ainda não foram fornecidos número de WhatsApp, Instagram, e-mail público, endereço, horário, chave PIX, nome do recebedor, cidade, domínio final nem quem será a primeira pessoa da equipe. Esses dados são configuráveis. Até serem preenchidos, o site não inventa valores. A operação de setup da primeira conta é feita por quem administra o site, uma vez por ambiente, fora de qualquer página pública.
-- Não há serviço de e-mail. Redefinição de senha é feita por outro membro ou, no caso do único membro, pela operação de setup. Isso mantém o custo recorrente limitado ao domínio.
+- Não há serviço de e-mail transacional. Não há redefinição de senha: a senha do site deixou de existir em 2026-11-21. Se o único membro perder a conta Google, a recuperação é a operação de setup, fora do site.
 - Volume esperado no primeiro ano: até 500 livros, até 100 cães, até 36 meses de transparência e menos de 10 membros. Não é meta atender picos de grande portal.
 - Um livro tem um gênero. A ordem padrão do catálogo é a de publicação, a mais recente primeiro. A ordem dos cães é a definida pela equipe.
 - Preço mínimo de R$ 1,00 evita exemplar "à venda" sem valor. O teto de R$ 9.999,99 cobre o sebo sem abrir espaço para erro de digitação grosseiro.
-- Fuso de Brasília para meses, horários exibidos e prazos de sessão, bloqueio e senha temporária.
-- Sessão de 12 horas sem atividade, sem opção de "continuar conectado".
-- Pausa de entrada: 5 falhas em 15 minutos, pausa de 15 minutos por e-mail. A mensagem genérica também vale durante a pausa, para não revelar se a conta existe.
-- Senha temporária vale 72 horas e obriga troca no primeiro uso.
-- Histórico guardado por 24 meses.
+- Fuso de Brasília para meses e horários exibidos. Emenda 2026-11-21: não há mais prazo de sessão, bloqueio por tentativas nem senha temporária para converter nesse fuso.
+- A equipe entra com a conta Google pelo Cloudflare Access. O site confere a prova a cada visita e não oferece "continuar conectado".
+- Não há pausa de 5 falhas nem senha temporária de 72 horas. Emenda 2026-11-21.
+- Histórico guardado por 24 meses. A autoria é o e-mail da conta Google.
 - Imagens até 5 MB, somente JPEG, PNG ou WebP.
 - PIX de doação não traz valor: a pessoa escolhe o valor no banco.
 - Textos de doação de livros, contato e PIX são editáveis no painel para a equipe não depender de uma nova publicação a cada mudança de horário ou chave.
