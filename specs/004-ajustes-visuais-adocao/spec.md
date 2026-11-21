@@ -24,6 +24,12 @@ Decisões do analista neste ciclo (não havia pessoa para escolher). Cada uma j�
 - Q: O que diz a legenda do quarto cartão, e quem entra na conta? → A: Rótulo "animais para adoção", legenda "disponíveis". A conta é só cão publicado com a marca ligada. Rascunho não entra, mesmo com a marca ligada. Zero aparece como zero. "Animais atendidos" continua a ser todos os cães publicados.
 - Q: Qual cão de exemplo nasce com a marca? → A: No exemplo longo, Mel ligada e Bidu (oculto) também ligado, para provar que oculto não entra na conta: o quarto número é 1, não 2. Na suíte automática, Rex ligado e um cão oculto extra ligado, que não aparece no site. Não são animais reais.
 
+### Session 2026-11-21 (emenda 005)
+
+A feature `005-gastos-medicos` não reabre as correções visuais nem a etiqueta. Só o nome público da categoria de gasto muda.
+
+- Q: O nome público "Castração" continua obrigatório nesta spec? → A: Não. A feature 005 troca só esse nome visível para "Gastos médicos". A categoria não é removida. O indicador "castrações pagas" continua ausente. Marca-texto, rodapé e histórias continuam. FR-013, FR-019 (no trecho que exigia o texto "Castração"), SC-008 e a entidade "Lançamento de transparência" ficam superados só nesse rótulo. O restante desta spec não se reabre.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Ler o botão em qualquer estado (Priority: P1)
@@ -159,13 +165,13 @@ A faixa de impacto deixa de contar castrações pagas. O quarto cartão passa a 
 - **FR-010**: Abaixo de 1024 px o menu continua hambúrguer: botão de 44 px, `aria-expanded`, rótulos "Abrir menu" e "Fechar menu", Esc e o clique no link fecham, e o cabeçalho fechado tem no máximo 140 px. Nenhuma página das rotas já listadas ganha rolagem horizontal em 390, 768 ou 1440 px.
 - **FR-011**: A faixa de impacto mostra, nesta ordem: livros vendidos (desde o início), arrecadados (em vendas), animais atendidos (publicados) e animais para adoção (disponíveis). Os três primeiros cálculos não mudam. O quarto é a quantidade de cães publicados com a marca de adoção ligada. Zero aparece como 0.
 - **FR-012**: A expressão "castrações pagas" não aparece na interface pública, no painel, nos testes nem na cópia operacional. O cálculo antigo, que contava lançamentos de transparência da categoria castração, deixa de alimentar a home.
-- **FR-013**: A categoria de gasto Castração permanece no cadastro, no seletor do painel, nas barras de "Para onde vai cada real", nos exemplos de gasto e no teste que exige o texto "Castração". Permanecem também o marca-texto do hero ("alimentação, castração, medicação & cuidados básicos"), o rodapé que descreve o destino do dinheiro e as histórias que dizem que um cão foi castrado. Esses textos não viram "adoção".
+- **FR-013**: A categoria de gasto permanece no cadastro, no seletor do painel, nas barras de "Para onde vai cada real" e nos exemplos de gasto. Permanecem também o marca-texto do hero ("alimentação, castração, medicação & cuidados básicos"), o rodapé que descreve o destino do dinheiro e as histórias que dizem que um cão foi castrado. Esses textos não viram "adoção". Superada em 2026-11-21 pela feature 005 só no rótulo visível, que passa a "Gastos médicos", e no teste que deixa de exigir o texto "Castração". A categoria não sai.
 - **FR-014**: Cada cão ganha a marca inteira "disponível para adoção", só 0 ou 1, nascendo em 0 nos cães que já existem e nos novos. A marca entra numa migração nova, a seguinte à de acesso, sem reescrever as migrações já aplicadas. Cães já gravados ficam desligados até a equipe ligar.
 - **FR-015**: No formulário de criar e de editar cão, ao lado de "Publicado", há a opção "Disponível para adoção", desligada por padrão na criação e refletindo o valor gravado na edição. Desligar grava 0. A lista de cães do painel mostra se a marca está ligada.
 - **FR-016**: No site público, o cão publicado com a marca ligada mostra a etiqueta "Disponível para adoção" no cartão (home e lista de cães) e na página do cão. A etiqueta usa o formato das etiquetas do cartaz: pílula, caixa-alta, 12 px, fundo pêssego, texto marinho. Cão sem a marca não mostra a etiqueta. A etiqueta não substitui o nome do cão no título da página.
 - **FR-017**: A home continua mostrando no máximo três cães publicados. A etiqueta aparece neles quando a marca está ligada. A conta do quarto cartão inclui todos os publicados com a marca, não só os três da vitrine. Oculto não entra na vitrine nem na conta.
 - **FR-018**: Os dados continuam de exemplo. No exemplo longo, Mel (publicada) fica ligada e Bidu (oculto) fica ligado; Thor e Luna ficam desligados. Na suíte automática, Rex fica ligado e existe um cão oculto ligado que o público não vê. Não se usa animal real nem dado pessoal novo.
-- **FR-019**: Cada comportamento novo tem teste automático não interativo: a cor do texto dos botões, o tamanho das caixas, o fio dos cartões, o vão da navegação, a ausência de "castrações pagas", a presença de "Castração" na transparência, a etiqueta, o padrão desligado e a conta que ignora ocultos. A suíte que já existia continua passando.
+- **FR-019**: Cada comportamento novo tem teste automático não interativo: a cor do texto dos botões, o tamanho das caixas, o fio dos cartões, o vão da navegação, a ausência de "castrações pagas", a etiqueta, o padrão desligado e a conta que ignora ocultos. A suíte que já existia continua passando. Superada em 2026-11-21 pela feature 005 a exigência do texto "Castração" na transparência: o teste passa a exigir "Gastos médicos".
 - **FR-020**: Não se altera o modelo de entrada da equipe, os fluxos de publicação, a política de segurança (sem estilo inline, sem ícone em `data:` novo), os workflows, os vínculos e identificadores de publicação, nem segredos. Reserva, PIX, catálogo e cães já publicados continuam com as mesmas regras, fora a etiqueta e o quarto número.
 - **FR-021**: A referência visual registra, por escrito, que o quarto cartão e as oito correções são pedido de 21/11/2026 e prevalecem sobre o cartaz original nesses pontos. Os quadros do cartaz não são redesenhados. Fora desses pontos, a Opção A continua valendo, inclusive os desvios já aceitos.
 - **FR-022**: As oito correções e a regra de contraste são conferidas em 1440, 768 e 390 px. Onde uma correção só existe numa faixa de largura (fio do hero, trio da faixa, vão da navegação, altura comum das caixas, fio alinhado dos livros), as outras larguras conferem que o comportamento já aprovado daquela faixa não quebrou.
@@ -175,7 +181,7 @@ A faixa de impacto deixa de contar castrações pagas. O quarto cartão passa a 
 
 - **Cão ajudado**: passa a ter a marca "disponível para adoção" (ligada ou desligada). Desligada é o padrão. Só combina com "publicado" para aparecer no site e na conta. Nome, história, custeio, foto e ordem não mudam.
 - **Indicador de impacto**: número da home, não gravado. Livros vendidos, arrecadados, animais atendidos e animais para adoção. O quarto deixou de ser a contagem de lançamentos de castração.
-- **Lançamento de transparência**: inalterado. A categoria Castração continua um destino de dinheiro, não um indicador da faixa.
+- **Lançamento de transparência**: a categoria continua um destino de dinheiro, não um indicador da faixa. Superado no rótulo em 2026-11-21 pela feature 005: o nome público passa a "Gastos médicos".
 - **Etiqueta de adoção**: apresentação visual, não um registro próprio. Existe na tela só enquanto o cão está publicado e com a marca ligada.
 
 ## Success Criteria *(mandatory)*
@@ -189,7 +195,7 @@ A faixa de impacto deixa de contar castrações pagas. O quarto cartão passa a 
 - **SC-005**: Em 1440 px, com Instagram cadastrado, os centros verticais de "Doe via PIX", do ícone e do arroba diferem no máximo 2 px. O vão entre a marca e "A estante" fica entre 48 e 72 px. Em 390 e 768 px o cabeçalho fechado tem no máximo 140 px e o menu hambúrguer abre e fecha.
 - **SC-006**: Nenhuma tela pública nem do painel, e nenhum teste automático, contém a expressão "castrações pagas". A home do exemplo longo mostra 1 livro vendido, R$ 21,00 arrecadados, 3 animais atendidos e 1 animal para adoção.
 - **SC-007**: A etiqueta aparece no cartão e na ficha só do cão publicado com a marca ligada. Um oculto com a marca não aparece e não aumenta o número. Desligar a marca remove a etiqueta. Cão novo sem a opção marcada grava desligado.
-- **SC-008**: A página de transparência do exemplo continua exibindo a categoria "Castração", e o marca-texto do hero continua com a palavra "castração".
+- **SC-008**: O marca-texto do hero continua com a palavra "castração". Superado em 2026-11-21 pela feature 005 o rótulo da categoria na transparência, que passa a "Gastos médicos" no lugar de "Castração".
 - **SC-009**: A verificação automática de acessibilidade das rotas já avaliadas não aponta falha grave ou crítica nova. As páginas já medidas continuam com pelo menos 90 em desempenho, acessibilidade, boas práticas e SEO. Não há rolagem horizontal em 390, 768 e 1440 px.
 - **SC-010**: Busca, reserva, PIX, entrada da equipe, último membro ativo e página inexistente continuam passando sem mudança de regra.
 

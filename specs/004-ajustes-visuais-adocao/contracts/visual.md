@@ -69,7 +69,7 @@ O resto vem de `.tag` (Nunito 800, 0.75 rem, caixa-alta, padding 5×11, pílula)
 
 Acrescentar em `design/design-spec.md`, numa seção curta "Emenda 2026-11-21", sem alterar PNG:
 
-- Quarto cartão: "animais para adoção" / "disponíveis", no lugar de "castrações pagas" do cartaz. A categoria Castração nas barras permanece.
+- Quarto cartão: "animais para adoção" / "disponíveis", no lugar de "castrações pagas" do cartaz. A categoria de gasto permanece nas barras. Superado pela feature 005 só o rótulo: deixa de ser "Castração" e passa a "Gastos médicos".
 - Etiqueta "Disponível para adoção": pílula pêssego/marinho, 12 px.
 - Texto de botão primário e marinho: branco em todos os estados. Fantasma: marinho. Anel pêssego no botão marinho.
 - Caixas aceita/recusa: mesma largura e, de 768 px em diante, mesma altura, na home e em `/doar-livros`.

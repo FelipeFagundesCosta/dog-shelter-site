@@ -35,7 +35,7 @@ Abrir `http://127.0.0.1:4321/` e conferir:
 - Fio do hero no centro do vão, sem o azul por cima.
 - Caixas "A gente aceita" e "Não dá pra aceitar" do mesmo tamanho, na home e em `/doar-livros`, de 768 px em diante.
 - "Ver a estante" com texto branco, também depois de visitar `/catalogo`.
-- Transparência ainda mostra a barra "Castração".
+- Transparência: a barra que esta feature deixou como "Castração" passa a "Gastos médicos" na feature 005. Esta linha não manda restaurar o rótulo antigo.
 
 ## Painel
 

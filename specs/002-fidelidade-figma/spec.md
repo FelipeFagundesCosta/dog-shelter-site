@@ -24,7 +24,11 @@ Respostas decididas pelo analista neste ciclo (não havia pessoa disponível par
 
 Emenda da feature `004-ajustes-visuais-adocao`. O quarto indicador deixa de ser "castrações pagas". O restante desta spec continua valendo.
 
-- Q: O quarto número da faixa ainda é a quantidade de lançamentos de castração? → A: Não. Desde 21/11/2026 o quarto número é "animais para adoção": cães publicados marcados como disponíveis para adoção. A resposta de 20/11/2026 vale só para os três primeiros números (livros vendidos, arrecadados, animais atendidos). A categoria de gasto Castração e os textos que descrevem o destino do dinheiro não mudam. O detalhe está em `specs/004-ajustes-visuais-adocao/spec.md`.
+- Q: O quarto número da faixa ainda é a quantidade de lançamentos de castração? → A: Não. Desde 21/11/2026 o quarto número é "animais para adoção": cães publicados marcados como disponíveis para adoção. A resposta de 20/11/2026 vale só para os três primeiros números (livros vendidos, arrecadados, animais atendidos). A categoria de gasto continua existindo e os textos que descrevem o destino do dinheiro não mudam. O detalhe está em `specs/004-ajustes-visuais-adocao/spec.md`. Superada em 2026-11-21 só no nome público da categoria: ver a emenda 005 abaixo.
+
+Emenda da feature `005-gastos-medicos`. O nome público da categoria que o cartaz chama de Castração passa a Gastos médicos. O restante desta spec continua valendo.
+
+- Q: As barras de "Para onde vai cada real" continuam com o rótulo Castração? → A: Não. Desde 21/11/2026 esse rótulo é "Gastos médicos", com cruz médica no lugar da tesoura. A ordem e as porcentagens não mudam. Alimentação, Medicamentos, Cuidados básicos e Outros não mudam de nome. Marca-texto, rodapé e histórias não mudam. O cartaz e os PNG não são redesenhados; a emenda em `design/design-spec.md` prevalece nesse ponto. O detalhe está em `specs/005-gastos-medicos/spec.md` (FR-012).
 
 Decisões da CQ-004 (fidelidade residual), tomadas pelo analista. Cada uma já está nos requisitos.
 
@@ -250,7 +254,7 @@ Quem vai publicar a capa de um livro ou a foto de um cão vê uma pílula marinh
 - **FR-009**: "Na estante agora" lista até quatro livros publicados e disponíveis, do código mais alto para o mais baixo. "Cães que estamos ajudando" lista até três cães publicados, na ordem já usada na lista de cães. No celular os livros viram linhas; os cães podem deslizar um a um, com um ponto por cão, sem biblioteca de carrossel.
 - **FR-010**: Passos, aceitos, recusados e entrega vêm dos quatro textos do painel. Cada linha não vazia de passos vira um cartão numerado 01, 02, 03… Aceitos e recusados viram itens das duas caixas. Entrega (ponto de coleta e horário, quando existirem) aparece no bloco de contato. Conjunto incompleto mantém o aviso "As orientações para doação de livros ainda serão publicadas pela equipe."
 - **FR-011**: O cartão e a ficha do cão mostram o texto "o que a renda custeou" sob "O sebo custeou" e não exibem um valor em reais que não está no cadastro. A lista de cães continua levando à ficha.
-- **FR-012**: O bloco "Para onde vai cada real" e o cartão escuro do PIX usam o mês de transparência mais recente. O total é a soma daquele mês. Cada categoria presente na referência de categorias (alimentação, castração, medicamentos, cuidados básicos, outros) vira uma barra com a porcentagem inteira da sua soma sobre o total do mês. Categorias sem valor naquele mês não aparecem. Sem nenhum mês, o bloco avisa que ainda não há lançamentos, com a frase já usada na transparência quando couber.
+- **FR-012**: O bloco "Para onde vai cada real" e o cartão escuro do PIX usam o mês de transparência mais recente. O total é a soma daquele mês. Cada categoria presente na referência de categorias (alimentação, a que era castração, medicamentos, cuidados básicos, outros) vira uma barra com a porcentagem inteira da sua soma sobre o total do mês. Categorias sem valor naquele mês não aparecem. Sem nenhum mês, o bloco avisa que ainda não há lançamentos, com a frase já usada na transparência quando couber. Emenda 2026-11-21 (005): o nome visível da segunda categoria é "Gastos médicos", não "Castração". O código gravado continua `castracao`. A ordem e o cálculo da porcentagem não mudam.
 - **FR-013**: "Chamar no WhatsApp" e "Reservar" usam o número cadastrado. Todo link que sai do site inclui, no nome acessível, o aviso de que sai do site. O aviso pode ser só para leitor de tela quando o cartaz não tem espaço, mas o texto do elemento precisa contê-lo.
 - **FR-014**: Contato, rodapé, faixa e PIX não preenchem vazio com os exemplos do cartaz (`@caoquixote.sebo`, telefone 00000, "Rua Exemplo", "outubro", "128 títulos"). A página Contato, no miolo, continua mostrando "Ainda não informado" por campo vazio.
 - **FR-015**: A estante no computador segue o mockup: título "A ESTANTE", busca em pílula, painel de filtros, atalhos, ordenação, grade de três colunas, paginação em círculos de 44 px e a faixa "Como comprar". A frase de contagem usa o total do filtro, não um número fixo.
@@ -287,7 +291,7 @@ Quem vai publicar a capa de um livro ou a foto de um cão vê uma pílula marinh
 
 ### Key Entities *(include if feature involves data)*
 
-- **Indicador de impacto**: número mostrado na home, não gravado. Livros vendidos, arrecadados, animais atendidos e animais para adoção. Emenda 2026-11-21: "castrações pagas" saiu. A categoria de gasto Castração permanece.
+- **Indicador de impacto**: número mostrado na home, não gravado. Livros vendidos, arrecadados, animais atendidos e animais para adoção. Emenda 2026-11-21: "castrações pagas" saiu. A categoria de gasto permanece; o nome público passa a "Gastos médicos" (emenda 005).
 - **Capa gerada**: apresentação visual de um livro sem foto. Cor estável a partir do código; título e autor por cima. Some quando há foto.
 - **Placeholder do cão**: apresentação visual quando não há foto. Some quando há foto.
 - **Mês de transparência**: agrupamento já existente de lançamentos por ano e mês. A home e o PIX mostram só o mais recente; a página de transparência mostra todos.

@@ -37,7 +37,7 @@ Zero é o caractere `0`, não vazio.
 
 ## O que não muda
 
-`transparencia_itens.categoria` continua incluindo `castracao`. Rótulo público "Castração". Barras, admin e seeds de gasto iguais.
+`transparencia_itens.categoria` continua incluindo `castracao`. Emenda 2026-11-21 (005): o rótulo público deixa de ser "Castração" e passa a "Gastos médicos". O código, as barras (exceto o rótulo e o ícone) e os valores dos seeds de gasto permanecem.
 
 ## Seeds
 

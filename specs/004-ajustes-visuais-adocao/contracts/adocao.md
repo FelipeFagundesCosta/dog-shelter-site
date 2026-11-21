@@ -71,6 +71,6 @@ Ordem dos quatro cartões inalterada nas três primeiras posições.
 
 `tests/e2e/home-contato.spec.ts`: deixar de exigir "castrações pagas". Exigir "animais para adoção". Continuar exigindo "alimentação", "castração", "medicação" e "cuidados" no `.causa`.
 
-`tests/e2e/transparencia.spec.ts`: continuar exigindo "Castração". Não editar para "adoção".
+`tests/e2e/transparencia.spec.ts`: na época desta feature, continuar exigindo "Castração" e não editar para "adoção". Superado pela feature 005: o teste passa a exigir "Gastos médicos" e não "Castração". Não voltar o rótulo antigo.
 
 Nenhum arquivo em `src/` ou `tests/` fica com a substring `castrações pagas` ou `castracoesPagas`.

@@ -121,7 +121,7 @@ Alternativa da capa, quando não houver imagem: o título, num bloco visual. Nã
 
 Não há tabela de mês. O mês existe se tiver ao menos um item. O total é `SUM(valor_centavos)` daquele ano+mês. Índice `(ano, mes)`.
 
-Rótulos públicos: Alimentação, Castração, Medicamentos, Cuidados básicos, Outros.
+Rótulos públicos: Alimentação, Gastos médicos, Medicamentos, Cuidados básicos, Outros. Emenda 2026-11-21 (005): o rótulo deixou de ser Castração. O código gravado dessa categoria continua `castracao`. A lista de códigos da coluna não muda.
 
 ## auditoria
 

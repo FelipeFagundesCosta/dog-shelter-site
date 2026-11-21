@@ -30,7 +30,11 @@ Emenda aprovada pelo Felipe (CQ-005). O detalhe novo está em `specs/003-login-c
 
 Emenda da feature `004-ajustes-visuais-adocao`, no mesmo dia, sem reabrir o acesso:
 
-- Q: O modelo do cão ganha algum dado novo? → A: Sim. A marca "disponível para adoção", desligada por padrão. A etiqueta pública e o quarto número da home usam só cães publicados com a marca ligada. A categoria de gasto Castração e a frase de financiamento (alimentação, castração, medicamentos e cuidados) permanecem (FR-002, FR-041).
+- Q: O modelo do cão ganha algum dado novo? → A: Sim. A marca "disponível para adoção", desligada por padrão. A etiqueta pública e o quarto número da home usam só cães publicados com a marca ligada. A categoria de gasto Castração e a frase de financiamento (alimentação, castração, medicamentos e cuidados) permanecem (FR-002, FR-041). Superada em 2026-11-21 só no nome público da categoria: ver a emenda 005 abaixo. A frase de financiamento não muda.
+
+Emenda da feature `005-gastos-medicos`, no mesmo dia, só no nome público da categoria de gasto:
+
+- Q: A categoria que a pessoa lia como "Castração" continua com esse nome? → A: Não. O nome público passa a "Gastos médicos" nas barras, no seletor do painel, no relatório mensal e no exemplo da suíte que usava esse nome como título de lançamento. O item de gasto continua existindo, com o mesmo código já gravado (`castracao`); não se recria a tabela. A frase de financiamento (alimentação, castração, medicamentos e cuidados) e as histórias de cães não mudam. "Castrações pagas" continua fora. O detalhe está em `specs/005-gastos-medicos/spec.md` (FR-017, FR-041).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -221,7 +225,7 @@ Quem já entrou no painel atualiza contato, horário, PIX e textos de doação; 
 - **FR-014**: A equipe autenticada deve criar, editar, publicar, ocultar e excluir livros, inclusive a capa, e deve poder marcar disponível, reservado ou vendido em qualquer sentido.
 - **FR-015**: Uma mudança feita pela equipe em livro, cão, transparência ou texto público deve aparecer para um novo visitante em até 60 segundos, sem republicar o site.
 - **FR-016**: A lista de cães deve mostrar foto ou alternativa textual, nome, história e o que foi custeado, somente para relatos publicados, na ordem definida pela equipe. A equipe deve criar, editar, ocultar e excluir esses relatos, com foto.
-- **FR-017**: A transparência deve agrupar os lançamentos por mês civil no fuso de Brasília, do mais recente ao mais antigo, com total igual à soma dos itens daquele mês. Categorias permitidas: alimentação, castração, medicamentos, cuidados básicos e outros. Mês sem itens não é exibido. A página deve dizer que os valores são lançados manualmente pela equipe.
+- **FR-017**: A transparência deve agrupar os lançamentos por mês civil no fuso de Brasília, do mais recente ao mais antigo, com total igual à soma dos itens daquele mês. Categorias permitidas: alimentação, castração, medicamentos, cuidados básicos e outros. Mês sem itens não é exibido. A página deve dizer que os valores são lançados manualmente pela equipe. Emenda 2026-11-21 (005): o nome que a pessoa lê para a categoria antes chamada Castração é "Gastos médicos". O conjunto continua os mesmos cinco destinos, com o mesmo código `castracao` nessa categoria. Medicamentos não absorve essa categoria.
 - **FR-018**: A doação em dinheiro deve mostrar a chave PIX cadastrada, permitir copiá-la e exibir um QR Code sem valor pré-definido, legível por aplicativos de banco. Não há pagamento dentro do site.
 - **FR-019**: O preço de um livro deve ser no mínimo R$ 1,00 e no máximo R$ 9.999,99. O painel deve recusar valores fora dessa faixa.
 - **FR-020**: Capas e fotos devem aceitar somente JPEG, PNG ou WebP de até 5 MB. Arquivo recusado não substitui a imagem anterior. Toda imagem informativa deve ter alternativa textual (título do livro ou nome do cão).
@@ -245,7 +249,7 @@ Quem já entrou no painel atualiza contato, horário, PIX e textos de doação; 
 - **FR-038**: A última gravação confirmada de um mesmo registro prevalece quando duas pessoas editam ao mesmo tempo.
 - **FR-039**: Gênero é um texto curto escolhido pela equipe. O filtro de gênero lista os gêneros já usados em livros publicados, mais a opção de ver todos.
 - **FR-040**: Endereço e horário são texto livre editável. A chave PIX deve ser coerente com o tipo escolhido (CPF, e-mail, telefone ou chave aleatória) antes de ser salva.
-- **FR-041**: Emenda 2026-11-21. Cada cão tem a marca "disponível para adoção", desligada por padrão, editável no mesmo formulário de "Publicado". A etiqueta pública "Disponível para adoção" só aparece no cartão e na ficha quando o cão está publicado e com a marca ligada. O quarto número da home passa a ser "animais para adoção" e conta só esses cães. "Animais atendidos" continua sendo todos os publicados. A frase de que a venda financia alimentação, castração, medicamentos e cuidados (FR-002) e a categoria de gasto Castração não mudam. A expressão "castrações pagas" não é usada.
+- **FR-041**: Emenda 2026-11-21. Cada cão tem a marca "disponível para adoção", desligada por padrão, editável no mesmo formulário de "Publicado". A etiqueta pública "Disponível para adoção" só aparece no cartão e na ficha quando o cão está publicado e com a marca ligada. O quarto número da home passa a ser "animais para adoção" e conta só esses cães. "Animais atendidos" continua sendo todos os publicados. A frase de que a venda financia alimentação, castração, medicamentos e cuidados (FR-002) não muda. A expressão "castrações pagas" não é usada. Superada em 2026-11-21 pela feature 005 só no nome público da categoria de gasto, que passa a "Gastos médicos" (FR-017). A categoria não é removida.
 
 ### Key Entities *(include if feature involves data)*
 

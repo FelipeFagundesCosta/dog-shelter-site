@@ -51,7 +51,7 @@ Não são colunas. Calculados em toda renderização da home.
 | animais atendidos | `COUNT(*)` de `caes` com `publicado = 1` | inteiro |
 | animais para adoção | `COUNT(*)` de `caes` com `publicado = 1` e `disponivel_para_adocao = 1` | inteiro |
 
-Emenda 2026-11-21 (`004-ajustes-visuais-adocao`): a linha antiga "castrações pagas" (`COUNT(*)` de `transparencia_itens` com `categoria = 'castracao'`) não alimenta mais a home. A categoria `castracao` continua no lançamento de transparência. A coluna `disponivel_para_adocao` entra só na migração `0003`, com padrão 0.
+Emenda 2026-11-21 (`004-ajustes-visuais-adocao`): a linha antiga "castrações pagas" (`COUNT(*)` de `transparencia_itens` com `categoria = 'castracao'`) não alimenta mais a home. A categoria `castracao` continua no lançamento de transparência. A coluna `disponivel_para_adocao` entra só na migração `0003`, com padrão 0. Emenda 2026-11-21 (`005-gastos-medicos`): o rótulo público desse código passa a "Gastos médicos". O código e a coluna não mudam.
 
 Inclui livro vendido mesmo se `publicado = 0` (a venda não deixa de contar porque o anúncio saiu). Não inclui reservado.
 
@@ -91,11 +91,11 @@ Não existe valor em reais do cão. `custeado` é o único texto sob "O sebo cus
 
 O mês mais recente é o primeiro de `listarPorMes` (já ordena ano e mês decrescentes). Total = `total_centavos` desse mês.
 
-Porcentagem de uma categoria = `Math.round(somaDaCategoria * 100 / total)`. Categorias sem soma ficam de fora. A ordem das barras é fixa: `alimentacao`, `castracao`, `medicamentos`, `cuidados`, `outros`. Arredondar cada uma sozinha; a soma dos inteiros pode dar 99 ou 101.
+Porcentagem de uma categoria = `Math.round(somaDaCategoria * 100 / total)`. Categorias sem soma ficam de fora. A ordem das barras é fixa: `alimentacao`, `castracao`, `medicamentos`, `cuidados`, `outros`. Arredondar cada uma sozinha; a soma dos inteiros pode dar 99 ou 101. Emenda 2026-11-21 (005): o rótulo de `castracao` é "Gastos médicos". A ordem e a fórmula não mudam.
 
-Seed de exemplo, novembro de 2025, total 68000 centavos (R$ 680,00): alimentação 29%, castração 47%, medicamentos 8%, cuidados básicos 4%, outros 12%.
+Seed de exemplo, novembro de 2025, total 68000 centavos (R$ 680,00): alimentação 29%, gastos médicos 47%, medicamentos 8%, cuidados básicos 4%, outros 12%.
 
-Seed e2e, junho de 2025, total 80000 centavos: alimentação 63%, castração 38%. A página de transparência continua mostrando todos os meses, não só o mais recente.
+Seed e2e, junho de 2025, total 80000 centavos: alimentação 63%, gastos médicos 38%. A página de transparência continua mostrando todos os meses, não só o mais recente. A descrição desse lançamento na suíte passa a "Gastos médicos (exemplo)".
 
 ## Ordenação do catálogo
 
