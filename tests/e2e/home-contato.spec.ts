@@ -10,7 +10,6 @@ const rotasAxe = [
   "/caes",
   "/transparencia",
   "/privacidade",
-  "/admin/login",
 ];
 
 test("home estrutura", async ({ page }) => {
@@ -66,3 +65,20 @@ for (const rota of rotasAxe) {
     expect(graves).toEqual([]);
   });
 }
+
+test("axe recusa de acesso", async ({ page }) => {
+  await page.setExtraHTTPHeaders({ "x-cq-ignorar-bypass": "1" });
+  await page.goto("/admin");
+  const results = await new AxeBuilder({ page }).analyze();
+  const graves = results.violations.filter(
+    (v) => v.impact === "serious" || v.impact === "critical",
+  );
+  expect(graves).toEqual([]);
+  await page.setExtraHTTPHeaders({});
+});
+
+test("privacidade cita Google e Access", async ({ page }) => {
+  await page.goto("/privacidade");
+  await expect(page.locator("body")).toContainText("conta Google");
+  await expect(page.locator("body")).toContainText("Cloudflare Access");
+});

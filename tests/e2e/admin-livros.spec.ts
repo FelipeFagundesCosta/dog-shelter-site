@@ -1,46 +1,21 @@
 import { test, expect } from "@playwright/test";
 import path from "node:path";
 
-const EMAIL = "e2e-admin@test.local";
-const SENHA = "senha-local-123";
+async function entrarPainel(page: import("@playwright/test").Page) {
+  await page.goto("/admin");
+  await expect(page.locator(".admin-corpo")).toBeVisible({ timeout: 90_000 });
+}
 
-test("login e csrf", async ({ page, request }) => {
-  await page.goto("/admin/login");
-  await page.getByLabel("E-mail").fill("nao@existe.local");
-  await page.getByLabel("Senha").fill("errada12345");
-  await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page.getByText("E-mail ou senha inválidos.")).toBeVisible();
-
-  await page.getByLabel("E-mail").fill(EMAIL);
-  await page.getByLabel("Senha").fill("errada12345");
-  await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page.getByText("E-mail ou senha inválidos.")).toBeVisible();
-
-  await page.getByLabel("E-mail").fill(EMAIL);
-  await page.getByLabel("Senha").fill(SENHA);
-  await Promise.all([
-    page.waitForURL(/\/admin$/, { timeout: 90_000 }),
-    page.getByRole("button", { name: "Entrar" }).click(),
-  ]);
+test("csrf no painel", async ({ page, request }) => {
+  await entrarPainel(page);
 
   const gravado = (await page.context().cookies()).find(
-    (c) => c.name === "__Host-cq_session",
+    (c) => c.name === "__Host-cq_csrf",
   );
   expect(gravado?.httpOnly).toBe(true);
   expect(gravado?.secure).toBe(true);
   expect(gravado?.sameSite).toBe("Lax");
   expect(gravado?.path).toBe("/");
-
-  await page.context().clearCookies();
-  await page.goto("/admin/livros");
-  await expect(page).toHaveURL(/\/admin\/login/);
-
-  await page.getByLabel("E-mail").fill(EMAIL);
-  await page.getByLabel("Senha").fill(SENHA);
-  await Promise.all([
-    page.waitForURL(/\/admin$/, { timeout: 90_000 }),
-    page.getByRole("button", { name: "Entrar" }).click(),
-  ]);
 
   await page.goto("/admin/livros/novo");
   await page.locator('main input[name="csrf"]').inputValue();
@@ -62,14 +37,18 @@ test("login e csrf", async ({ page, request }) => {
   expect(post.status()).toBe(403);
 });
 
+test("recusa genérica sem bypass", async ({ page }) => {
+  await page.setExtraHTTPHeaders({ "x-cq-ignorar-bypass": "1" });
+  const resp = await page.goto("/admin");
+  expect(resp?.status()).toBe(403);
+  await expect(
+    page.getByText("Não foi possível confirmar o seu acesso."),
+  ).toBeVisible();
+  await page.setExtraHTTPHeaders({});
+});
+
 test("crud livro", async ({ page }) => {
-  await page.goto("/admin/login");
-  await page.getByLabel("E-mail").fill(EMAIL);
-  await page.getByLabel("Senha").fill(SENHA);
-  await Promise.all([
-    page.waitForURL(/\/admin$/, { timeout: 90_000 }),
-    page.getByRole("button", { name: "Entrar" }).click(),
-  ]);
+  await entrarPainel(page);
 
   await page.goto("/admin/livros/novo");
   await page.getByLabel("Título").fill("Livro E2E");

@@ -4,9 +4,6 @@ import AxeBuilder from "@axe-core/playwright";
 const VETOR_PIX =
   "00020126390014br.gov.bcb.pix0117teste@example.com5204000053039865802BR5911CAO QUIXOTE6009SAO PAULO63040813";
 
-const EMAIL_ADMIN = "e2e-admin@test.local";
-const SENHA_ADMIN = "senha-local-123";
-
 const PALETA = new Set([
   "#f9e9c8",
   "#fbf3e2",
@@ -46,7 +43,6 @@ const rotas = [
   "/transparencia",
   "/privacidade",
   "/pagina-que-nao-existe",
-  "/admin/login",
 ];
 
 const larguras: Array<[number, number]> = [
@@ -336,16 +332,18 @@ test("pix payload visível e clipboard 1440", async ({ page, context }) => {
   await expect(page.locator(".copiar-rotulo")).toHaveText("Copiado!");
 });
 
-test("login vazio e admin h1 1440", async ({ page }) => {
+test("recusa acesso h1 1440", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/admin/login");
-  await expect(page.locator(".pagina-login h1")).toHaveCSS("font-size", "44px");
-  await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page.getByText("Preencha e-mail e senha.")).toBeVisible();
-  await expect(page.locator("#email")).toHaveCSS(
-    "border-top-color",
-    "rgb(161, 60, 13)",
+  await page.setExtraHTTPHeaders({ "x-cq-ignorar-bypass": "1" });
+  await page.goto("/admin");
+  await expect(page.locator(".pagina-acesso h1, .pagina-login h1")).toHaveCSS(
+    "font-size",
+    "44px",
   );
+  await expect(
+    page.getByText("Não foi possível confirmar o seu acesso."),
+  ).toBeVisible();
+  await page.setExtraHTTPHeaders({});
 });
 
 test("detalhe cão sem foto 1440", async ({ page }) => {
@@ -610,15 +608,16 @@ test("estante cartão 282 px 1440", async ({ page }) => {
   expect(overflow).toBe(true);
 });
 
-test("login meta description e og", async ({ page }) => {
-  await page.goto("/admin/login");
+test("recusa meta description e og", async ({ page }) => {
+  await page.setExtraHTTPHeaders({ "x-cq-ignorar-bypass": "1" });
+  await page.goto("/admin");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
     "Acesso da equipe ao painel do Cão Quixote.",
   );
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
     "content",
-    "Entrar — Painel Cão Quixote",
+    "Acesso negado — Cão Quixote",
   );
   const desc = await page
     .locator('meta[name="description"]')
@@ -631,14 +630,12 @@ test("login meta description e og", async ({ page }) => {
     .locator('meta[name="robots"]')
     .getAttribute("content");
   expect(robots ?? "").toContain("noindex");
+  await page.setExtraHTTPHeaders({});
 });
 
 test("admin excluir e h1 painel 1440", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/admin/login");
-  await page.locator("#email").fill(EMAIL_ADMIN);
-  await page.locator("#senha").fill(SENHA_ADMIN);
-  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.goto("/admin");
   await page.waitForURL("**/admin");
   await expect(page.locator(".admin-corpo h1")).toHaveCSS("font-size", "44px");
   await page.goto("/admin/caes/c1");
@@ -648,10 +645,7 @@ test("admin excluir e h1 painel 1440", async ({ page }) => {
 });
 
 test("pilula de arquivo no painel admin", async ({ page }) => {
-  await page.goto("/admin/login");
-  await page.locator("#email").fill(EMAIL_ADMIN);
-  await page.locator("#senha").fill(SENHA_ADMIN);
-  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.goto("/admin");
   await page.waitForURL("**/admin");
 
   const larguras = [

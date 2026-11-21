@@ -11,9 +11,10 @@ export default async function globalSetup() {
 
   guardarDevVars(root);
 
-  const pepper = "e2e-pepper-minimo-32-caracteres-abcdef";
   const devVars = path.join(root, ".dev.vars");
-  fs.writeFileSync(devVars, `PASSWORD_PEPPER=${pepper}\n`, { mode: 0o600 });
+  fs.writeFileSync(devVars, "ACCESS_DEV_BYPASS_EMAIL=e2e-admin@test.local\n", {
+    mode: 0o600,
+  });
 
   try {
     execSync(
@@ -21,17 +22,12 @@ export default async function globalSetup() {
       { cwd: root, stdio: "inherit" },
     );
     execSync(
-      'node --import tsx scripts/seed-admin.mjs --email e2e-admin@test.local --nome "E2E Admin" --senha "senha-local-123" --persist .wrangler/e2e-state',
-      {
-        cwd: root,
-        stdio: "inherit",
-        env: { ...process.env, PASSWORD_PEPPER: pepper, SEED_FORCE: "1" },
-      },
+      "npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --file scripts/seed-e2e-admin.sql",
+      { cwd: root, stdio: "inherit" },
     );
     execSync("node scripts/seed-e2e.mjs", {
       cwd: root,
       stdio: "inherit",
-      env: { ...process.env, PASSWORD_PEPPER: pepper },
     });
     execSync("npm run build", { cwd: root, stdio: "inherit" });
   } catch (err) {
