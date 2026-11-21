@@ -140,7 +140,7 @@
 
 **Purpose**: No ciclo 1 da retomada o tester, o tester de front-end e o `gates.sh` passaram, e o harness reprovou. `npm run typecheck` reescreve `worker-configuration.d.ts` quando `.dev.vars` está na raiz, e não houve commit depois de `a27a7cd` (`BASE_SHA`). Decisão 19 no `plan.md`. F1 e F2 do front (ícones em `data:` e check do PIX) ficam de fora: são menores e o front aprovou.
 
-- [ ] T033 `scripts/gerar-tipos.mjs` gera `worker-configuration.d.ts` sem ler `.dev.vars` e devolve o arquivo no `finally`, com os mesmos bytes. `package.json`: `typecheck` e `dev` chamam esse script no lugar de `wrangler types` cru. O `.d.ts` commitado continua sem `ACCESS_DEV_BYPASS_EMAIL`, `ACCESS_TEAM_DOMAIN` e `ACCESS_AUD`; não commitar o diff que o Wrangler gravou com a chave. Teste em `tests/unit/gerar-tipos.test.ts`: com `.dev.vars` contendo `ACCESS_DEV_BYPASS_EMAIL`, o script deixa `git diff -- worker-configuration.d.ts` vazio e não altera o conteúdo de `.dev.vars`. Não editar `wrangler.jsonc` nem `.github/workflows/`.
+- [x] T033 `scripts/gerar-tipos.mjs` gera `worker-configuration.d.ts` sem ler `.dev.vars` e devolve o arquivo no `finally`, com os mesmos bytes. `package.json`: `typecheck` e `dev` chamam esse script no lugar de `wrangler types` cru. O `.d.ts` commitado continua sem `ACCESS_DEV_BYPASS_EMAIL`, `ACCESS_TEAM_DOMAIN` e `ACCESS_AUD`; não commitar o diff que o Wrangler gravou com a chave. Teste em `tests/unit/gerar-tipos.test.ts`: com `.dev.vars` contendo `ACCESS_DEV_BYPASS_EMAIL`, o script deixa `git diff -- worker-configuration.d.ts` vazio e não altera o conteúdo de `.dev.vars`. Não editar `wrangler.jsonc` nem `.github/workflows/`.
 
 ---
 
