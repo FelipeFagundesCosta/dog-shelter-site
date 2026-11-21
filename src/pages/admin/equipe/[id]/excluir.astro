@@ -1,0 +1,50 @@
+---
+import Admin from "../../../../layouts/Admin.astro";
+import { csrfDoForm } from "../../../../lib/admin/csrf-post";
+import { removerMembro } from "../../../../lib/auth/equipe";
+
+const id = Astro.params.id ?? "";
+const db = Astro.locals.runtime.env.DB;
+const pessoa = await db
+  .prepare("SELECT nome, email FROM admins WHERE id = ?1")
+  .bind(id)
+  .first<{ nome: string; email: string }>();
+if (!pessoa) return Astro.rewrite(new URL("/404", Astro.url));
+
+const admin = Astro.locals.admin!;
+const csrf = Astro.locals.csrf!;
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const bloqueio = await csrfDoForm(
+    { locals: Astro.locals, request: Astro.request, cookies: Astro.cookies } as never,
+    form,
+  );
+  if (bloqueio) return bloqueio;
+  if (form.get("confirmar")?.toString() !== "sim") {
+    return Astro.redirect("/admin/equipe", 303);
+  }
+  const r = await removerMembro(db, id, admin.id, admin.email);
+  if (!r.ok) {
+    Astro.response.status = 400;
+    return;
+  }
+  return Astro.redirect("/admin/equipe", 303);
+}
+---
+
+<Admin title="Remover pessoa">
+  <h1>Remover {pessoa.nome}</h1>
+  <p>Esta ação não pode ser desfeita.</p>
+  {Astro.response.status === 400 && (
+    <div class="msg-erro">Não é possível remover o último acesso ativo.</div>
+  )}
+  <form method="post">
+    <input type="hidden" name="csrf" value={csrf} />
+    <input type="hidden" name="confirmar" value="sim" />
+    <button type="submit" class="btn btn-perigo">Confirmar remoção</button>
+  </form>
+  <p>
+    <a class="btn btn-fantasma" href="/admin/equipe">Cancelar</a>
+  </p>
+</Admin>

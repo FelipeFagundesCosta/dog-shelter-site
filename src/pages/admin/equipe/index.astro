@@ -1,21 +1,26 @@
 ---
 import Admin from "../../../layouts/Admin.astro";
 import { csrfDoForm } from "../../../lib/admin/csrf-post";
-import { desativarAdmin } from "../../../lib/auth/login";
-import { hashSenha, validarPolitica, gerarSenhaTemporaria } from "../../../lib/auth/password";
+import {
+  MSG_DUPLICADO,
+  MSG_EMAIL,
+  MSG_NOME,
+  desativarMembro,
+  reativarMembro,
+  validarEmailEquipe,
+  validarNome,
+} from "../../../lib/auth/equipe";
 import { agoraIso } from "../../../lib/db";
 import { stmtAuditoria } from "../../../lib/auditoria";
 
 const db = Astro.locals.runtime.env.DB;
-const env = Astro.locals.runtime.env as AppEnv;
-const pepper = env.PASSWORD_PEPPER ?? "";
-const csrf = Astro.locals.sessao!.csrfToken;
+const admin = Astro.locals.admin!;
+const csrf = Astro.locals.csrf!;
 let aviso = "";
-let senhaTemporaria = "";
 
 const admins = await db
-  .prepare("SELECT id, nome, email, ativo, troca_obrigatoria FROM admins ORDER BY nome")
-  .all<{ id: string; nome: string; email: string; ativo: number; troca_obrigatoria: number }>();
+  .prepare("SELECT id, nome, email, ativo FROM admins ORDER BY nome")
+  .all<{ id: string; nome: string; email: string; ativo: number }>();
 
 if (Astro.request.method === "POST") {
   const form = await Astro.request.formData();
@@ -28,41 +33,55 @@ if (Astro.request.method === "POST") {
   const alvo = form.get("id")?.toString() ?? "";
 
   if (acao === "criar") {
-    const nome = form.get("nome")?.toString().trim() ?? "";
-    const email = form.get("email")?.toString().trim().toLowerCase() ?? "";
-    const senha = form.get("senha")?.toString() ?? "";
-    if (!validarPolitica(senha) || !pepper) {
-      aviso = "Senha inválida.";
+    const nome = form.get("nome")?.toString() ?? "";
+    const email = form.get("email")?.toString() ?? "";
+    if (!validarNome(nome)) {
+      aviso = MSG_NOME;
+      Astro.response.status = 400;
+    } else if (!validarEmailEquipe(email)) {
+      aviso = MSG_EMAIL;
       Astro.response.status = 400;
     } else {
-      const hash = await hashSenha(pepper, senha);
-      const id = crypto.randomUUID();
-      const expira = new Date();
-      expira.setHours(expira.getHours() + 72);
-      const agora = agoraIso();
-      await db.batch([
-        db
-          .prepare(
-            `INSERT INTO admins (id, nome, email, senha_hash, ativo, troca_obrigatoria, temporaria_expira_em, criado_em, atualizado_em)
-             VALUES (?1,?2,?3,?4,1,1,?5,?6,?7)`,
-          )
-          .bind(id, nome, email, hash, expira.toISOString().replace(/\.\d{3}Z$/, "Z"), agora, agora),
-        stmtAuditoria(
-          db,
-          Astro.locals.sessao!.adminId,
-          Astro.locals.sessao!.adminEmail,
-          "equipe",
-          "admin",
-          id,
-          `Nova pessoa ${email}`,
-        ),
-      ]);
-      return Astro.redirect("/admin/equipe", 303);
+      const emailNorm = email.trim().toLowerCase();
+      const duplicado = await db
+        .prepare("SELECT id FROM admins WHERE email = ?1")
+        .bind(emailNorm)
+        .first();
+      if (duplicado) {
+        aviso = MSG_DUPLICADO;
+        Astro.response.status = 400;
+      } else {
+        const id = crypto.randomUUID();
+        const agora = agoraIso();
+        try {
+          await db.batch([
+            db
+              .prepare(
+                `INSERT INTO admins (id, nome, email, ativo, criado_em, atualizado_em)
+                 VALUES (?1,?2,?3,1,?4,?5)`,
+              )
+              .bind(id, nome.trim(), emailNorm, agora, agora),
+            stmtAuditoria(
+              db,
+              admin.id,
+              admin.email,
+              "equipe",
+              "admin",
+              id,
+              `Nova pessoa ${emailNorm}`,
+            ),
+          ]);
+          return Astro.redirect("/admin/equipe", 303);
+        } catch {
+          aviso = MSG_DUPLICADO;
+          Astro.response.status = 400;
+        }
+      }
     }
   }
 
   if (acao === "desativar" && alvo) {
-    const r = await desativarAdmin(db, alvo, Astro.locals.sessao!.adminId, Astro.locals.sessao!.adminEmail);
+    const r = await desativarMembro(db, alvo, admin.id, admin.email);
     if (!r.ok) {
       aviso = r.msg ?? "Erro";
       Astro.response.status = 400;
@@ -70,25 +89,11 @@ if (Astro.request.method === "POST") {
   }
 
   if (acao === "reativar" && alvo) {
-    await db
-      .prepare("UPDATE admins SET ativo = 1, atualizado_em = ?2 WHERE id = ?1")
-      .bind(alvo, agoraIso())
-      .run();
-    return Astro.redirect("/admin/equipe", 303);
-  }
-
-  if (acao === "senha-temp" && alvo && pepper) {
-    const temp = gerarSenhaTemporaria();
-    const hash = await hashSenha(pepper, temp);
-    const expira = new Date();
-    expira.setHours(expira.getHours() + 72);
-    await db
-      .prepare(
-        `UPDATE admins SET senha_hash=?2, troca_obrigatoria=1, temporaria_expira_em=?3, atualizado_em=?4 WHERE id=?1`,
-      )
-      .bind(alvo, hash, expira.toISOString().replace(/\.\d{3}Z$/, "Z"), agoraIso())
-      .run();
-    senhaTemporaria = temp;
+    const r = await reativarMembro(db, alvo, admin.id, admin.email);
+    if (!r.ok) {
+      aviso = r.msg ?? "Erro";
+      Astro.response.status = 400;
+    } else return Astro.redirect("/admin/equipe", 303);
   }
 }
 ---
@@ -96,11 +101,6 @@ if (Astro.request.method === "POST") {
 <Admin title="Equipe">
   <h1>Equipe</h1>
   {aviso && <div class="msg-erro">{aviso}</div>}
-  {senhaTemporaria && (
-    <p class="msg-ok" role="status">
-      Senha temporária (mostrada uma vez): <strong>{senhaTemporaria}</strong>
-    </p>
-  )}
   <table class="tabela">
     <thead>
       <tr><th>Nome</th><th>E-mail</th><th>Ativo</th><th>Ações</th></tr>
@@ -121,11 +121,9 @@ if (Astro.request.method === "POST") {
                 <button name="acao" value="reativar" type="submit" class="btn btn-fantasma">Reativar</button>
               )}
             </form>
-            <form method="post" style="display:inline">
-              <input type="hidden" name="csrf" value={csrf} />
-              <input type="hidden" name="id" value={a.id} />
-              <button name="acao" value="senha-temp" type="submit" class="btn btn-fantasma">Senha temporária</button>
-            </form>
+            <a class="btn btn-perigo" href={`/admin/equipe/${a.id}/excluir`} style="margin-left: 0.5rem">
+              Remover
+            </a>
           </td>
         </tr>
       ))}
@@ -139,8 +137,6 @@ if (Astro.request.method === "POST") {
     <input class="campo" id="nome" name="nome" required />
     <label for="email">E-mail</label>
     <input class="campo" id="email" name="email" type="email" required />
-    <label for="senha">Senha inicial</label>
-    <input class="campo" id="senha" name="senha" type="password" required minlength="12" />
     <button type="submit" class="btn btn-prim">Criar</button>
   </form>
 </Admin>
