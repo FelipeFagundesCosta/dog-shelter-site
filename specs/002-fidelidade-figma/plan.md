@@ -235,7 +235,25 @@ Megafone desktop: linha, padding do box 36×48, recuo do miolo 96, marca-texto *
 
 Transparência da home em ≥1200 px: grade `480px 1fr`, gap 64 px; total Lilita 72 px. O link "Doe via PIX" dessa seção tem `href="/doar"`.
 
-Seções no desktop: padding vertical 80 px (faixa papel) ou 96 px (painel, doar, transparência). Rodapé completo: padding 72 px 0 40 px. Kicker desktop 14 px (13 px abaixo de 768). H1 interno em ≥1200 px: 88 px, line-height 0,95, `font-weight: 400` (Lilita One só tem 400; o negrito do user agent é sintético). O h1 da home continua 84 px.
+Seções no desktop: padding vertical 80 px (faixa papel) ou 96 px (painel, doar, transparência). Rodapé completo: padding 72 px 0 40 px. Kicker desktop 14 px (13 px abaixo de 768). H1 interno em ≥1200 px: 88 px, line-height 0,95, `font-weight: 400` (Lilita One só tem 400; o negrito do user agent é sintético). O h1 da home continua 84 px. Exceções em ≥1200 px (não herdam os 88 px): título da ficha do livro e nome do cão, 52 px; H1 do admin e do login, 44 px.
+
+## Correção CQ-003-retomada ciclo 2
+
+O ciclo 1 da retomada reprovou no tester e no Tester de Front-end. Gates PASS. O código em `2f5a157` ainda contraria a design-spec nestes pontos. A ordem no arquivo CSS decide: uma regra solta que vem **depois** de um `@media` ganha quando a especificidade é igual.
+
+- Ficha sem foto: `.ficha-capa` (o `div` e a `img`) com `aspect-ratio: 1 / 1.35`. O `min-height: 320px` da página não pode vencer.
+- Grade de livros: item com `min-width: 0`. No cartão desktop o texto visível do botão é "Reservar" (padding 10×16, Nunito 800 14). "sai do site" fica no `aria-label`, que já existe. A ficha continua com "Reservar no WhatsApp (sai do site)" visível.
+- Hero: em ≥1200 px o painel tem `min-height: 600px` e `padding: 24px`, declarados **depois** da regra base. Abaixo de 768 px a caixa tem 380 px de altura e a imagem cabe dentro. H1 do hero: 38 px e line-height 1 abaixo de 768 px; 56 px de 768 a 1199 px (escala desta página, não os 38 px da coluna mobile); 84 px em ≥1200 px.
+- Megafone: a caixa não tem fundo pêssego nem texto laranja. Pêssego e `--laranja-escuro` ficam só em `.marca-texto`.
+- Home "Como doar seus livros": os mesmos `.passo-card`, `.caixa-aceita` e `.caixa-recusa` de `/doar-livros`, com o texto do painel. Uma linha no seed continua sendo um cartão. Não inventar os três passos do cartaz.
+- CTA "Quero doar livros": `#menu-principal a.nav-cta` com rótulo branco 19 px, padding 15×26, fundo `--laranja`, no desktop e no menu aberto. A regra `#menu-principal a` não pode deixar o rótulo marinho.
+- Links: `a { text-decoration: none }`. "Excluir" na edição do cão e "Excluir livro" na edição do livro usam `btn btn-perigo`.
+- Placeholder do cão na ficha: classe em `global.css` (papel, raio 20, pata, "foto do cão"). Nenhum atributo `style` (a CSP é `style-src 'self'`).
+- PIX: chave e payload visíveis. `#payload-pix` continua sendo o BR Code, agora um campo. O botão copia esse valor, não a chave. Cartão com borda 2 px e raio 24 px. O teste `toHaveText` do `<p hidden>` passa a `toHaveValue`.
+- Numeral de passo: 34 px abaixo de 768 px, 48 px de 768 a 1199 px, 64 px em ≥1200 px.
+- "Como comprar" do catálogo fica depois da grade, na largura do `.miolo`, não dentro da coluna dos livros. Na ficha do livro ele continua na coluna.
+- Títulos "Gênero/Estado/Preço/Disponibilidade" deixam de ser `h3` (axe `heading-order` em `/catalogo`). O visual Nunito 800 13 maiúsculas `--laranja-tinta` permanece.
+- Login com campo vazio: sem balão nativo (`novalidate`), mensagem `.msg-erro` e borda `--laranja-tinta` no campo vazio, decidido em `src/pages/admin/login.astro` **antes** de `processarLogin`. Não editar `src/lib/auth/**`. Senha errada continua "E-mail ou senha inválidos."
 
 ## Complexity Tracking
 
