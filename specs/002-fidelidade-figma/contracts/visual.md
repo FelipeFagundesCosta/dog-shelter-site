@@ -43,3 +43,29 @@ Menu, só em `/` :
 O teste de fidelidade não faz login. O avaliador humano entra com a conta da suíte (`e2e-admin@test.local` / `senha-local-123`, a mesma de `tests/e2e/equipe.spec.ts`) e percorre `/admin`, `/admin/livros`, `/admin/livros/novo`, `/admin/caes`, `/admin/caes/novo`, `/admin/transparencia`, `/admin/equipe`, `/admin/configuracoes`, `/admin/historico`, `/admin/senha`.
 
 Em todas: topo `--marinho`, botões com `border-radius` computado ≥ 999 px ou "9999px" típico de pílula (na prática `border-radius` grande, acima de 20 px em todos os lados), `font-family` contendo Nunito, fundo e texto na paleta. A Equipe não pode ter `button` sem classe `.btn`.
+
+## Medidas CQ-004 (além da paleta)
+
+Tolerância de 1 px nas caixas, salvo onde a tabela diz outra coisa. Cor computada em `rgb()`.
+
+| Onde | Seletor | Esperado |
+| --- | --- | --- |
+| 1440 e 768, capa laranja ou laranja-escura | `.capa-poster.capa-idx-1 .capa-autor`, `.capa-poster.capa-idx-7 .capa-autor` | `font-size` 19px, `font-weight` 700, cor `rgb(249, 233, 200)`. Título irmão continua creme e não herda os 19 px |
+| 1440, home | `.hero-painel img` | caixa 430×548 (±1). `fetchpriority` `high`. Sem `loading="lazy"` |
+| 390, home e `/catalogo` | `.livro-card .capa-poster` | caixa 72×104 (±1), `padding` 8px, `overflow` `hidden`. `.capa-titulo` Lilita One, 12px, `uppercase`. `.capa-autor` não visível. `p.autor` visível |
+| 390, 768 e 1440, ficha sem foto | `.ficha-capa.capa-poster .capa-titulo` | família contém `Lilita One`, `uppercase`, 30px, `line-height` 0,95, `font-weight` 400. Dourado (`.capa-idx-3`): cor `rgb(15, 42, 72)` |
+| 768, páginas públicas | `.barra-nav` | `padding-left` e `padding-right` 40px, iguais ao `.miolo` |
+| 1440, `/catalogo` | `.pagina-estante .livro-card` | largura 282 ± 1. Home `.grade-livros.home-quatro .livro-card` continua 282 |
+| `/admin/login` | `head` | `meta[name=description]` = `Acesso da equipe ao painel do Cão Quixote.`; `og:title` = `Entrar — Painel Cão Quixote`; `og:description` igual à descrição; `robots` contém `noindex` |
+
+## Medidas CQ-004
+
+Seletores e valores computados. Tolerância de 1 px na caixa. Fonte: `plan.md`, seção "Correção CQ-004".
+
+- 1440 px, `/`, `.hero-painel img`: largura 430, altura 548, `fetchpriority="high"`.
+- 1440 e 768 px, autor em `.capa-poster.capa-idx-1` e `.capa-poster.capa-idx-7`: `font-size` 19px, `font-weight` 700, cor `rgb(249, 233, 200)`. Título dessas capas continua creme. O seed e2e só tem o índice 1 (`/catalogo/CQ-0002`).
+- 390 px, `.grade-livros .livro-card .capa-poster`: 72×104, `padding` 8px, `overflow` `hidden`, `border-radius` 6px. `.capa-titulo` a 12px, família com "Lilita One", `text-transform` `uppercase`. `.capa-autor` não visível. `p.autor` visível.
+- Ficha sem foto, `.ficha-capa.capa-poster .capa-titulo`: família com "Lilita One", `uppercase`, 30px, `line-height` 0,95, `font-weight` 400. Capa dourada: cor `rgb(15, 42, 72)`.
+- 768 px, `.barra-nav` e o miolo da página: `padding-left` 40px. Abaixo de 768 px, 20px. De 1024 px em diante, a barra fica em 96px.
+- 1440 px, `/catalogo` `.livro-card`: largura 282. `.grade-livros.home-quatro .livro-card` na home também 282. Vão da estante 31px. Filtro 260px.
+- `/admin/login`: `meta[name=description]` com "Acesso da equipe ao painel do Cão Quixote."; `meta[property="og:title"]` com "Entrar — Painel Cão Quixote"; `meta[name=robots]` contém `noindex`.

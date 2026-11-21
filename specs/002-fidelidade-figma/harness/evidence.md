@@ -58,3 +58,59 @@ Excerpts are capped at 25 words. IDs match curated.md (E001, E002…).
 - Locator: tabela caes, campo custeado
 - Excerpt: "custeado texto 1–2000, o que a renda pagou"
 - Supports: spec clarificação do card do cão
+
+## E009
+- Claim: A ilustração do cão é VP8 314×400.
+- Source: public/brand/cao-lendo.webp cabeçalho VP8
+- Locator: chunk VP8, largura e altura mascaradas
+- Excerpt: "VP8 314 por 400 pixels no arquivo publicado"
+- Supports: plan.md Correção CQ-004 seção 2 / FR-007
+
+## E010
+- Claim: O desktop largo desenha o cão no tamanho intrínseco.
+- Source: src/styles/global.css bloco min-width 1200px de .hero-painel img
+- Locator: width auto e height auto
+- Excerpt: "width auto e height auto dentro do media de 1200"
+- Supports: plan.md Correção CQ-004 seção 2
+
+## E011
+- Claim: Creme e branco não atingem 4,5:1 sobre a capa laranja.
+- Source: design/design-spec.md tabela de tokens
+- Locator: --creme #F9E9C8 e --laranja #D35013
+- Excerpt: "creme 3,56:1 e branco 4,26:1 sobre #D35013"
+- Supports: spec FR-036 / research autor laranja
+
+## E012
+- Claim: O axe instalado só promove 19px negrito a texto grande.
+- Source: node_modules/axe-core/axe.js colorContrastEvaluate
+- Locator: boldTextPt 14 e boldValue 700
+- Excerpt: "pt = ceil(px * 72) / 96; 19px negrito dá 14,25"
+- Supports: plan.md Correção CQ-004 seção 1
+
+## E013
+- Claim: A entrada do painel não tem descrição nem Open Graph.
+- Source: src/pages/admin/login.astro head
+- Locator: title e meta robots noindex
+- Excerpt: "title Entrar e robots noindex, sem description"
+- Supports: spec FR-040
+
+## E014
+- Claim: CQ-0002 é a capa laranja sem foto no seed e2e.
+- Source: src/lib/capa.ts e scripts/seed-e2e.sql
+- Locator: índice 1 e INSERT capa_chave NULL status reservado
+- Excerpt: "CQ-0002 índice 1 #D35013, capa_chave NULL"
+- Supports: plan.md tabela de testes
+
+## E015
+- Claim: A linha mobile não reduz o miolo da capa.
+- Source: src/styles/global.css media max-width 767px
+- Locator: width 72px height 104px sem padding 8
+- Excerpt: "caixa 72 por 104 sem esconder o autor"
+- Supports: spec FR-037
+
+## E016
+- Claim: O título da ficha não declara a letra de cartaz.
+- Source: src/styles/global.css .ficha-capa.capa-poster .capa-titulo
+- Locator: font-size 1.875rem e line-height 0.95
+- Excerpt: "só tamanho e entrelinha, sem família nem uppercase"
+- Supports: spec FR-038

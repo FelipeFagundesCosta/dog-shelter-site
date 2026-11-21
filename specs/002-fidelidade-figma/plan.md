@@ -255,6 +255,328 @@ O ciclo 1 da retomada reprovou no tester e no Tester de Front-end. Gates PASS. O
 - Títulos "Gênero/Estado/Preço/Disponibilidade" deixam de ser `h3` (axe `heading-order` em `/catalogo`). O visual Nunito 800 13 maiúsculas `--laranja-tinta` permanece.
 - Login com campo vazio: sem balão nativo (`novalidate`), mensagem `.msg-erro` e borda `--laranja-tinta` no campo vazio, decidido em `src/pages/admin/login.astro` **antes** de `processarLogin`. Não editar `src/lib/auth/**`. Senha errada continua "E-mail ou senha inválidos."
 
+## Correção CQ-004 (fidelidade residual)
+
+O ciclo 2 da retomada (HEAD `fd4999b`) reprovou em quatro divergências maiores e três menores. Gates passaram. Esta seção é a lista fechada. Não reabrir T001–T044. Não editar `package.json`, seeds, `src/lib/auth/**`, `src/middleware.ts`, `src/lib/pix.ts`, `migrations/` nem o arquivo `public/brand/cao-lendo.webp`.
+
+A pilha não muda: Astro 5.18, TypeScript strict, Vitest, Playwright, axe-core 4.14.1, Node v24.22.1. Sem dependência nova. A constituição segue atendida: o contraste do autor passa a ser texto grande no critério do axe; a entrada do painel ganha descrição e Open Graph; os scripts de portão já existem.
+
+### 1. Autor nas capas laranja (FR-036) — maior
+
+Medido: creme `#F9E9C8` sobre `#D35013` = 3,56:1 e sobre `#B8460F` = 4,47:1, a 15 px peso 400. O axe marca `serious` em `/` e `/catalogo` a 768 e 1440. Nenhuma cor da paleta chega a 4,5:1 sobre `#D35013` a 15 px (branco = 4,26:1; marinho = 3,41:1). Escurecer o fundo sairia das oito cores. Subir só para 18 px negrito ainda é texto pequeno no axe 4.14 (`Math.ceil(18 * 72) / 96 = 13,5`, e o limiar de negrito é 14 pt).
+
+Decisão: manter `--creme`. Nas duas capas, o autor fica `font-size: 19px` e `font-weight: 700`. O axe trata isso como texto grande (`ceil(19 * 72) / 96 = 14,25`, limiar 3:1, comparação estrita `>`). 3,56 e 4,47 passam. O título Lilita 30 px permanece creme. As outras capas permanecem a 15 px peso 400. `@fontsource/alegreya/700.css` já está importado na linha 4 de `src/styles/global.css`.
+
+Inserir **depois** do bloco `.ficha-capa.capa-poster .capa-autor` (por volta da linha 1414), fora de `@media`, para vencer a regra de 15 px / peso 400 que está em `@media (min-width: 768px)`:
+
+```css
+.capa-poster.capa-idx-1 .capa-autor,
+.capa-poster.capa-idx-7 .capa-autor {
+  font-size: 19px;
+  font-weight: 700;
+}
+```
+
+Usar `19px`, não `rem` e não `em`: o `body` está em `1.0625rem` (17 px) e um `em` errado sairia de 19 px. Não alterar a regra de cor que já pinta título e autor de `--creme` em `.capa-idx-1` e `.capa-idx-7`. Não mudar `src/lib/capa.ts` nem o teste "laranja usa título e autor creme".
+
+Em `design/design-spec.md`, sem mexer nos PNG:
+
+- No fim do parágrafo de texto da capa (seção 1), acrescentar a exceção: autor dessas duas capas é Alegreya 700 a 19 px `--creme`; título Lilita 30 continua creme.
+- Na linha do card de livro (seção 2), uma frase: nas capas `#D35013` e `#B8460F` o autor é Alegreya 700 19 px creme.
+- Novo item 5 em "Desvios aceitos": autor nessas duas capas a 19 px negrito creme, porque 15 px não atinge 4,5:1 com a paleta. As outras capas continuam a 15 px.
+
+### 2. Cão do hero em 1440 px (FR-007) — maior
+
+`public/brand/cao-lendo.webp` é VP8 314×400. O HTML já declara `width="430"` `height="548"`. Em `@media (min-width: 1200px)`, `src/styles/global.css` põe `width: auto` e `height: auto` em `.hero-painel img`, e o navegador desenha o bitmap intrínseco.
+
+Trocar só o bloco da imagem (manter `min-height: 600px`, `padding: 24px`, raio 6 e `overflow: visible` do painel; não tocar o `@media (max-width: 767px)`):
+
+```css
+.hero-painel img {
+  max-height: none;
+  width: 430px;
+  height: auto;
+  aspect-ratio: 430 / 548;
+  max-width: 100%;
+}
+```
+
+`aspect-ratio: 430 / 548` com largura 430 px produz altura 548 px. `max-width: 100%` encolhe junto se a coluna for mais estreita que 430 px, então 1200 px não estoura. Em 768 px a regra de 1200 px não se aplica e o atributo HTML continua valendo (já mediu 430×548). Em 390 px a imagem continua dentro do painel de 380 px.
+
+### 3. Capa da linha em 390 px (FR-037) — maior
+
+A caixa já é 72×104. O miolo não: padding 20 px, título 24 px, autor 24 px peso 700 com `overflow: visible`, e o autor sai da base. O script `design/figma-fonte/opcao-a-mobile-catalogo.txt` linha 61 manda: capa 72×104, raio 6, padding 8, só o título Lilita One 12 px maiúsculas, `justify: MAX` (alinhado à base). O autor da linha fica no `<p class="autor">`, fora da capa.
+
+Dentro do `@media (max-width: 767px)` que já existe (por volta da linha 1429), acrescentar, sem apagar as regras de 72×104:
+
+```css
+.grade-livros .livro-card .capa-poster {
+  padding: 8px;
+  overflow: hidden;
+  justify-content: flex-end;
+}
+.grade-livros .livro-card .capa-poster .capa-titulo {
+  font-family: var(--fonte-titulo);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+.grade-livros .livro-card .capa-poster .capa-autor {
+  display: none;
+}
+```
+
+`box-sizing` já é `border-box`, então padding 8 não muda os 72×104. Não esconder `.livro-card .autor` nem `.autor-ficha`. Não aplicar isso a `.ficha-capa`. Na design-spec, na frase "Linha de livro (mobile)", acrescentar o miolo: padding 8, só o título Lilita 12 px maiúsculas alinhado à base.
+
+### 4. Título da capa na ficha (FR-038) — maior
+
+`.ficha-capa.capa-poster .capa-titulo` só declara `font-size` e `line-height`, então herda Alegreya do `body` e não vai para caixa-alta. A regra Lilita/`uppercase` está em `.livro-card .capa-poster .capa-titulo` e não alcança a ficha. Substituir o bloco da ficha por:
+
+```css
+.ficha-capa.capa-poster .capa-titulo {
+  font-family: var(--fonte-titulo);
+  font-size: 1.875rem;
+  font-weight: 400;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+```
+
+A cor por índice já está certa (dourado = marinho). Na design-spec, no item "Detalhe do livro", uma frase: o título pintado na capa sem foto é Lilita One 30 px maiúsculas, line-height 0,95; na capa dourada o texto é marinho.
+
+### 5. Recuo do tablet (FR-039) — menor
+
+`.barra-nav.miolo` em `src/components/Cabecalho.astro` perde os 40 px do `.miolo` porque `.barra-nav { padding: 12px 20px }` vem depois e o atalho zera os quatro lados. De 1024 px em diante já existe `padding: 20px 96px`. Inserir **depois** desse bloco de 1024 px:
+
+```css
+@media (min-width: 768px) and (max-width: 1023px) {
+  .barra-nav {
+    padding-inline: 40px;
+  }
+}
+```
+
+Não mudar `.faixa-topo`. Não mudar o padding vertical de 12 px. O `<style>` do `Cabecalho.astro` só mexe em `flex-wrap`; não é preciso editá-lo.
+
+### 6. Largura do cartão na estante (FR-039) — menor
+
+Em 1440 px o miolo útil tem 1248 px. Filtro 260 px + vão 24 px deixam 964 px. Três colunas `1fr` com vão 31 px dão cartão de 301 px. A home com quatro colunas e vão 40 px já dá 282 px. Limitar só o cartão da estante, de 1200 px em diante, para não estourar entre 1200 e 1439:
+
+```css
+@media (min-width: 1200px) {
+  .pagina-estante .grade-livros .livro-card {
+    width: 100%;
+    max-width: 282px;
+    justify-self: start;
+  }
+}
+```
+
+Não alterar `.grade-livros.home-quatro`, o vão de 31 px nem `details.filtros` (260 px). A página `src/pages/catalogo/index.astro` já usa `pagina-estante`.
+
+### 7. Entrada do painel (FR-040) — menor
+
+`src/pages/admin/login.astro` tem `<title>` e `noindex` e não usa `Publico.astro`. Não passar a usar esse layout (ele traria cabeçalho e rodapé). No `<head>`, depois do título, manter o `noindex` e acrescentar:
+
+```html
+<meta name="description" content="Acesso da equipe ao painel do Cão Quixote." />
+<meta property="og:title" content="Entrar — Painel Cão Quixote" />
+<meta property="og:description" content="Acesso da equipe ao painel do Cão Quixote." />
+<meta property="og:locale" content="pt_BR" />
+<meta property="og:image" content="/brand/og.webp" />
+<meta property="og:url" content={Astro.url.href} />
+```
+
+Não acrescentar isso em `src/layouts/Admin.astro`.
+
+### Testes
+
+Não afrouxar asserção existente. Acrescentar em `tests/e2e/design-fidelity.spec.ts`:
+
+| Viewport | URL | O que ler | Esperado |
+| --- | --- | --- | --- |
+| 1440×900 | `/catalogo/CQ-0002` | `.ficha-capa .capa-autor` | `font-size` 19px, `font-weight` 700, cor `rgb(249, 233, 200)`; o título `.capa-titulo` contém "Lilita One", `text-transform` `uppercase`, `font-size` 30px |
+| 1440×900 | `/` | `.hero-painel img` `getBoundingClientRect` | largura 430 ± 1, altura 548 ± 1; `fetchpriority` `high` |
+| 390×844 | `/catalogo` | primeiro `.livro-card .capa-poster` | caixa 72×104 ± 1, `padding-top` 8px, `overflow` `hidden`; `.capa-titulo` 12px, família com "Lilita One", `uppercase`; `.capa-autor` não visível; `p.autor` visível |
+| 768×1024 | `/` | `.barra-nav` e `.hero-home.miolo` (ou o primeiro `.miolo` de seção) | `padding-left` 40px nos dois |
+| 1440×900 | `/catalogo` | cada `.livro-card` | largura 282 ± 1; `scrollWidth` do documento ≤ `clientWidth` + 1 |
+| qualquer | `/admin/login` | `meta[name=description]`, `meta[property=og:title]`, `meta[name=robots]` | descrição e `og:title` com os textos da FR-040; `content` do robots contém `noindex` |
+
+`CQ-0002` no seed e2e é publicado, reservado, sem foto e índice 1 (`#D35013`). O seed e2e não tem capa índice 7; a regra CSS lista `.capa-idx-1` e `.capa-idx-7` no mesmo bloco. Não editar `scripts/seed-e2e.sql`.
+
+Rodar `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` e `npm run test:e2e`. Lighthouse de `/`, `/catalogo` e `/contato` permanece ≥ 0,90 nas quatro categorias. Não criar `.gates`.
+
+### Constituição (revisão pós-CQ-004)
+
+| Princípio | Resultado |
+| --- | --- |
+| I–IV | Sem stack nova, sem pacote, portões iguais. Teste de regressão para cada divergência. |
+| V | Autor laranja passa no limiar de texto grande do axe 4.14.1. Sem violação `serious` nova. |
+| VI | Login ganha description e Open Graph no mesmo conjunto do layout público, e continua `noindex`. |
+| VII | Nenhum segredo, nenhuma mudança de sessão, CSP ou PIX. |
+
+## Correção CQ-004 (fidelidade residual)
+
+Sete divergências medidas no ciclo 2 da retomada (HEAD `fd4999b`). A pilha não muda: Astro 5.18, TypeScript strict, Vitest, Playwright, axe 4.14.1, Node v24.22.1. Nenhum pacote novo. Nenhum arquivo em `migrations/`, `src/lib/auth/**`, `src/middleware.ts`, `src/lib/pix.ts`, `package.json` ou seeds.
+
+Revisão da constituição depois deste desenho: o princípio V passa a ser cumprido no autor laranja (texto grande a 19 px negrito, limiar 3:1). O princípio VI passa na entrada do painel (descrição e Open Graph), que hoje não usa `Publico.astro`. Sem violação nova. Complexity Tracking continua vazio.
+
+### 1. Autor nas capas laranja (FR-036)
+
+Medido: creme `#F9E9C8` sobre `#D35013` = 3,56:1; sobre `#B8460F` = 4,47:1. A 15 px peso 400 o limiar é 4,5:1. Nenhuma cor da paleta chega a 4,5:1 sobre `#D35013` (branco `#FFFFFF` fica em 4,26:1; marinho `#0F2A48` fica em 3,41:1). Não escurecer o fundo: as oito cores de capa estão travadas em `src/lib/capa.ts` e em `tests/unit/capa.test.ts`.
+
+O axe 4.14.1 (`node_modules/axe-core/axe.js`, `colorContrastEvaluate`) trata como texto pequeno quando `pt = ceil(px * 72) / 96` é menor que 14 no negrito (`boldValue` 700) ou menor que 18 no peso regular. 18 px negrito dá 13,5 pt e continua pequeno. 19 px negrito dá 14,25 pt, texto grande, limiar 3:1. 3,56 e 4,47 passam.
+
+`@fontsource/alegreya/700.css` já está importado na linha 4 de `src/styles/global.css`. `body` está em `1.0625rem` (17 px); por isso o tamanho vai em `19px`, não em `em`.
+
+A cor creme já está em `.capa-idx-1` e `.capa-idx-7` (título e autor). Não separar o título. Depois do bloco `.ficha-capa.capa-poster .capa-autor` (por volta da linha 1414), acrescentar — a regra precisa vir **depois** do `@media (min-width: 768px)` que põe o autor do cartão em `0.9375rem` / peso 400, senão os 15 px vencem:
+
+```css
+.capa-poster.capa-idx-1 .capa-autor,
+.capa-poster.capa-idx-7 .capa-autor {
+  font-size: 19px;
+  font-weight: 700;
+}
+```
+
+Os dois seletores ficam no mesmo bloco. `coresTextoCapa` em `src/lib/capa.ts` continua devolvendo `var(--creme)` para esses fundos. O teste unitário "laranja usa título e autor creme" não muda.
+
+Em `design/design-spec.md`, sem mexer nos PNG:
+
+- No fim do parágrafo de texto da capa (seção 1), a exceção: autor dessas duas capas é Alegreya 700 a 19 px creme; título Lilita 30 continua creme.
+- Na frase do card de livro (seção 2), a mesma exceção.
+- Desvio aceito número 5, com o motivo (15 px não atinge 4,5:1 na paleta). Não renumerar os desvios 1 a 4.
+
+### 2. Cão do hero em 1440 px (FR-007)
+
+`public/brand/cao-lendo.webp` é VP8 314×400. O HTML já declara `width="430"` `height="548"` e `fetchpriority="high"`. Em `@media (min-width: 1200px)`, `.hero-painel img` hoje tem `width: auto` e `height: auto`, e o navegador desenha o bitmap. Substituir só esse bloco da imagem (o painel continua `min-height: 600px`, `padding: 24px`, raio 6). Não editar as regras de `max-width: 767px`.
+
+```css
+.hero-painel img {
+  max-height: none;
+  width: 430px;
+  height: auto;
+  aspect-ratio: 430 / 548;
+  max-width: 100%;
+}
+```
+
+`aspect-ratio` faz a altura usada ser 548 quando a largura é 430, e encolhe junto se a coluna for mais estreita que 430. Não reexportar o webp.
+
+### 3. Capa da linha em 390 px (FR-037)
+
+A caixa 72×104 já está no bloco `@media (max-width: 767px)`. O miolo não: a regra base põe `padding: 20px`, título e autor a `1.5rem`, e `overflow` da capa é `visible`. O autor (`<span class="capa-autor">`) sai da caixa. O `<p class="autor">` ao lado da capa fica.
+
+Dentro desse mesmo bloco de 767 px, acrescentar:
+
+```css
+.grade-livros .livro-card .capa-poster {
+  padding: 8px;
+  overflow: hidden;
+  justify-content: flex-end;
+}
+.grade-livros .livro-card .capa-poster .capa-titulo {
+  font-family: var(--fonte-titulo);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+.grade-livros .livro-card .capa-poster .capa-autor {
+  display: none;
+}
+```
+
+`box-sizing` já é `border-box`, então 72×104 inclui o padding de 8 px. Não esconder `.livro-card .autor`. Não aplicar isso a `.ficha-capa`.
+
+Na design-spec, na frase "Linha de livro (mobile)", acrescentar: miolo com padding 8, só o título Lilita One 12 px maiúsculas alinhado à base, autor fora da capa.
+
+### 4. Título da capa na ficha (FR-038)
+
+`.ficha-capa.capa-poster .capa-titulo` só declara `font-size: 1.875rem` e `line-height: 0.95`, e herda Alegreya do `body`. A regra Lilita + `uppercase` está em `.livro-card .capa-poster .capa-titulo` e não alcança a ficha. Substituir o bloco da ficha por:
+
+```css
+.ficha-capa.capa-poster .capa-titulo {
+  font-family: var(--fonte-titulo);
+  font-size: 1.875rem;
+  font-weight: 400;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+```
+
+A cor por índice já está certa (dourado = marinho). Na design-spec, no item "Detalhe do livro", uma frase: o título pintado na capa sem foto é Lilita One 30 px maiúsculas, entrelinha 0,95; na capa dourada o texto é marinho.
+
+### 5. Recuo do tablet (FR-039)
+
+`.barra-nav.miolo` em `src/components/Cabecalho.astro` recebe `padding: 12px 20px` de `.barra-nav`, que vem depois de `.miolo` e zera os 40 px. De 1024 px em diante a regra `padding: 20px 96px` continua. Colocar **depois** do bloco `@media (min-width: 1024px)` de `.barra-nav`:
+
+```css
+@media (min-width: 768px) and (max-width: 1023px) {
+  .barra-nav {
+    padding-inline: 40px;
+  }
+}
+```
+
+Não alterar `.faixa-topo`. O `<style>` do `Cabecalho.astro` só mexe em `flex-wrap`; não é preciso editá-lo.
+
+### 6. Largura do cartão da estante (FR-039)
+
+Em 1440 px o miolo útil tem 1248 px. Filtro 260 + vão 24 deixam 964 px. Três colunas `1fr` com vão 31 px dão cartão de 301 px. A home (`.grade-livros.home-quatro`, vão 40) já fecha em 282. Limitar só o cartão da estante, de 1200 px em diante, para não estourar entre 1200 e 1439:
+
+```css
+@media (min-width: 1200px) {
+  .pagina-estante .grade-livros .livro-card {
+    width: 100%;
+    max-width: 282px;
+    justify-self: start;
+  }
+}
+```
+
+Não mudar `.grade-livros.home-quatro`, o vão 31 px nem a coluna de 260 px. A página da estante já usa `pagina-estante` em `src/pages/catalogo/index.astro`.
+
+### 7. Entrada do painel (FR-040)
+
+`src/pages/admin/login.astro` tem `<title>` e `noindex` e não usa `Publico.astro`. Copiar o conjunto desse layout, sem tirar o `noindex` e sem puxar cabeçalho público. No `<head>`, depois do title:
+
+```html
+<meta name="description" content="Acesso da equipe ao painel do Cão Quixote." />
+<meta property="og:title" content="Entrar — Painel Cão Quixote" />
+<meta property="og:description" content="Acesso da equipe ao painel do Cão Quixote." />
+<meta property="og:locale" content="pt_BR" />
+<meta property="og:image" content="/brand/og.webp" />
+<meta property="og:url" content={Astro.url.href} />
+```
+
+Não acrescentar isso em `src/layouts/Admin.astro`.
+
+### Testes
+
+Não afrouxar asserção existente. `tests/unit/capa.test.ts` permanece. Acrescentar casos em `tests/e2e/design-fidelity.spec.ts`:
+
+| Viewport | URL | O que ler | Esperado |
+| --- | --- | --- | --- |
+| 1440×900 | `/catalogo/CQ-0002` | `.ficha-capa .capa-autor` | `font-size` 19px, `font-weight` 700, cor `rgb(249, 233, 200)` |
+| 1440×900 | `/catalogo/CQ-0001` | `.ficha-capa .capa-titulo` | família contém `Lilita One`, `text-transform` `uppercase`, `font-size` 30px |
+| 1440×900 | `/` | `.hero-painel img` `getBoundingClientRect` | largura 429–431, altura 547–549; `fetchpriority` `high` |
+| 390×844 | `/catalogo` | primeiro `.livro-card .capa-poster` | caixa 72×104 (±1), `padding` 8px, título 12px Lilita `uppercase`, `.capa-autor` não visível, `p.autor` visível |
+| 768×1024 | `/` | `.barra-nav` e `.hero-home.miolo` (ou o primeiro `.miolo` de seção) | `padding-left` 40px nos dois |
+| 1440×900 | `/catalogo` | `.livro-card` | largura 282 ± 1; `scrollWidth` do documento igual a `clientWidth` |
+| qualquer | `/admin/login` | `meta[name=description]`, `meta[property=og:title]`, `meta[name=robots]` | descrição e og:title com os textos da FR-040; `noindex` presente |
+
+O seed e2e não tem livro disponível na capa `#B8460F`. O bloco CSS único com `.capa-idx-1` e `.capa-idx-7` é o que cobre os dois. CQ-0002 é essa capa laranja, reservado, sem foto (`scripts/seed-e2e.sql`).
+
+### O que não fazer nesta correção
+
+- Não reabrir T001–T044 nem desmarcar tarefa concluída.
+- Não trocar hex de capa, não editar `src/lib/capa.ts`, não reexportar `cao-lendo.webp`.
+- Não mexer no megafone, no menu, no PIX, nos H1, na proporção da ficha, no placeholder do cão, nos botões já medidos como fiéis.
+- Não pôr `style` inline (CSP `style-src 'self'`).
+- Não alterar `package.json`, CI, seeds, auth, migrations.
+
 ## Complexity Tracking
 
 > Nenhuma violação da constituição. Tabela vazia de propósito.

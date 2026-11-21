@@ -13,3 +13,6 @@ Status: `new` → `inspected` → `curated:<E-id>` | `discarded(<reason>)`.
 | C006 | src/layouts/Admin.astro | file | h1 duplicado | curated:E006 | 2026-11-20 |
 | C007 | src/pages/admin/equipe/index.astro | file | botões sem classe | curated:E007 | 2026-11-20 |
 | C008 | specs/001-site-v1/data-model.md | file | caes.custeado texto | curated:E008 | 2026-11-20 |
+| C009 | design/design-spec.md | file | contraste sobre #D35013 | curated:E011 | 2026-11-20 |
+| C010 | public/brand/cao-lendo.webp | file | bitmap 314×400 | curated:E009 | 2026-11-20 |
+| C011 | node_modules/axe-core/axe.js | file | limiar de texto grande | curated:E012 | 2026-11-20 |

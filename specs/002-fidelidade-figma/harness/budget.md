@@ -2,13 +2,14 @@
 
 ## Mission
 1. Conferir, contra o código e a pasta design/ desta branch, as afirmações que mudariam o plano da fidelidade visual: tokens e fontes já instaladas, parâmetros do catálogo, ausência de coluna para os indicadores, CSP que exige script externo, dados de exemplo e rótulos que os testes atuais procuram.
+2. CQ-004: decidir o contraste do autor nas capas laranja, o tamanho usado do cão-leitor e o miolo da capa mobile contra a paleta, o axe instalado, o CSS e os scripts do Figma — sem cor nova e sem trocar o arquivo da ilustração.
 
 ## Budget
 | Resource | Budget | Spent | Remaining |
 |----------|-------:|------:|----------:|
 | searches | 30 | 0 | 30 |
 | inspections | 40 | 8 | 32 |
-| verifications | 20 | 10 | 10 |
+| verifications | 20 | 18 | 2 |
 
 Context render cap: 4000 tokens per iteration.
 
@@ -30,3 +31,11 @@ Context render cap: 4000 tokens per iteration.
 | 7 | inspect | src/pages/admin/equipe/index.astro | inspections 1 | yes |
 | 8 | inspect | specs/001-site-v1/data-model.md caes | inspections 1 | yes |
 | 9 | verify | V001–V010 nas fontes acima e node -v | verifications 10 | yes |
+| 10 | verify | V011 webp 314×400 | verifications 1 | yes |
+| 11 | verify | V012 CSS do hero com width auto | verifications 1 | yes |
+| 12 | verify | V013 nenhuma cor da paleta atinge 4,5:1 sobre #D35013 | verifications 1 | yes |
+| 13 | verify | V014 axe 19px negrito é texto grande; 18px negrito não | verifications 1 | yes |
+| 14 | verify | V015 login sem description | verifications 1 | yes |
+| 15 | verify | V016 CQ-0002 é #D35013 sem foto | verifications 1 | yes |
+| 16 | verify | V017 capa mobile não reduz padding nem esconde o autor | verifications 1 | yes |
+| 17 | verify | V018 título da ficha sem Lilita | verifications 1 | yes |

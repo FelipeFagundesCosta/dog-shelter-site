@@ -15,3 +15,11 @@ curated summary). Verdicts: verified | refuted | unverifiable.
 | V008 | custeado é texto; não existe valor_centavos em caes | releitura de specs/001-site-v1/data-model.md tabela caes | verified | high | E008 | 2026-11-20 |
 | V009 | Node do ambiente satisfaz engines >=20.19.0 | comando node -v → v24.22.1 | verified | high | E001 | 2026-11-20 |
 | V010 | Os quatro livros disponíveis de maior numero no seed de exemplo são 15, 14, 13 e 11 | leitura dos INSERT de scripts/seed-exemplo.sql (12 é vendido) | verified | high | E005 | 2026-11-20 |
+| V011 | cao-lendo.webp é VP8 314×400 | leitura do cabeçalho RIFF/VP8 do arquivo | verified | high | E009 | 2026-11-20 |
+| V012 | Em min-width 1200px a imagem do hero tem width e height auto | releitura de src/styles/global.css no bloco do painel | verified | high | E010 | 2026-11-20 |
+| V013 | Nenhuma cor da paleta atinge 4,5:1 sobre #D35013; branco fica em 4,26:1 e creme em 3,56:1 | luminância WCAG dos hex de design/design-spec.md | verified | high | E011 | 2026-11-20 |
+| V014 | No axe 4.14.1, 19px com peso ≥700 é texto grande (limiar 3:1) e 18px negrito ainda é texto pequeno | releitura de colorContrastEvaluate e dos defaults boldTextPt 14 / boldValue 700 | verified | high | E012 | 2026-11-20 |
+| V015 | /admin/login tem title e noindex e não tem meta description nem og:title | releitura de src/pages/admin/login.astro head | verified | high | E013 | 2026-11-20 |
+| V016 | CQ-0002 é a capa #D35013, publicado, reservado, sem foto no seed e2e | índice de src/lib/capa.ts e a linha do INSERT em scripts/seed-e2e.sql | verified | high | E014 | 2026-11-20 |
+| V017 | O bloco max-width 767px fixa a capa em 72×104 e não muda padding, tipo nem o autor | releitura desse bloco em src/styles/global.css | verified | high | E015 | 2026-11-20 |
+| V018 | .ficha-capa.capa-poster .capa-titulo só declara font-size e line-height | releitura do bloco em src/styles/global.css | verified | high | E016 | 2026-11-20 |

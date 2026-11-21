@@ -56,6 +56,30 @@ Decisões da fase 0. Nenhuma ficou em aberto.
 - **Rationale**: A referência não desenha "Início". A página `/admin` continua existindo.
 - **Alternatives considered**: Manter "Início" como primeiro item — rótulo extra que o auditor pode marcar como divergência do menu descrito.
 
+## Autor nas capas laranja (CQ-004)
+
+- **Decision**: Manter `--creme` em `.capa-idx-1` e `.capa-idx-7`. O autor dessas capas passa a Alegreya 700 a 19 px. As oito cores de fundo não mudam. O arquivo do cão não é reexportado; o retângulo desenhado em ≥1200 px é 430×548 via `aspect-ratio`. A capa da linha mobile esconde `.capa-autor` e mostra só o título a 12 px. O cartão da estante fica com `max-width: 282px`. A entrada do painel copia o conjunto de meta do layout público e continua `noindex`.
+- **Rationale**: Calculado em 2026-11-20 com a luminância WCAG sobre os hex de `design/design-spec.md`: nenhuma cor da paleta chega a 4,5:1 sobre `#D35013` a 15 px (branco 4,26:1, creme 3,56:1, marinho 3,41:1). Sobre `#B8460F` o creme fica em 4,47:1. O axe-core 4.14.1 (`node_modules/axe-core/axe.js`, `colorContrastEvaluate`) usa `ptSize = Math.ceil(fontSize * 72) / 96` e trata negrito (`font-weight >= 700`) como texto pequeno quando `ptSize < 14`. 18 px negrito dá 13,5 pt e ainda exige 4,5:1. 19 px negrito dá 14,25 pt e exige só 3:1, com comparação `>`. 3,56 e 4,47 passam. O bitmap `public/brand/cao-lendo.webp` é VP8 314×400; o tamanho de desenho é o do script do Figma (430×548), não o do arquivo.
+- **Alternatives considered**: Trocar o autor para marinho ou branco — marinho fica em 3,41:1 e branco em 4,26:1 sobre `#D35013`, os dois abaixo de 4,5:1. Escurecer o hex da capa — sai das oito cores. Reexportar o webp em 430×548 — desnecessário, porque o ciclo anterior já desenhou esse retângulo com o mesmo arquivo antes de `width: auto`. Registrar o cartão de 301 px como desvio — a design-spec já pede 282 px e a tarefa manda ajustar à medida.
+
+## Autor nas capas laranja (CQ-004)
+
+- **Decision**: Manter creme `#F9E9C8` e subir o autor de `.capa-idx-1` e `.capa-idx-7` para Alegreya 700 a 19 px. Título dessas capas continua creme a 30 px. As oito cores de fundo não mudam.
+- **Rationale**: Sobre `#D35013`, nenhuma cor da paleta em `design/design-spec.md` chega a 4,5:1 (branco 4,26:1, creme 3,56:1, marinho 3,41:1). O axe 4.14.1 usa `pt = ceil(px * 72) / 96` e limiar de texto grande só quando o negrito fica em 14 pt ou mais; 19 px negrito dá 14,25 pt e o limiar cai para 3:1, que o creme ultrapassa (3,56:1 e 4,47:1). 18 px negrito dá 13,5 pt e continuaria reprovando. O arquivo `alegreya/700.css` já está importado.
+- **Alternatives considered**: Trocar o autor para marinho ou branco — marinho fica em 3,41:1 e branco em 4,26:1 sobre `#D35013`, os dois abaixo de 4,5:1 a 15 px. Escurecer o hex da capa — quebra a paleta travada no teste de `CQ-0002`. Deixar 15 px e registrar desvio de contraste — a constituição e a design-spec exigem AA nesse tamanho, e o ciclo anterior reprovou exatamente isso.
+
+## Cão do hero e capa mobile (CQ-004)
+
+- **Decision**: Não reexportar `public/brand/cao-lendo.webp` (VP8 314×400). No desktop largo, CSS `width: 430px`, `height: auto` e `aspect-ratio: 430 / 548`. Na linha abaixo de 768 px, a capa fica 72×104 com padding 8, overflow hidden, título Lilita 12 px na base e autor da capa oculto.
+- **Rationale**: O HTML já declara 430×548. `width: auto` no bloco de 1200 px é o que devolve o bitmap. A proporção 430/548 evita altura de 547,77 px vinda do bitmap 314×400. O script `design/figma-fonte/opcao-a-mobile-catalogo.txt` linha 61 manda o miolo da capa (só o título, 12 px, alinhado à base); a design-spec manda a caixa 72×104.
+- **Alternatives considered**: Substituir o webp por um arquivo 430×548 — desnecessário, o ciclo 1 já media 430×548 com o mesmo arquivo antes do `width: auto`. Mostrar o autor a 12 px dentro da capa — o frame mobile não tem autor na capa, e foi o que vazou para fora da caixa.
+
+## Cartão da estante e entrada do painel (CQ-004)
+
+- **Decision**: Cartão da estante com `max-width: 282px` a partir de 1200 px, sem esticar. Recuo da `.barra-nav` a 40 px só entre 768 e 1023 px. Login ganha description e Open Graph iguais ao conjunto de `Publico.astro`, mantendo `noindex`.
+- **Rationale**: A design-spec já fixa o cartão em 282 px e o container do tablet em 40 px. A página de entrada não usa o layout público, por isso não herda os meta. As páginas autenticadas ficam de fora porque o enunciado lista só `/admin/login`.
+- **Alternatives considered**: Registrar 301 px como desvio — o enunciado pede a medida do mockup. Alargar também a faixa do topo — o defeito medido é a marca contra o miolo, não a faixa.
+
 ## Testes e2e que citam rótulo velho
 
 - **Decision**: Atualizar o seletor ou a palavra, e manter a afirmação de comportamento (mensagem do WhatsApp, soma de junho, quatro campos vazios no miolo, gêneros romance e aventura, livro reservado sem reserva).

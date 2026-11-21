@@ -14,3 +14,6 @@ observations.md. Findings are ≤ 2 sentences; details live behind the evidence 
 | E006 | high | O layout do admin tem um h1 próprio e cada página tem outro. O plano remove o do layout. | C006 | E006 |
 | E007 | high | Desativar, Reativar e Senha temporária são button sem classe. Criar usa .cta. | C007 | E007 |
 | E008 | critical | caes.custeado é texto, não centavos. Não há coluna de valor do cão. | C008 | E008 |
+| E009 | critical | Nenhuma cor da paleta chega a 4,5:1 sobre #D35013 a 15 px. O autor dessas capas fica creme, Alegreya 700, 19 px, porque o axe trata isso como texto grande. | C009 | E011 |
+| E010 | high | O webp do cão é 314×400; width auto no desktop largo é o que impede desenhar 430×548. | C010 | E009 |
+| E011 | high | Axe 4.14.1: 18 px negrito ainda é texto pequeno; 19 px negrito não é. | C011 | E012 |

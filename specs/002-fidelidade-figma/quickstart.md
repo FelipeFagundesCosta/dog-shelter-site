@@ -47,6 +47,20 @@ Com `npm run dev:local` no ar:
 node /home/felipe/Documents/WebDev/.orquestracao/pipeline/frontend/auditar-front.mjs --repo . --out /tmp/auditoria
 ```
 
+## CQ-004 — sete medidas residuais
+
+Com `npm run dev:local` (seed de exemplo) e o Chromium:
+
+1. Em 1440 e 768, autor de `.capa-idx-1` e `.capa-idx-7` a 19 px, peso 700, creme. Axe sem `serious`/`critical` de `color-contrast` em `/` e `/catalogo`. O grito do megafone em 390 pode continuar `serious`: é o desvio aceito 2.
+2. Em 1440, `.hero-painel img` mede 430×548. Em 390 a imagem termina dentro do painel.
+3. Em 390, capa da linha 72×104, padding 8, título Lilita 12 px em caixa-alta, autor da capa invisível e sem vazar.
+4. Em `/catalogo/CQ-0015` (sem foto), título da capa em Lilita 30 px, caixa-alta, entrelinha 0,95, texto marinho na capa dourada.
+5. Em 768, `.barra-nav` e o miolo com `padding-left` 40 px.
+6. Em 1440, cartão de `/catalogo` com 282 px de largura. Os quatro da home continuam 282.
+7. `/admin/login` tem meta description e `og:title`, e `noindex`.
+
+A suíte `npm run test:e2e` cobre o mesmo com o seed e2e (`/catalogo/CQ-0002` é a capa laranja sem foto). Lighthouse das três rotas permanece ≥ 0,90.
+
 ## O que não precisa migrar
 
 Nenhum SQL novo. Se quiser ver três cartões de passo na home de desenvolvimento, o seed de exemplo pode ganhar quebras de linha em `doacao_passos`, `doacao_aceitos` e `doacao_recusados`. O seed `scripts/seed-e2e.sql` fica com uma linha cada.

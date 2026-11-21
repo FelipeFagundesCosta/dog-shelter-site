@@ -34,6 +34,10 @@ Cor do texto:
 | `#D35013`, `#B8460F` | `--creme` | `--creme` |
 | as outras cinco | `--creme` | `--pessego` |
 
+A cor do autor nesses dois fundos não muda. O tamanho é apresentação, não dado: Alegreya 700 a 19 px (FR-036). A 15 px nenhuma cor da paleta atinge 4,5:1 sobre `#D35013`.
+
+A cor do autor nesses dois fundos não muda. O tamanho é regra de apresentação, não dado: Alegreya 700 a 19 px (FR-036). 15 px não atinge 4,5:1 com nenhuma cor da paleta sobre `#D35013`.
+
 Se `capa_chave` não for NULL, a foto pública substitui o bloco e estes textos não aparecem por cima.
 
 ## Indicadores de impacto
