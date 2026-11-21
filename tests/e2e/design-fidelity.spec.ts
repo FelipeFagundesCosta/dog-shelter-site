@@ -332,7 +332,7 @@ test("pix payload visível e clipboard 1440", async ({ page, context }) => {
   await expect(page.locator(".copiar-rotulo")).toHaveText("Copiado!");
 });
 
-test("recusa acesso h1 1440", async ({ page }) => {
+test("recusa acesso h1 1440", async ({ page, request }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.setExtraHTTPHeaders({ "x-cq-ignorar-bypass": "1" });
   await page.goto("/admin");
@@ -343,6 +343,61 @@ test("recusa acesso h1 1440", async ({ page }) => {
   await expect(
     page.getByText("Não foi possível confirmar o seu acesso."),
   ).toBeVisible();
+
+  await page.evaluate(() => document.fonts.ready);
+  const fonts = await page.evaluate(() => ({
+    size: document.fonts.size,
+    lilita: document.fonts.check('400 44px "Lilita One"'),
+    alegreya: document.fonts.check("400 17px Alegreya"),
+    nunito: document.fonts.check("800 16px Nunito"),
+  }));
+  expect(fonts.size).toBeGreaterThan(0);
+  expect(fonts.lilita).toBe(true);
+  expect(fonts.alegreya).toBe(true);
+  expect(fonts.nunito).toBe(true);
+
+  const canvasDiff = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d")!;
+    ctx.font = '400 44px "Lilita One"';
+    const h1Lilita = ctx.measureText("Acesso negado Hg").width;
+    ctx.font = "44px cursive";
+    const h1Cursive = ctx.measureText("Acesso negado Hg").width;
+    ctx.font = "800 16px Nunito";
+    const btnNunito = ctx.measureText("Voltar ao início").width;
+    ctx.font = "800 16px sans-serif";
+    const btnSans = ctx.measureText("Voltar ao início").width;
+    return {
+      h1: Math.abs(h1Lilita - h1Cursive),
+      btn: Math.abs(btnNunito - btnSans),
+    };
+  });
+  expect(canvasDiff.h1).toBeGreaterThan(2);
+  expect(canvasDiff.btn).toBeGreaterThan(2);
+
+  const h1 = page.locator(".pagina-acesso h1");
+  await expect(h1).toHaveCSS("font-weight", "400");
+  const par = page.getByText("Não foi possível confirmar o seu acesso.");
+  await expect(par).toHaveCSS("font-size", "17px");
+  await expect(par).toHaveCSS("line-height", "24.65px");
+
+  for (const font of [
+    "/fonts/lilita-one-latin-400-normal.woff2",
+    "/fonts/alegreya-latin-400-normal.woff2",
+    "/fonts/nunito-latin-800-normal.woff2",
+  ]) {
+    const res = await request.get(font);
+    expect(res.status()).toBe(200);
+  }
+
+  const voltar = page.getByRole("link", { name: "Voltar ao início" });
+  await voltar.hover();
+  await expect(voltar).toHaveCSS("background-color", "rgb(242, 220, 181)");
+  await voltar.focus();
+  await expect(voltar).toHaveCSS("outline-width", "3px");
+  await expect(voltar).toHaveCSS("outline-color", "rgb(15, 42, 72)");
+  await expect(voltar).toHaveCSS("outline-offset", "2px");
+
   await page.setExtraHTTPHeaders({});
 });
 
