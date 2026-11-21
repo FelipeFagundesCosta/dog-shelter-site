@@ -40,6 +40,7 @@ const rotas = [
   "/doar",
   "/doar-livros",
   "/caes",
+  "/adocao",
   "/transparencia",
   "/privacidade",
   "/pagina-que-nao-existe",

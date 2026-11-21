@@ -42,4 +42,14 @@ describe("botoes-contraste CSS", () => {
       blocoContemCor("a.btn-perigo:any-link", "var(--laranja-tinta)"),
     ).toBe(true);
   });
+
+  it("Sair na barra admin usa pêssego em todos os estados", () => {
+    const seletor = ".admin-topo-marinho a.btn-fantasma:any-link";
+    expect(css.indexOf(seletor)).toBeGreaterThan(-1);
+    const idx = css.indexOf(seletor);
+    const trecho = css.slice(idx, idx + 800);
+    expect(trecho).toContain("color: var(--pessego)");
+    expect(trecho).toContain(":active");
+    expect(trecho).toContain(":visited");
+  });
 });

@@ -8,6 +8,7 @@ const rotasAxe = [
   "/doar",
   "/catalogo",
   "/caes",
+  "/adocao",
   "/transparencia",
   "/privacidade",
 ];
@@ -25,6 +26,7 @@ test("home estrutura", async ({ page }) => {
     "/doar-livros",
     "/doar",
     "/caes",
+    "/adocao",
     "/transparencia",
     "/contato",
   ]) {
@@ -38,6 +40,8 @@ test("home estrutura", async ({ page }) => {
   await expect(causa).toContainText("medicação");
   await expect(causa).toContainText("cuidados");
   await expect(page.getByText("livros vendidos")).toBeVisible();
+  await expect(page.getByText("animais ajudados")).toBeVisible();
+  await expect(page.locator("body")).not.toContainText("animais atendidos");
   await expect(page.getByText("animais para adoção")).toBeVisible();
   await expect(page.locator("body")).not.toContainText("412");
   await expect(page.locator("body")).not.toContainText("3.480");

@@ -11,7 +11,7 @@ test("home e lista pública", async ({ page }) => {
   const fraseAntiga = ["castra", "ções pagas"].join("");
   await expect(page.locator("body")).not.toContainText(fraseAntiga);
   await page.goto("/caes");
-  await expect(page.getByText("Disponível para adoção")).toBeVisible();
+  await expect(page.getByText("Disponível para adoção").first()).toBeVisible();
   await expect(page.getByText("Oculto (exemplo)")).toHaveCount(0);
   await page.getByRole("link", { name: /Rex/ }).click();
   await expect(page.getByText("Disponível para adoção")).toBeVisible();
