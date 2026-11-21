@@ -22,7 +22,14 @@ const indicadores = await buscarIndicadores(db);
 const livros = await db.prepare(SQL_ESTANTE_HOME).all<LivroLista>();
 const caes = await db
   .prepare(SQL_CAES_HOME)
-  .all<{ slug: string; nome: string; historia: string; custeado: string; foto_chave: string | null }>();
+  .all<{
+    slug: string;
+    nome: string;
+    historia: string;
+    custeado: string;
+    foto_chave: string | null;
+    disponivel_para_adocao: number;
+  }>();
 const meses = await listarPorMes(db);
 const mesDestaque = meses[0] ?? null;
 const settings = await lerSettings(db);
@@ -134,9 +141,9 @@ const listaCaes = caes.results ?? [];
         <p class="legenda">publicados</p>
       </div>
       <div class="stat-card">
-        <span class="num">{indicadores.castracoesPagas}</span>
-        <p class="rotulo">castrações pagas</p>
-        <p class="legenda">lançamentos</p>
+        <span class="num">{indicadores.animaisParaAdocao}</span>
+        <p class="rotulo">animais para adoção</p>
+        <p class="legenda">disponíveis</p>
       </div>
     </div>
   </section>
@@ -238,6 +245,7 @@ const listaCaes = caes.results ?? [];
                   historia={c.historia}
                   custeado={c.custeado}
                   fotoUrl={c.foto_chave ? urlPublica(baseR2, c.foto_chave) : null}
+                  disponivel_para_adocao={c.disponivel_para_adocao}
                   id={`cao-${c.slug}`}
                 />
               ))}
@@ -250,6 +258,7 @@ const listaCaes = caes.results ?? [];
                   historia={c.historia}
                   custeado={c.custeado}
                   fotoUrl={c.foto_chave ? urlPublica(baseR2, c.foto_chave) : null}
+                  disponivel_para_adocao={c.disponivel_para_adocao}
                   id={`cao-${c.slug}`}
                 />
               ))}

@@ -9,9 +9,16 @@ const db = Astro.locals.runtime.env.DB;
 const base = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
 const caes = await db
   .prepare(
-    "SELECT slug, nome, historia, custeado, foto_chave FROM caes WHERE publicado = 1 ORDER BY ordem ASC, nome ASC",
+    "SELECT slug, nome, historia, custeado, foto_chave, disponivel_para_adocao FROM caes WHERE publicado = 1 ORDER BY ordem ASC, nome ASC",
   )
-  .all<{ slug: string; nome: string; historia: string; custeado: string; foto_chave: string | null }>();
+  .all<{
+    slug: string;
+    nome: string;
+    historia: string;
+    custeado: string;
+    foto_chave: string | null;
+    disponivel_para_adocao: number;
+  }>();
 const lista = caes.results ?? [];
 ---
 
@@ -32,6 +39,7 @@ const lista = caes.results ?? [];
                 historia={c.historia}
                 custeado={c.custeado}
                 fotoUrl={c.foto_chave ? urlPublica(base, c.foto_chave) : null}
+                disponivel_para_adocao={c.disponivel_para_adocao}
               />
             ))}
           </div>

@@ -7,10 +7,12 @@ interface Props {
   historia: string;
   custeado: string;
   fotoUrl?: string | null;
+  disponivel_para_adocao?: number;
   id?: string;
 }
 
-const { slug, nome, historia, custeado, fotoUrl, id } = Astro.props;
+const { slug, nome, historia, custeado, fotoUrl, disponivel_para_adocao = 0, id } =
+  Astro.props;
 ---
 
 <article class="cao-card" id={id}>
@@ -29,6 +31,11 @@ const { slug, nome, historia, custeado, fotoUrl, id } = Astro.props;
         <Icone nome="paw" tamanho={44} cor="var(--boina)" />
         foto do cão
       </div>
+    )
+  }
+  {
+    disponivel_para_adocao === 1 && (
+      <span class="tag tag-adocao">Disponível para adoção</span>
     )
   }
   <h2 class="nome">

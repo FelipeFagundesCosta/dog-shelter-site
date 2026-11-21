@@ -6,7 +6,9 @@ import { urlPublica } from "../../lib/midia";
 const slug = Astro.params.slug ?? "";
 const db = Astro.locals.runtime.env.DB;
 const cao = await db
-  .prepare("SELECT nome, historia, custeado, foto_chave, publicado FROM caes WHERE slug = ?1")
+  .prepare(
+    "SELECT nome, historia, custeado, foto_chave, publicado, disponivel_para_adocao FROM caes WHERE slug = ?1",
+  )
   .bind(slug)
   .first<{
     nome: string;
@@ -14,6 +16,7 @@ const cao = await db
     custeado: string;
     foto_chave: string | null;
     publicado: number;
+    disponivel_para_adocao: number;
   }>();
 
 if (!cao || cao.publicado !== 1) {
@@ -42,6 +45,11 @@ const foto = cao.foto_chave ? urlPublica(base, cao.foto_chave) : null;
           <Icone nome="paw" tamanho={44} cor="var(--boina)" />
           foto do cão
         </div>
+      )
+    }
+    {
+      cao.disponivel_para_adocao === 1 && (
+        <span class="tag tag-adocao">Disponível para adoção</span>
       )
     }
     <h1>{cao.nome}</h1>

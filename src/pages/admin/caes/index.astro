@@ -2,8 +2,14 @@
 import Admin from "../../../layouts/Admin.astro";
 
 const caes = await Astro.locals.runtime.env.DB.prepare(
-  "SELECT id, nome, publicado, ordem FROM caes ORDER BY ordem, nome",
-).all<{ id: string; nome: string; publicado: number; ordem: number }>();
+  "SELECT id, nome, publicado, disponivel_para_adocao, ordem FROM caes ORDER BY ordem, nome",
+).all<{
+  id: string;
+  nome: string;
+  publicado: number;
+  disponivel_para_adocao: number;
+  ordem: number;
+}>();
 ---
 
 <Admin title="Cães">
@@ -12,7 +18,7 @@ const caes = await Astro.locals.runtime.env.DB.prepare(
   <div class="tabela-rolar">
     <table class="tabela">
     <thead>
-      <tr><th>Nome</th><th>Ordem</th><th>Publicado</th><th></th></tr>
+      <tr><th>Nome</th><th>Ordem</th><th>Publicado</th><th>Adoção</th><th></th></tr>
     </thead>
     <tbody>
       {(caes.results ?? []).map((c) => (
@@ -20,6 +26,7 @@ const caes = await Astro.locals.runtime.env.DB.prepare(
           <td>{c.nome}</td>
           <td>{c.ordem}</td>
           <td>{c.publicado ? "Sim" : "Não"}</td>
+          <td>{c.disponivel_para_adocao ? "Sim" : "Não"}</td>
           <td><a href={`/admin/caes/${c.id}`}>Editar</a></td>
         </tr>
       ))}
