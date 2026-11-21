@@ -359,6 +359,127 @@ test("detalhe cão sem foto 1440", async ({ page }) => {
   await expect(page.locator(".detalhe-cao h1")).toHaveCSS("font-size", "52px");
 });
 
+test("ficha autor laranja CQ-0002 1440", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/catalogo/CQ-0002");
+  const autor = page.locator(".ficha-capa .capa-autor");
+  await expect(autor).toBeVisible();
+  await expect(autor).toHaveCSS("font-size", "19px");
+  await expect(autor).toHaveCSS("font-weight", "700");
+  await expect(autor).toHaveCSS("color", "rgb(249, 233, 200)");
+});
+
+test("ficha capa título Lilita CQ-0001 1440", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/catalogo/CQ-0001");
+  const titulo = page.locator(".ficha-capa .capa-titulo");
+  await expect(titulo).toBeVisible();
+  const familia = await titulo.evaluate(
+    (el) => getComputedStyle(el).fontFamily,
+  );
+  expect(familia.toLowerCase()).toContain("lilita one");
+  await expect(titulo).toHaveCSS("text-transform", "uppercase");
+  await expect(titulo).toHaveCSS("font-size", "30px");
+  await expect(titulo).toHaveCSS("font-weight", "400");
+});
+
+test("hero cão 430 por 548 1440", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const img = page.locator(".hero-painel img");
+  const box = await img.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.width).toBeGreaterThanOrEqual(429);
+  expect(box!.width).toBeLessThanOrEqual(431);
+  expect(box!.height).toBeGreaterThanOrEqual(547);
+  expect(box!.height).toBeLessThanOrEqual(549);
+  await expect(img).toHaveAttribute("fetchpriority", "high");
+  const loading = await img.getAttribute("loading");
+  expect(loading).not.toBe("lazy");
+});
+
+test("capa linha mobile catalogo 390", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/catalogo");
+  const capa = page.locator(".livro-card .capa-poster").first();
+  await expect(capa).toBeVisible();
+  const capaBox = await capa.boundingBox();
+  expect(capaBox).not.toBeNull();
+  expect(capaBox!.width).toBeGreaterThanOrEqual(71);
+  expect(capaBox!.width).toBeLessThanOrEqual(73);
+  expect(capaBox!.height).toBeGreaterThanOrEqual(103);
+  expect(capaBox!.height).toBeLessThanOrEqual(105);
+  await expect(capa).toHaveCSS("padding-top", "8px");
+  await expect(capa).toHaveCSS("overflow", "hidden");
+  const titulo = capa.locator(".capa-titulo");
+  await expect(titulo).toHaveCSS("font-size", "12px");
+  const fam = await titulo.evaluate((el) => getComputedStyle(el).fontFamily);
+  expect(fam.toLowerCase()).toContain("lilita one");
+  await expect(titulo).toHaveCSS("text-transform", "uppercase");
+  const dentro = await page.evaluate(() => {
+    const capaEl = document.querySelector(
+      ".livro-card .capa-poster",
+    ) as HTMLElement | null;
+    const titEl = capaEl?.querySelector(".capa-titulo") as HTMLElement | null;
+    if (!capaEl || !titEl) return false;
+    const c = capaEl.getBoundingClientRect();
+    const t = titEl.getBoundingClientRect();
+    return t.bottom <= c.bottom + 1;
+  });
+  expect(dentro).toBe(true);
+  await expect(capa.locator(".capa-autor")).not.toBeVisible();
+  const card = page.locator(".livro-card").first();
+  await expect(card.locator("p.autor")).toBeVisible();
+});
+
+test("tablet recuo barra e miolo 768", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("/");
+  const barra = page.locator(".barra-nav");
+  await expect(barra).toHaveCSS("padding-left", "40px");
+  await expect(barra).toHaveCSS("padding-right", "40px");
+  const miolo = page.locator("main .miolo").first();
+  await expect(miolo).toHaveCSS("padding-left", "40px");
+});
+
+test("estante cartão 282 px 1440", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/catalogo");
+  const card = page.locator(".pagina-estante .livro-card").first();
+  await expect(card).toBeVisible();
+  const w = await card.evaluate((el) => el.getBoundingClientRect().width);
+  expect(w).toBeGreaterThanOrEqual(281);
+  expect(w).toBeLessThanOrEqual(283);
+  const overflow = await page.evaluate(() => {
+    const el = document.documentElement;
+    return el.scrollWidth <= el.clientWidth + 1;
+  });
+  expect(overflow).toBe(true);
+});
+
+test("login meta description e og", async ({ page }) => {
+  await page.goto("/admin/login");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    "Acesso da equipe ao painel do Cão Quixote.",
+  );
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    "content",
+    "Entrar — Painel Cão Quixote",
+  );
+  const desc = await page
+    .locator('meta[name="description"]')
+    .getAttribute("content");
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+    "content",
+    desc ?? "",
+  );
+  const robots = await page
+    .locator('meta[name="robots"]')
+    .getAttribute("content");
+  expect(robots ?? "").toContain("noindex");
+});
+
 test("admin excluir e h1 painel 1440", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/admin/login");
