@@ -238,12 +238,12 @@ Projeto único na raiz: `src/`, `tests/unit/`, `tests/e2e/`. Não criar pasta `f
 
 **Independent Test**: em 1440 px a ficha sem foto tem proporção perto de 1 / 1,35, o quarto livro da home de exemplo não sai da viewport, o CTA do cabeçalho é branco sobre laranja e o botão do PIX copia o BR Code.
 
-- [ ] T039 [US3] Proporção 1 / 1,35 em `.ficha-capa` (div e img) e H1 da ficha em 52 px em ≥1200 px. Tirar `min-height: 320px`
-- [ ] T040 [US2] `min-width: 0` na grade, botão "Reservar" compacto com "sai do site" só no `aria-label`, painel do hero 600×padding 24 depois da regra base, H1 do hero 38 / 56 / 84 px, megafone sem fundo pêssego, cartões de passo e caixas aceita/recusa na home
-- [ ] T041 [US1] `#menu-principal a.nav-cta` branco 19 px padding 15×26. `a { text-decoration: none }`
-- [ ] T042 [US4] Placeholder do cão sem atributo `style`. H1 do detalhe em 52 px. Cartão PIX borda 2 raio 24, payload visível e copiado. Numeral 34 / 48 / 64 px. "Como comprar" na largura do miolo
-- [ ] T043 [US5] H1 do admin e do login em 44 px em ≥1200 px. `btn btn-perigo` nos links Excluir da edição. Login vazio com `.msg-erro` e borda `--laranja-tinta`, sem balão nativo e sem editar `src/lib/auth/**`
-- [ ] T044 [US3] Títulos de filtro do catálogo deixam de ser `h3`. Asserções de regressão em `tests/e2e/` (proporção da capa, CTA, megafone, payload com `toHaveValue`, numeral em 390, login vazio). `npm run test:e2e` verde, Lighthouse ≥ 0,90
+- [x] T039 [US3] Proporção 1 / 1,35 em `.ficha-capa` (div e img) e H1 da ficha em 52 px em ≥1200 px. Tirar `min-height: 320px`
+- [x] T040 [US2] `min-width: 0` na grade, botão "Reservar" compacto com "sai do site" só no `aria-label`, painel do hero 600×padding 24 depois da regra base, H1 do hero 38 / 56 / 84 px, megafone sem fundo pêssego, cartões de passo e caixas aceita/recusa na home
+- [x] T041 [US1] `#menu-principal a.nav-cta` branco 19 px padding 15×26. `a { text-decoration: none }`
+- [x] T042 [US4] Placeholder do cão sem atributo `style`. H1 do detalhe em 52 px. Cartão PIX borda 2 raio 24, payload visível e copiado. Numeral 34 / 48 / 64 px. "Como comprar" na largura do miolo
+- [x] T043 [US5] H1 do admin e do login em 44 px em ≥1200 px. `btn btn-perigo` nos links Excluir da edição. Login vazio com `.msg-erro` e borda `--laranja-tinta`, sem balão nativo e sem editar `src/lib/auth/**`
+- [x] T044 [US3] Títulos de filtro do catálogo deixam de ser `h3`. Asserções de regressão em `tests/e2e/` (proporção da capa, CTA, megafone, payload com `toHaveValue`, numeral em 390, login vazio). `npm run test:e2e` verde, Lighthouse ≥ 0,90
 
 ---
 
