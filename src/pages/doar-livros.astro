@@ -31,28 +31,30 @@ const entrega = s.doacao_entrega?.trim() ?? "";
               <h2 class="passo-titulo">{texto}</h2>
             </article>
           ))}
-          <section class="caixa-aceita">
-            <h2>A gente aceita</h2>
-            <ul>
-              {aceitos.map((t) => (
-                <li>
-                  <Icone nome="check" tamanho={20} cor="var(--pessego)" />
-                  {t}
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section class="caixa-recusa">
-            <h2>Não dá pra aceitar</h2>
-            <ul>
-              {recusados.map((t) => (
-                <li>
-                  <Icone nome="x" tamanho={20} cor="var(--laranja)" />
-                  {t}
-                </li>
-              ))}
-            </ul>
-          </section>
+          <div class="par-caixas">
+            <section class="caixa-aceita">
+              <h2>A gente aceita</h2>
+              <ul>
+                {aceitos.map((t) => (
+                  <li>
+                    <Icone nome="check" tamanho={20} cor="var(--pessego)" />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section class="caixa-recusa">
+              <h2>Não dá pra aceitar</h2>
+              <ul>
+                {recusados.map((t) => (
+                  <li>
+                    <Icone nome="x" tamanho={20} cor="var(--laranja)" />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
           <div class="cartao">
             <h2>Entrega</h2>
             <p>{entrega}</p>
