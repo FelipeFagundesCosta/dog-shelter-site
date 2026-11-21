@@ -124,6 +124,14 @@ Nenhuma violação da constituição. Sem linha nesta tabela.
 8. Não editar `wrangler.jsonc` nem workflows. `PASSWORD_PEPPER` sai do código e de `.dev.vars.example`. O `worker-configuration.d.ts` regenerado não pode depender das chaves do `.dev.vars` local: gerar com esse arquivo fora do caminho.
 9. Frases literais da spec. Não traduzir de novo e não incluir o e-mail na recusa.
 10. Reativar permanece. Remover ganha página de confirmação no padrão de excluir livro. Último ativo: a sentença SQL não altera a linha quando só há um ativo; `changes === 0` mostra a frase.
+11. Correção ciclo 2: `htmlRecusa` é HTML estático e não carrega `global.css`. As faces do cartão de recusa (Lilita One 400, Alegreya 400, Nunito 800) ficam em `public/acesso-negado.css` com `@font-face` e `font-display: swap`, arquivos `.woff2` em `public/fonts/` (subconjuntos latin e latin-ext de `@fontsource`). URL estável `/fonts/…`. Não apontar para `/_astro/*.woff2` nem para fonte externa: a CSP é `font-src 'self'`. O `h1` usa `font-weight: 400`. O parágrafo usa Alegreya 17 px, line-height 1,45.
+12. O mesmo CSS da recusa copia o fantasma do pôster: hover com fundo `--papel` `#F2DCB5`; foco `outline: 3px solid #0F2A48` e `outline-offset: 2px`.
+13. Frontmatter de página Astro que precisa desenhar o template não pode `return` sem `Response`. Em `excluir.astro`, `ok: false` guarda `r.msg`, responde 400 e o template renderiza `.msg-erro`. Redirect 303 só quando `ok`.
+14. A CSP `style-src 'self'` descarta atributo `style`. E-mail do topo, marca, padding do shell e o espaçamento dos botões da equipe vão para classes em `global.css`. E-mail: Nunito e `--pessego` `#F8CE99`. Foco dentro de `.admin-topo-marinho`: outline `--pessego`. Logo do admin: 44×44 em qualquer largura. A marca pública em ≥ 1024 px continua 64 px.
+15. Filhos de `.admin-shell` com `min-width: 0`. Cada tabela do admin fica num bloco com `overflow-x: auto` e a tabela em `width: max-content; min-width: 100%`. O documento não ganha rolagem horizontal. `overflow-x: clip` do `html` permanece (as páginas públicas dependem dele).
+16. No painel, o disclosure "Seções" e os links de `.admin-menu` (inclusive `aria-current="page"`) têm alvo ≥ 44 px. O item ativo deixa de ser `display: inline`.
+17. `.msg-erro` e `.erros` mostram o ícone Lucide `x` (traço 2 px, 18 px, `--laranja-tinta`) além da borda e do texto que já existem.
+18. `worker-configuration.d.ts` é regenerado com `.dev.vars` fora da raiz. O arquivo commitado não contém `ACCESS_DEV_BYPASS_EMAIL`, `ACCESS_TEAM_DOMAIN` nem `ACCESS_AUD`. `npm run typecheck` roda `wrangler types` de novo: os gates também precisam rodar sem `.dev.vars` na raiz. Não editar `wrangler.jsonc`.
 
 ## Constitution Check (depois do desenho)
 

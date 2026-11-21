@@ -124,6 +124,18 @@
 
 ---
 
+## Phase 9: Correção ciclo 2
+
+**Purpose**: O ciclo 1 passou em `gates.sh` e reprovou no tester e no tester de front-end. Esta fase fecha esses defeitos. T020 e T026 permanecem marcadas; o que faltou está aqui. Decisões no `plan.md`, itens 11 a 18.
+
+- [ ] T028 [US3] Em `src/pages/admin/equipe/[id]/excluir.astro`, quando `removerMembro` devolve `ok: false`, guardar `r.msg`, responder 400 e não dar `return` vazio (o Astro trata isso como `undefined` e responde 500 com corpo vazio). O template desenha `<div class="msg-erro">` com essa frase. Redirect 303 só quando `ok`. A frase do último ativo continua `Não é possível remover o último acesso ativo.` e a linha permanece.
+- [ ] T029 [US2] Servir Lilita One 400, Alegreya 400 e Nunito 800 na recusa: copiar os `.woff2` latin e latin-ext de `@fontsource` para `public/fonts/` e declará-los em `public/acesso-negado.css` com `@font-face` e `font-display: swap`. `h1` com `font-weight: 400`. Parágrafo Alegreya 17 px, line-height 1,45, peso 400. Hover do fantasma com fundo `--papel` `#F2DCB5`. `:focus-visible` com outline 3 px `#0F2A48` e offset 2 px. Sem URL `/_astro/` e sem fonte externa.
+- [ ] T030 [P] No painel (`src/layouts/Admin.astro`, `src/styles/global.css`, tabelas em `src/pages/admin/{equipe,livros,caes}/` e `historico.astro`): trocar `style` inline por classe (a CSP `style-src 'self'` descarta o atributo). E-mail do topo em Nunito e `--pessego` `#F8CE99`. Foco em `.admin-topo-marinho` com outline `--pessego`. Logo do admin 44×44 em qualquer largura; a marca pública ≥ 1024 px continua 64. Filhos de `.admin-shell` com `min-width: 0`. Tabelas dentro de `.tabela-rolar` (`overflow-x: auto`; tabela `width: max-content; min-width: 100%`). Não tirar `overflow-x: clip` do `html`. Summary "Seções" e `.admin-menu a`, inclusive `aria-current`, com altura mínima 44 px e o item ativo sem `display: inline`. `.msg-erro` e `.erros` com ícone Lucide `x` de 18 px em `--laranja-tinta`.
+- [ ] T031 Acrescentar Playwright, sem apagar os testes que já passam: POST de confirmação do último ativo responde 400, mostra a frase e a pessoa continua; a recusa carrega as três faces (`document.fonts.check`) e o canvas de Lilita/Nunito difere do fallback; e-mail do topo é pêssego em Nunito; foco de Sair é pêssego; logo do admin é 44 px em 1440 e a logo pública continua 64; em 390 o `main` de equipe, livros, cães e histórico não passa da viewport e a última célula é alcançável na rolagem da tabela; summary e links do menu ≥ 44 px; a mensagem de nome curto mostra o ícone.
+- [ ] T032 Com `.dev.vars` fora da raiz, rodar `npx wrangler types`. O `worker-configuration.d.ts` commitado não contém `ACCESS_DEV_BYPASS_EMAIL`, `ACCESS_TEAM_DOMAIN` nem `ACCESS_AUD`. Rodar os gates também sem `.dev.vars` na raiz, porque `npm run typecheck` executa `wrangler types` de novo. Não editar `wrangler.jsonc`.
+
+---
+
 ## Dependencies & Execution Order
 
 - **Phase 1** antes da Phase 2.
@@ -132,6 +144,7 @@
 - **US2** pode seguir em paralelo com **US3** depois de US1 (arquivos diferentes: CSS/design vs equipe), mas US5 e2e espera US2 e US3 porque os specs cobrem recusa e equipe.
 - **US4** (texto de privacidade) pode ir em paralelo com US3.
 - **US5** por último entre as histórias: o `global-setup` e os e2e assumem o painel, a equipe e a recusa prontos.
+- **Phase 9** depois das anteriores. T028, T029 e T030 podem ir em paralelo (arquivos diferentes). T031 espera os três. T032 é o último, junto com os gates.
 
 ## Parallel Example: User Story 1
 
@@ -144,7 +157,7 @@ T006 acesso.ts → T007 csrf → T008 middleware → T009 csrf-post
 
 ## Implementation Strategy
 
-MVP é a Phase 1 + Phase 2 + US1: dá para abrir o painel no local com bypass e a prova real fica testada no Vitest. US2 trava a frase e o cartão. US3 devolve a gestão da equipe. US4 e US5 fecham privacidade, autoria e a prova de que o bypass morre fora do local.
+MVP é a Phase 1 + Phase 2 + US1: dá para abrir o painel no local com bypass e a prova real fica testada no Vitest. US2 trava a frase e o cartão. US3 devolve a gestão da equipe. US4 e US5 fecham privacidade, autoria e a prova de que o bypass morre fora do local. A Phase 9 fecha a reprovação do ciclo 1 sem reabrir o JWT.
 
 ## Notes
 
