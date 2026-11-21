@@ -307,6 +307,10 @@ input[type="file"].campo:focus-visible + label.arquivo-acao {
   outline-offset: 2px;
 }
 
+label.arquivo-acao {
+  text-transform: none;
+}
+
 .campo:focus,
 input.campo:focus,
 select.campo:focus,
