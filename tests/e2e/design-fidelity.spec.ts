@@ -642,3 +642,47 @@ test("admin excluir e h1 painel 1440", async ({ page }) => {
     /btn-perigo/,
   );
 });
+
+test("pilula de arquivo no painel admin", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/admin/login");
+  await page.locator("#email").fill(EMAIL_ADMIN);
+  await page.locator("#senha").fill(SENHA_ADMIN);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.waitForURL("**/admin");
+
+  const rotas = [
+    "/admin/livros/novo",
+    "/admin/livros/e2e-l1",
+    "/admin/caes/novo",
+    "/admin/caes/c1",
+  ] as const;
+
+  for (const rota of rotas) {
+    await page.goto(rota);
+    const acao = page.locator("label.arquivo-acao");
+    await expect(acao).toBeVisible();
+    await expect(acao).toHaveText("Escolher arquivo");
+    const fam = await acao.evaluate((el) => getComputedStyle(el).fontFamily);
+    expect(fam.toLowerCase()).toContain("nunito");
+    await expect(acao).toHaveCSS("font-weight", "800");
+    await expect(acao).toHaveCSS("background-color", "rgb(15, 42, 72)");
+    await expect(acao).toHaveCSS("color", "rgb(255, 255, 255)");
+    await expect(acao).toHaveCSS("border-radius", "999px");
+
+    const input = page.locator('input[type="file"]');
+    await expect(input).toHaveCount(1);
+    const box = await input.boundingBox();
+    if (box !== null) {
+      expect(box.width).toBeLessThanOrEqual(2);
+      expect(box.height).toBeLessThanOrEqual(2);
+    }
+
+    const bodyText = await page.locator("body").innerText();
+    expect(bodyText).not.toContain("Choose File");
+    expect(bodyText).not.toContain("No file chosen");
+  }
+
+  await page.goto("/admin/livros/novo");
+  await page.setInputFiles("#capa", "tests/fixtures/capa.png");
+});
