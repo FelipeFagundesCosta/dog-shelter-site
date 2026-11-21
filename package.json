@@ -17,7 +17,7 @@
     "test:lighthouse": "node scripts/lighthouse.mjs",
     "db:migrate:local": "wrangler d1 migrations apply DB --local --persist-to .wrangler/state",
     "seed:exemplo": "node scripts/seed-exemplo.mjs",
-    "seed:admin:dev": "node scripts/seed-admin-dev.mjs",
+    "seed:admin:dev": "wrangler d1 execute DB --local --persist-to .wrangler/state --file scripts/seed-admin.sql",
     "dev:local": "node scripts/dev-local.mjs"
   },
   "dependencies": {
