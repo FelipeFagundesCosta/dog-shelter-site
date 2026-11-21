@@ -255,26 +255,26 @@ Projeto único na raiz: `src/`, `tests/unit/`, `tests/e2e/`. Não criar pasta `f
 
 ### User Story 6 — autor, cão, capa mobile e título da ficha (P1)
 
-- [ ] T045 [US6] Em `tests/e2e/design-fidelity.spec.ts`, acrescentar os quatro casos da tabela "Testes" de `plan.md` (autor em `/catalogo/CQ-0002`, título da ficha em `/catalogo/CQ-0001`, cão em `/` a 1440, capa da linha em `/catalogo` a 390). Rodar esse arquivo e confirmar que falham antes do CSS
-- [ ] T046 [US6] Em `src/styles/global.css`, depois do bloco do autor da ficha, declarar `.capa-poster.capa-idx-1 .capa-autor` e `.capa-poster.capa-idx-7 .capa-autor` juntos com `font-size: 19px` e `font-weight: 700`, conforme a seção "Correção CQ-004" de `plan.md`. Não editar `src/lib/capa.ts` nem `tests/unit/capa.test.ts`
-- [ ] T047 [US6] No mesmo `src/styles/global.css`, trocar o `width`/`height: auto` de `.hero-painel img` dentro de `@media (min-width: 1200px)` por `width: 430px`, `height: auto`, `aspect-ratio: 430 / 548`, `max-width: 100%` e `max-height: none`. Não editar `public/brand/cao-lendo.webp` nem o bloco de 767 px do painel
-- [ ] T048 [US6] No bloco `@media (max-width: 767px)` de `src/styles/global.css`, pôr padding 8 px, `overflow: hidden` e `justify-content: flex-end` em `.grade-livros .livro-card .capa-poster`; título a 12 px Lilita, peso 400, `uppercase`; `.capa-autor` com `display: none`. Não esconder `p.autor`
-- [ ] T049 [US6] Substituir `.ficha-capa.capa-poster .capa-titulo` em `src/styles/global.css` pela regra com `var(--fonte-titulo)`, `1.875rem`, peso 400, `line-height: 0.95` e `text-transform: uppercase`. Em `design/design-spec.md`, acrescentar o desvio 5, a frase do autor a 19 px, o miolo da linha mobile e a frase do título na ficha. Não editar PNG
+- [X] T045 [US6] Em `tests/e2e/design-fidelity.spec.ts`, acrescentar os quatro casos da tabela "Testes" de `plan.md` (autor em `/catalogo/CQ-0002`, título da ficha em `/catalogo/CQ-0001`, cão em `/` a 1440, capa da linha em `/catalogo` a 390). Rodar esse arquivo e confirmar que falham antes do CSS
+- [X] T046 [US6] Em `src/styles/global.css`, depois do bloco do autor da ficha, declarar `.capa-poster.capa-idx-1 .capa-autor` e `.capa-poster.capa-idx-7 .capa-autor` juntos com `font-size: 19px` e `font-weight: 700`, conforme a seção "Correção CQ-004" de `plan.md`. Não editar `src/lib/capa.ts` nem `tests/unit/capa.test.ts`
+- [X] T047 [US6] No mesmo `src/styles/global.css`, trocar o `width`/`height: auto` de `.hero-painel img` dentro de `@media (min-width: 1200px)` por `width: 430px`, `height: auto`, `aspect-ratio: 430 / 548`, `max-width: 100%` e `max-height: none`. Não editar `public/brand/cao-lendo.webp` nem o bloco de 767 px do painel
+- [X] T048 [US6] No bloco `@media (max-width: 767px)` de `src/styles/global.css`, pôr padding 8 px, `overflow: hidden` e `justify-content: flex-end` em `.grade-livros .livro-card .capa-poster`; título a 12 px Lilita, peso 400, `uppercase`; `.capa-autor` com `display: none`. Não esconder `p.autor`
+- [X] T049 [US6] Substituir `.ficha-capa.capa-poster .capa-titulo` em `src/styles/global.css` pela regra com `var(--fonte-titulo)`, `1.875rem`, peso 400, `line-height: 0.95` e `text-transform: uppercase`. Em `design/design-spec.md`, acrescentar o desvio 5, a frase do autor a 19 px, o miolo da linha mobile e a frase do título na ficha. Não editar PNG
 
 ### User Story 7 — recuo do tablet e largura do cartão (P2)
 
-- [ ] T050 [US7] Em `tests/e2e/design-fidelity.spec.ts`, afirmar `padding-left` 40 px em `.barra-nav` e no miolo em 768 px, e largura 282 ± 1 do `.livro-card` em `/catalogo` a 1440 px, mais ausência de rolagem horizontal
-- [ ] T051 [US7] Em `src/styles/global.css`, depois da regra de 1024 px de `.barra-nav`, acrescentar `@media (min-width: 768px) and (max-width: 1023px)` com `padding-inline: 40px`. Não editar `.faixa-topo` nem `src/components/Cabecalho.astro`
-- [ ] T052 [US7] Em `src/styles/global.css`, dentro de `@media (min-width: 1200px)`, limitar `.pagina-estante .grade-livros .livro-card` a `max-width: 282px`, `width: 100%` e `justify-self: start`. Não alterar `.grade-livros.home-quatro`
+- [X] T050 [US7] Em `tests/e2e/design-fidelity.spec.ts`, afirmar `padding-left` 40 px em `.barra-nav` e no miolo em 768 px, e largura 282 ± 1 do `.livro-card` em `/catalogo` a 1440 px, mais ausência de rolagem horizontal
+- [X] T051 [US7] Em `src/styles/global.css`, depois da regra de 1024 px de `.barra-nav`, acrescentar `@media (min-width: 768px) and (max-width: 1023px)` com `padding-inline: 40px`. Não editar `.faixa-topo` nem `src/components/Cabecalho.astro`
+- [X] T052 [US7] Em `src/styles/global.css`, dentro de `@media (min-width: 1200px)`, limitar `.pagina-estante .grade-livros .livro-card` a `max-width: 282px`, `width: 100%` e `justify-self: start`. Não alterar `.grade-livros.home-quatro`
 
 ### User Story 8 — descrição da entrada (P3)
 
-- [ ] T053 [US8] Em `tests/e2e/design-fidelity.spec.ts`, abrir `/admin/login` e exigir `meta[name=description]` e `meta[property=og:title]` com os textos da FR-040, mais `meta[name=robots]` contendo `noindex`
-- [ ] T054 [US8] Em `src/pages/admin/login.astro`, acrescentar description, `og:title`, `og:description`, `og:locale`, `og:image` e `og:url` como na seção 7 de `plan.md`. Manter `noindex`, os `id` dos campos e as frases de erro. Não editar `src/layouts/Admin.astro`
+- [X] T053 [US8] Em `tests/e2e/design-fidelity.spec.ts`, abrir `/admin/login` e exigir `meta[name=description]` e `meta[property=og:title]` com os textos da FR-040, mais `meta[name=robots]` contendo `noindex`
+- [X] T054 [US8] Em `src/pages/admin/login.astro`, acrescentar description, `og:title`, `og:description`, `og:locale`, `og:image` e `og:url` como na seção 7 de `plan.md`. Manter `noindex`, os `id` dos campos e as frases de erro. Não editar `src/layouts/Admin.astro`
 
 ### Fecho
 
-- [ ] T055 Rodar `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` e `npm run test:e2e`. Corrigir só o que falhar, sem afrouxar asserção e sem baixar o Lighthouse de 0,90. Não adicionar dependência
+- [X] T055 Rodar `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` e `npm run test:e2e`. Corrigir só o que falhar, sem afrouxar asserção e sem baixar o Lighthouse de 0,90. Não adicionar dependência
 
 **Ordem**: T045 antes de T046–T049 (o teste novo falha primeiro). T050 antes de T051–T052. T053 antes de T054. T046–T052 editam `src/styles/global.css` em sequência, nunca em paralelo. T055 por último.
 
