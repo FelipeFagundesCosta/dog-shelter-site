@@ -14,7 +14,7 @@
 
 **Purpose**: Travar o que esta feature não pode mexer.
 
-- [ ] T001 Confirmar a branch `005-gastos-medicos` a partir de `d856039`. Não editar `package.json`, `package-lock.json`, `.github/workflows/`, `wrangler.jsonc`, `playwright.config.ts` nem `migrations/`. Não criar `migrations/0004_*.sql`. Não adicionar dependência.
+- [x] T001 Confirmar a branch `005-gastos-medicos` a partir de `d856039`. Não editar `package.json`, `package-lock.json`, `.github/workflows/`, `wrangler.jsonc`, `playwright.config.ts` nem `migrations/`. Não criar `migrations/0004_*.sql`. Não adicionar dependência.
 
 ---
 
@@ -24,7 +24,7 @@
 
 **⚠️ CRITICAL**: Sem T002 o seletor e as barras continuam dizendo "Castração".
 
-- [ ] T002 Em `src/lib/text.ts`, trocar só o valor `castracao` de `CATEGORIA_LABEL` para `"Gastos médicos"`. Manter a chave `castracao`. Não acrescentar `gastos_medicos`. Não alterar os outros quatro rótulos.
+- [x] T002 Em `src/lib/text.ts`, trocar só o valor `castracao` de `CATEGORIA_LABEL` para `"Gastos médicos"`. Manter a chave `castracao`. Não acrescentar `gastos_medicos`. Não alterar os outros quatro rótulos.
 
 **Checkpoint**: O mapa exportado já diz "Gastos médicos". Páginas que importam o mapa ainda não precisam de edição.
 
@@ -36,11 +36,11 @@
 
 **Independent Test**: `npm run test` passa o teste do mapa. `tests/e2e/transparencia.spec.ts` vê "Gastos médicos" em `/transparencia`, `/` e `/doar`, e não vê "Castração" na transparência. Junho de 2025 continua casando `/800/`.
 
-- [ ] T003 [P] [US1] Criar `tests/unit/categoria-gastos-medicos.test.ts` conforme `specs/005-gastos-medicos/contracts/categoria.md`: mapa, chaves, ausência de "Castração" e de `gastos_medicos`, `castracao: "cross"` em `src/components/BarrasMes.astro`, e o prefixo `M4 9a2 2 0 0 0-2 2v2` em `src/components/Icone.astro`.
-- [ ] T004 [P] [US1] Em `tests/e2e/transparencia.spec.ts`, trocar o texto exato "Castração" por "Gastos médicos", exigir que `main` não contenha "Castração", e exigir "Gastos médicos" também em `/` e em `/doar`. Manter "Alimentação", "lançados manualmente", `/800/` e `/junho de 2025/i`.
-- [ ] T005 [P] [US1] Em `src/components/Icone.astro`, acrescentar a chave `cross` com o path `d` de `specs/005-gastos-medicos/contracts/categoria.md` (Lucide `cross` 0.544.0). Usar o mesmo invólucro de traço dos outros ícones. Sem `data:` e sem `style=`. Não remover `scissors`.
-- [ ] T006 [US1] Em `src/components/BarrasMes.astro`, apontar `castracao` para `"cross"` e incluir `"cross"` na união de nomes. Não mudar `ordem`, `tamanho={22}`, as cores nem o `rect` da barra. Depende de T005.
-- [ ] T007 [P] [US1] Em `scripts/seed-e2e.sql`, trocar só a descrição da linha `t2` de `Castração (exemplo)` para `Gastos médicos (exemplo)`. Manter `'castracao'` e `30000`. Não editar `scripts/seed-exemplo.sql`.
+- [x] T003 [P] [US1] Criar `tests/unit/categoria-gastos-medicos.test.ts` conforme `specs/005-gastos-medicos/contracts/categoria.md`: mapa, chaves, ausência de "Castração" e de `gastos_medicos`, `castracao: "cross"` em `src/components/BarrasMes.astro`, e o prefixo `M4 9a2 2 0 0 0-2 2v2` em `src/components/Icone.astro`.
+- [x] T004 [P] [US1] Em `tests/e2e/transparencia.spec.ts`, trocar o texto exato "Castração" por "Gastos médicos", exigir que `main` não contenha "Castração", e exigir "Gastos médicos" também em `/` e em `/doar`. Manter "Alimentação", "lançados manualmente", `/800/` e `/junho de 2025/i`.
+- [x] T005 [P] [US1] Em `src/components/Icone.astro`, acrescentar a chave `cross` com o path `d` de `specs/005-gastos-medicos/contracts/categoria.md` (Lucide `cross` 0.544.0). Usar o mesmo invólucro de traço dos outros ícones. Sem `data:` e sem `style=`. Não remover `scissors`.
+- [x] T006 [US1] Em `src/components/BarrasMes.astro`, apontar `castracao` para `"cross"` e incluir `"cross"` na união de nomes. Não mudar `ordem`, `tamanho={22}`, as cores nem o `rect` da barra. Depende de T005.
+- [x] T007 [P] [US1] Em `scripts/seed-e2e.sql`, trocar só a descrição da linha `t2` de `Castração (exemplo)` para `Gastos médicos (exemplo)`. Manter `'castracao'` e `30000`. Não editar `scripts/seed-exemplo.sql`.
 
 **Checkpoint**: A visitante vê "Gastos médicos" nas três superfícies e a cruz no lugar da tesoura. Valores de junho e novembro não mudam.
 
@@ -52,7 +52,7 @@
 
 **Independent Test**: `tests/e2e/admin-categoria.spec.ts` vê a option, grava abril de 2025 com R$ 10,00 e encontra a descrição na transparência sob "Gastos médicos", com junho ainda em R$ 800,00.
 
-- [ ] T008 [US2] Criar `tests/e2e/admin-categoria.spec.ts` como em `specs/005-gastos-medicos/contracts/categoria.md`. Entrar com `page.goto("/admin")` e `.admin-corpo`, no padrão de `tests/e2e/adocao.spec.ts`. Não ler nem imprimir `.dev.vars`. O lançamento novo é abril de 2025, descrição `Consulta extra (exemplo)`, valor `10`, `select#categoria` com valor `castracao`. Não apagar linhas e não usar junho, para não mudar o total de R$ 800,00. Depende de T002 e T007.
+- [x] T008 [US2] Criar `tests/e2e/admin-categoria.spec.ts` como em `specs/005-gastos-medicos/contracts/categoria.md`. Entrar com `page.goto("/admin")` e `.admin-corpo`, no padrão de `tests/e2e/adocao.spec.ts`. Não ler nem imprimir `.dev.vars`. O lançamento novo é abril de 2025, descrição `Consulta extra (exemplo)`, valor `10`, `select#categoria` com valor `castracao`. Não apagar linhas e não usar junho, para não mudar o total de R$ 800,00. Depende de T002 e T007.
 
 **Checkpoint**: Não editar `src/pages/admin/transparencia/index.astro`. O seletor já lê `CATEGORIA_LABEL`.
 
@@ -64,8 +64,8 @@
 
 **Independent Test**: `tests/e2e/hero-fio.spec.ts` e `tests/e2e/home-contato.spec.ts` continuam exigindo "castração" no `.causa`. `rg` só acha "Castração" com C maiúsculo no custeio da Mel. A design-spec descreve "Gastos médicos" e a cruz.
 
-- [ ] T009 [P] [US3] Emendar `design/design-spec.md` com o texto exato de `specs/005-gastos-medicos/contracts/categoria.md`, inclusive a troca da frase que ainda diz que a categoria Castração permanece. Não editar PNG, `design/figma-fonte/` nem `design/frontend.json`.
-- [ ] T010 [US3] Não editar `src/pages/index.astro`, `src/components/Rodape.astro`, `tests/e2e/hero-fio.spec.ts`, `tests/e2e/home-contato.spec.ts` nem `tests/e2e/adocao.spec.ts`. Rodar `rg -n "Castração" src tests scripts` e deixar só `Castração e vacinas (exemplo)` em `scripts/seed-exemplo.sql`. Se aparecer outro acerto, corrigir só o que for nome de categoria.
+- [x] T009 [P] [US3] Emendar `design/design-spec.md` com o texto exato de `specs/005-gastos-medicos/contracts/categoria.md`, inclusive a troca da frase que ainda diz que a categoria Castração permanece. Não editar PNG, `design/figma-fonte/` nem `design/frontend.json`.
+- [x] T010 [US3] Não editar `src/pages/index.astro`, `src/components/Rodape.astro`, `tests/e2e/hero-fio.spec.ts`, `tests/e2e/home-contato.spec.ts` nem `tests/e2e/adocao.spec.ts`. Rodar `rg -n "Castração" src tests scripts` e deixar só `Castração e vacinas (exemplo)` em `scripts/seed-exemplo.sql`. Se aparecer outro acerto, corrigir só o que for nome de categoria.
 
 **Checkpoint**: "castrações pagas" continua ausente. O quarto cartão continua "animais para adoção".
 
@@ -75,7 +75,7 @@
 
 **Purpose**: Portões e nada além deles.
 
-- [ ] T011 Rodar `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` e `npm run test:e2e` com `CI=1`, como em `specs/005-gastos-medicos/quickstart.md`. Se `test:e2e` falhar com `ERR_CONNECTION_REFUSED` em `127.0.0.1:4321`, liberar a porta e repetir só esse comando. Não editar workflow, Wrangler nem `package.json` por causa dessa recusa. Lighthouse de `/`, `/catalogo` e `/contato` permanece ≥ 0,90 nas quatro notas.
+- [x] T011 Rodar `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` e `npm run test:e2e` com `CI=1`, como em `specs/005-gastos-medicos/quickstart.md`. Se `test:e2e` falhar com `ERR_CONNECTION_REFUSED` em `127.0.0.1:4321`, liberar a porta e repetir só esse comando. Não editar workflow, Wrangler nem `package.json` por causa dessa recusa. Lighthouse de `/`, `/catalogo` e `/contato` permanece ≥ 0,90 nas quatro notas.
 
 ---
 

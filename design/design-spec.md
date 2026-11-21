@@ -143,9 +143,18 @@ pêssego/marinho 9,9:1 · dourado/painel 6,0:1.
 
 Esta emenda prevalece sobre o cartaz em `design/referencias/` e em `figma-fonte/` nos pontos abaixo. PNG e `design/frontend.json` não mudam.
 
-- Quarto cartão da faixa de impacto: rótulo **animais para adoção**, legenda **disponíveis** (no lugar de “castrações pagas”). A categoria **Castração** nas barras de transparência permanece.
+- Quarto cartão da faixa de impacto: rótulo **animais para adoção**, legenda **disponíveis** (no lugar de “castrações pagas”). A categoria de gasto permanece nas barras; o rótulo visível deixa de ser **Castração** e passa a **Gastos médicos** (emenda seguinte).
 - Etiqueta **Disponível para adoção**: pílula, Nunito 800 12 px (`0.75 rem`), caixa-alta, fundo `--pessego`, texto `--marinho`.
 - Botão primário e marinho: texto `--branco` em repouso, hover, foco, ativo e visitado. Fantasma: texto `--marinho`. Anel de foco 3 px; no botão marinho o anel é `--pessego`.
 - Caixas “A gente aceita” e “Não dá pra aceitar”: mesma largura; de 768 px em diante, mesma altura, na home e em `/doar-livros`.
 - Fio vertical do hero: 2 px no centro de um vão de 80 px, sem o painel azul por cima do fio, só a partir de 1200 px.
 - De 1024 px em diante, “Doe via PIX”, o ícone e o arroba na mesma linha (`inline-flex`); 56 px entre a marca e “A estante” (`gap` 12 px + `margin-left` 44 px na navegação).
+
+## Emenda 2026-11-21 — gastos médicos
+
+Esta emenda prevalece sobre o cartaz em `design/referencias/` e em `figma-fonte/` só no rótulo e no ícone da barra que o cartaz chama de "Castração". PNG, `figma-fonte/` e `design/frontend.json` não mudam. A emenda de animais para adoção continua valendo.
+
+- Nas barras de "Para onde vai cada real" (home, `/doar` e `/transparencia`), o rótulo é **Gastos médicos**. A ordem não muda. As porcentagens não mudam.
+- O ícone dessa barra é uma cruz médica, 22 px, traço 2. Cor `--marinho` (`#0f2a48`) na faixa clara e `--pessego` (`#f8ce99`) no painel escuro. Sem `data:` e sem `style=`.
+- Marca-texto do hero, rodapé e histórias que falam de castração não mudam.
+- O quarto cartão continua "animais para adoção". A expressão "castrações pagas" continua ausente.
