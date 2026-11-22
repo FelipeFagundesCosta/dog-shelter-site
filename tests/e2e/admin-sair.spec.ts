@@ -45,6 +45,13 @@ function contrastRatio(fg: string, bg: string): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+function pesoNumerico(peso: string): number {
+  if (peso === "bold") return 700;
+  if (peso === "normal") return 400;
+  const n = Number(peso);
+  return Number.isFinite(n) ? n : 400;
+}
+
 async function fundoEfetivo(
   el: import("@playwright/test").Locator,
 ): Promise<string> {
@@ -62,19 +69,35 @@ async function fundoEfetivo(
 }
 
 async function assertContraste(btn: import("@playwright/test").Locator) {
-  const info = await btn.evaluate((el) => ({
-    color: getComputedStyle(el).color,
-    classes: el.className,
-  }));
-  if (
-    info.classes.includes("btn-prim") ||
-    info.classes.includes("btn-marinho")
-  ) {
-    expect(info.color).toBe("rgb(255, 255, 255)");
-    return;
-  }
+  const info = await btn.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return {
+      color: cs.color,
+      fontSize: Number.parseFloat(cs.fontSize),
+      fontWeight: cs.fontWeight,
+      classes: el.className,
+    };
+  });
+  const classes = String(info.classes);
   const bg = await fundoEfetivo(btn);
-  expect(contrastRatio(info.color, bg)).toBeGreaterThanOrEqual(4.5);
+  const grande = info.fontSize >= 19 && pesoNumerico(info.fontWeight) >= 700;
+  const minimo = grande ? 3 : 4.5;
+  expect(contrastRatio(info.color, bg)).toBeGreaterThanOrEqual(minimo);
+  if (classes.includes("btn-prim") || classes.includes("btn-marinho")) {
+    expect(info.color).toBe("rgb(255, 255, 255)");
+  }
+  if (classes.includes("btn-prim")) {
+    expect(info.fontSize).toBeGreaterThanOrEqual(19);
+    expect(pesoNumerico(info.fontWeight)).toBeGreaterThanOrEqual(700);
+  }
+}
+
+async function fundoDoBotao(btn: import("@playwright/test").Locator) {
+  return btn.evaluate((el) => getComputedStyle(el).backgroundColor);
+}
+
+async function corDoBotao(btn: import("@playwright/test").Locator) {
+  return btn.evaluate((el) => getComputedStyle(el).color);
 }
 
 async function entrarPainel(page: import("@playwright/test").Page) {
@@ -127,4 +150,34 @@ for (const vp of viewports) {
       }
     });
   }
+}
+
+for (const vp of viewports) {
+  test(`primário conserva o laranja da Opção A @ ${vp.width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(vp);
+    await page.goto("/admin/transparencia");
+    await expect(page.locator(".admin-corpo")).toBeVisible({ timeout: 90_000 });
+    const incluir = page.getByRole("button", { name: "Incluir" });
+    expect(await corDoBotao(incluir)).toBe("rgb(255, 255, 255)");
+    expect(await fundoDoBotao(incluir)).toBe("rgb(211, 80, 19)");
+    await incluir.hover();
+    expect(await fundoDoBotao(incluir)).toBe("rgb(184, 70, 15)");
+    expect(await corDoBotao(incluir)).toBe("rgb(255, 255, 255)");
+    await page.mouse.move(0, 0);
+    await incluir.focus();
+    expect(await fundoDoBotao(incluir)).toBe("rgb(211, 80, 19)");
+
+    await page.goto("/admin/configuracoes");
+    await expect(page.locator(".admin-corpo")).toBeVisible({ timeout: 90_000 });
+    const salvar = page.getByRole("button", { name: "Salvar" });
+    expect(await corDoBotao(salvar)).toBe("rgb(255, 255, 255)");
+    expect(await fundoDoBotao(salvar)).toBe("rgb(211, 80, 19)");
+    await salvar.hover();
+    expect(await fundoDoBotao(salvar)).toBe("rgb(184, 70, 15)");
+    await page.mouse.move(0, 0);
+    await salvar.focus();
+    expect(await fundoDoBotao(salvar)).toBe("rgb(211, 80, 19)");
+  });
 }
