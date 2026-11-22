@@ -1,3 +1,4 @@
+import path from "node:path";
 import { test, expect } from "@playwright/test";
 
 const viewports = [
@@ -20,6 +21,20 @@ async function entrarPainel(page: import("@playwright/test").Page) {
   await expect(page.locator(".admin-corpo")).toBeVisible({ timeout: 90_000 });
 }
 
+async function semRolagemHorizontal(page: import("@playwright/test").Page) {
+  const ok = await page.evaluate(
+    () => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
+  );
+  expect(ok).toBe(true);
+}
+
+const rotasFormulario = [
+  "/admin/livros/e2e-l1",
+  "/admin/livros/novo",
+  "/admin/caes/c1",
+  "/admin/caes/novo",
+] as const;
+
 for (const vp of viewports) {
   test(`miolo do painel @ ${vp.width}px`, async ({ page }) => {
     await page.setViewportSize(vp);
@@ -41,5 +56,93 @@ for (const vp of viewports) {
       );
       expect(hrefs).toEqual([...navHrefs]);
     }
+  });
+}
+
+for (const vp of viewports) {
+  for (const rota of rotasFormulario) {
+    test(`caixa e arquivo ${rota} @ ${vp.width}px`, async ({ page }) => {
+      await page.setViewportSize(vp);
+      await page.goto(rota);
+      await expect(page.locator(".admin-corpo")).toBeVisible({ timeout: 90_000 });
+
+      const pub = page.locator('input[name="publicado"]');
+      const pubBox = await pub.boundingBox();
+      expect(pubBox).not.toBeNull();
+      expect(pubBox!.width).toBeGreaterThanOrEqual(16);
+      expect(pubBox!.width).toBeLessThanOrEqual(24);
+      expect(pubBox!.height).toBeGreaterThanOrEqual(16);
+      expect(pubBox!.height).toBeLessThanOrEqual(24);
+      const pubLabel = page.locator('label:has(> input[name="publicado"])');
+      const pubLabelBox = await pubLabel.boundingBox();
+      expect(pubLabelBox).not.toBeNull();
+      expect(pubLabelBox!.height).toBeLessThanOrEqual(40);
+
+      if (rota.includes("/caes/")) {
+        const adoc = page.locator('input[name="disponivel_para_adocao"]');
+        const adBox = await adoc.boundingBox();
+        expect(adBox).not.toBeNull();
+        expect(adBox!.width).toBeGreaterThanOrEqual(16);
+        expect(adBox!.width).toBeLessThanOrEqual(24);
+        expect(adBox!.height).toBeGreaterThanOrEqual(16);
+        expect(adBox!.height).toBeLessThanOrEqual(24);
+        const adLabel = page.locator('label:has(> input[name="disponivel_para_adocao"])');
+        const adLabelBox = await adLabel.boundingBox();
+        expect(adLabelBox).not.toBeNull();
+        expect(adLabelBox!.height).toBeLessThanOrEqual(40);
+      }
+
+      const arquivoId = rota.includes("/livros") ? "capa" : "foto";
+      const rotuloArquivo = page.locator(`label[for="${arquivoId}"]:not(.arquivo-acao)`);
+      const pilula = page.locator("label.arquivo-acao");
+      const rotuloBox = await rotuloArquivo.boundingBox();
+      const pilulaBox = await pilula.boundingBox();
+      expect(rotuloBox).not.toBeNull();
+      expect(pilulaBox).not.toBeNull();
+      expect(pilulaBox!.y - (rotuloBox!.y + rotuloBox!.height)).toBeGreaterThanOrEqual(8);
+
+      expect(await page.locator("img.arquivo-previa").count()).toBe(0);
+      await semRolagemHorizontal(page);
+    });
+  }
+}
+
+test("arquivo novo livro", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/admin/livros/novo");
+  await expect(page.locator(".admin-corpo")).toBeVisible({ timeout: 90_000 });
+  const bodyAntes = await page.locator("body").innerText();
+  expect(bodyAntes).not.toContain("Choose File");
+  expect(bodyAntes).not.toContain("No file chosen");
+  expect(bodyAntes).not.toContain("Nenhum arquivo escolhido");
+
+  const capaPath = path.join(
+    new URL("../..", import.meta.url).pathname,
+    "fixtures/capa.png",
+  );
+  await page.setInputFiles("#capa", capaPath);
+  const filesLen = await page.locator("#capa").evaluate(
+    (el) => (el as HTMLInputElement).files?.length ?? 0,
+  );
+  expect(filesLen).toBe(1);
+  await expect(page.locator(".arquivo-nome")).not.toBeEmpty();
+});
+
+for (const vp of viewports) {
+  test(`folga editar livro @ ${vp.width}px`, async ({ page }) => {
+    await page.setViewportSize(vp);
+    await page.goto("/admin/livros/e2e-l1");
+    await expect(page.locator(".admin-corpo")).toBeVisible({ timeout: 90_000 });
+    const pilula = page.locator("label.arquivo-acao");
+    const salvar = page.getByRole("button", { name: "Salvar" });
+    const excluir = page.getByRole("link", { name: "Excluir livro" });
+    const p = await pilula.boundingBox();
+    const s = await salvar.boundingBox();
+    const e = await excluir.boundingBox();
+    expect(p).not.toBeNull();
+    expect(s).not.toBeNull();
+    expect(e).not.toBeNull();
+    expect(s!.y - (p!.y + p!.height)).toBeGreaterThanOrEqual(16);
+    expect(e!.y - (s!.y + s!.height)).toBeGreaterThanOrEqual(16);
   });
 }
