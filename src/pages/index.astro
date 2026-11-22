@@ -2,14 +2,19 @@
 import Publico from "../layouts/Publico.astro";
 import LivroCard from "../components/LivroCard.astro";
 import CaoCard from "../components/CaoCard.astro";
+import Carrossel from "../components/Carrossel.astro";
 import BarrasMes from "../components/BarrasMes.astro";
 import Icone from "../components/Icone.astro";
 import {
   buscarIndicadores,
   SQL_ESTANTE_HOME,
   SQL_CAES_HOME,
-  SQL_CAES_ADOCAO_HOME,
 } from "../lib/impacto";
+import {
+  ordenarCaesHome,
+  trechoHistoria,
+  rotuloVerAdocao,
+} from "../lib/carrossel";
 import type { LivroLista } from "../lib/catalogo";
 import { listarPorMes } from "../lib/transparencia";
 import { doacaoCompleta, lerSettings, linhasTexto } from "../lib/settings";
@@ -30,16 +35,7 @@ const caes = await db
     custeado: string;
     foto_chave: string | null;
     disponivel_para_adocao: number;
-  }>();
-const caesAdocao = await db
-  .prepare(SQL_CAES_ADOCAO_HOME)
-  .all<{
-    slug: string;
-    nome: string;
-    historia: string;
-    custeado: string;
-    foto_chave: string | null;
-    disponivel_para_adocao: number;
+    ordem: number;
   }>();
 const meses = await listarPorMes(db);
 const mesDestaque = meses[0] ?? null;
@@ -49,8 +45,8 @@ const passos = linhasTexto(settings.doacao_passos);
 const aceitos = linhasTexto(settings.doacao_aceitos);
 const recusados = linhasTexto(settings.doacao_recusados);
 const listaLivros = livros.results ?? [];
-const listaCaes = caes.results ?? [];
-const listaAdocao = caesAdocao.results ?? [];
+const listaCaes = ordenarCaesHome(caes.results ?? []);
+const destaques = listaCaes.filter((c) => c.disponivel_para_adocao === 1);
 ---
 
 <Publico
@@ -169,24 +165,31 @@ const listaAdocao = caesAdocao.results ?? [];
       </p>
       {
         listaLivros.length > 0 && (
-          <div class="grade-livros home-quatro">
+          <Carrossel
+            modo="faixa"
+            rotulo="Livros na estante"
+            rotulos={listaLivros.map((l) => l.titulo)}
+            class="carrossel-estante"
+          >
             {listaLivros.map((l) => (
-              <LivroCard
-                codigo={l.codigo}
-                titulo={l.titulo}
-                autor={l.autor}
-                conservacao={l.conservacao}
-                preco_centavos={l.preco_centavos}
-                status={l.status}
-                capaUrl={l.capa_chave ? urlPublica(baseR2, l.capa_chave) : null}
-                reservaHref={
-                  l.status === "disponivel" && settings.whatsapp_e164
-                    ? urlReserva(settings.whatsapp_e164, l.titulo, l.autor, l.codigo)
-                    : null
-                }
-              />
+              <div class="carrossel-item" data-carrossel-item>
+                <LivroCard
+                  codigo={l.codigo}
+                  titulo={l.titulo}
+                  autor={l.autor}
+                  conservacao={l.conservacao}
+                  preco_centavos={l.preco_centavos}
+                  status={l.status}
+                  capaUrl={l.capa_chave ? urlPublica(baseR2, l.capa_chave) : null}
+                  reservaHref={
+                    l.status === "disponivel" && settings.whatsapp_e164
+                      ? urlReserva(settings.whatsapp_e164, l.titulo, l.autor, l.codigo)
+                      : null
+                  }
+                />
+              </div>
             ))}
-          </div>
+          </Carrossel>
         )
       }
     </div>
@@ -247,82 +250,83 @@ const listaAdocao = caesAdocao.results ?? [];
       <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--pessego)" /> Ajuda direta</p>
       <h2>Cães que estamos ajudando</h2>
       {
+        destaques.length > 0 && (
+          <Carrossel
+            modo="pagina"
+            rotulo="Destaque para adoção"
+            rotulos={destaques.map((c) => c.nome)}
+            class="carrossel-destaque"
+          >
+            {destaques.map((c) => (
+              <div class="carrossel-item" data-carrossel-item>
+                <article class="destaque-adocao">
+                  <div class="destaque-foto">
+                    <span class="destaque-fita">Procura um lar</span>
+                    {
+                      c.foto_chave ? (
+                        <img
+                          src={urlPublica(baseR2, c.foto_chave)}
+                          alt={`Foto de ${c.nome}`}
+                          width="396"
+                          height="250"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div class="foto-placeholder">
+                          <Icone nome="paw" tamanho={44} cor="var(--boina)" />
+                          foto do cão
+                        </div>
+                      )
+                    }
+                  </div>
+                  <div class="destaque-corpo">
+                    <p class="destaque-kicker">Destaque para adoção</p>
+                    <h3>{c.nome}</h3>
+                    <p class="destaque-historia">{trechoHistoria(c.historia)}</p>
+                    <div class="destaque-botoes">
+                      <a class="btn btn-prim" href={`/caes/${c.slug}`}>
+                        Quero conhecer {c.nome}
+                      </a>
+                      <a class="btn btn-fantasma" href="/adocao">
+                        {rotuloVerAdocao(destaques.length)}
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            ))}
+          </Carrossel>
+        )
+      }
+      {
         listaCaes.length > 0 && (
           <>
-            <div class="grade-caes desktop-caes">
+            <p class="sub-caes">Todos os cães ajudados</p>
+            <Carrossel
+              modo="faixa"
+              rotulo="Cães ajudados"
+              rotulos={listaCaes.map((c) => c.nome)}
+              class="carrossel-caes"
+            >
               {listaCaes.map((c) => (
-                <CaoCard
-                  slug={c.slug}
-                  nome={c.nome}
-                  historia={c.historia}
-                  custeado={c.custeado}
-                  fotoUrl={c.foto_chave ? urlPublica(baseR2, c.foto_chave) : null}
-                  disponivel_para_adocao={c.disponivel_para_adocao}
-                  id={`cao-${c.slug}`}
-                />
+                <div class="carrossel-item" data-carrossel-item>
+                  <CaoCard
+                    slug={c.slug}
+                    nome={c.nome}
+                    historia={c.historia}
+                    custeado={c.custeado}
+                    fotoUrl={c.foto_chave ? urlPublica(baseR2, c.foto_chave) : null}
+                    disponivel_para_adocao={c.disponivel_para_adocao}
+                    id={`cao-${c.slug}`}
+                  />
+                </div>
               ))}
-            </div>
-            <div class="carrossel-caes mobile-caes">
-              {listaCaes.map((c) => (
-                <CaoCard
-                  slug={c.slug}
-                  nome={c.nome}
-                  historia={c.historia}
-                  custeado={c.custeado}
-                  fotoUrl={c.foto_chave ? urlPublica(baseR2, c.foto_chave) : null}
-                  disponivel_para_adocao={c.disponivel_para_adocao}
-                  id={`cao-${c.slug}`}
-                />
-              ))}
-            </div>
-            <nav class="pontos-caes" aria-label="Cães">
-              {listaCaes.map((c) => (
-                <a href={`#cao-${c.slug}`}>{c.nome}</a>
-              ))}
-            </nav>
+            </Carrossel>
           </>
         )
       }
     </div>
   </section>
-
-  {
-    listaAdocao.length > 0 && (
-      <section class="miolo secao-pad">
-        <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--laranja)" /> Adoção</p>
-        <h2>Disponíveis para adoção</h2>
-        <p>
-          <a class="btn btn-marinho" href="/adocao">Ver todos</a>
-        </p>
-        <div class="grade-caes desktop-caes">
-          {listaAdocao.map((c) => (
-            <CaoCard
-              slug={c.slug}
-              nome={c.nome}
-              historia={c.historia}
-              custeado={c.custeado}
-              fotoUrl={c.foto_chave ? urlPublica(baseR2, c.foto_chave) : null}
-              disponivel_para_adocao={c.disponivel_para_adocao}
-              id={`adocao-${c.slug}`}
-            />
-          ))}
-        </div>
-        <div class="carrossel-caes mobile-caes">
-          {listaAdocao.map((c) => (
-            <CaoCard
-              slug={c.slug}
-              nome={c.nome}
-              historia={c.historia}
-              custeado={c.custeado}
-              fotoUrl={c.foto_chave ? urlPublica(baseR2, c.foto_chave) : null}
-              disponivel_para_adocao={c.disponivel_para_adocao}
-              id={`adocao-${c.slug}`}
-            />
-          ))}
-        </div>
-      </section>
-    )
-  }
 
   {
     mesDestaque && (
@@ -371,17 +375,3 @@ const listaAdocao = caesAdocao.results ?? [];
     )
   }
 </Publico>
-
-<style>
-  @media (max-width: 767px) {
-    .desktop-caes {
-      display: none;
-    }
-  }
-  @media (min-width: 768px) {
-    .mobile-caes,
-    .pontos-caes {
-      display: none;
-    }
-  }
-</style>
