@@ -8,18 +8,23 @@ describe("lista adoção SQL", () => {
     expect(impacto.SQL_CAES_ADOCAO).not.toContain("LIMIT");
   });
 
-  it("SQL_CAES_ADOCAO_HOME limita a três", () => {
-    expect(impacto.SQL_CAES_ADOCAO_HOME).toContain("publicado = 1");
-    expect(impacto.SQL_CAES_ADOCAO_HOME).toContain(
-      "disponivel_para_adocao = 1",
-    );
-    expect(impacto.SQL_CAES_ADOCAO_HOME).toContain("LIMIT 3");
+  it("SQL_CAES_ADOCAO_HOME não existe mais", () => {
+    expect(
+      "SQL_CAES_ADOCAO_HOME" in impacto &&
+        (impacto as Record<string, string>).SQL_CAES_ADOCAO_HOME,
+    ).toBeFalsy();
   });
 
-  it("SQL_CAES_HOME não filtra marca no WHERE", () => {
+  it("SQL_CAES_HOME não filtra marca no WHERE e não tem LIMIT", () => {
     const where = impacto.SQL_CAES_HOME.split("WHERE")[1] ?? "";
     expect(where).not.toContain("disponivel_para_adocao = 1");
     expect(impacto.SQL_CAES_HOME).toContain("disponivel_para_adocao");
+    expect(impacto.SQL_CAES_HOME).not.toContain("LIMIT");
+  });
+
+  it("SQL_ESTANTE_HOME limita a oito disponíveis", () => {
+    expect(impacto.SQL_ESTANTE_HOME).toContain("status = 'disponivel'");
+    expect(impacto.SQL_ESTANTE_HOME).toContain("LIMIT 8");
   });
 
   it("contagens de impacto inalteradas", () => {
