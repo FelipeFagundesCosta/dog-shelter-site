@@ -56,15 +56,16 @@ if (Astro.request.method === "POST") {
     <textarea class="campo" id="custeado" name="custeado" rows="3" required />
     <label for="ordem">Ordem</label>
     <input class="campo" id="ordem" name="ordem" type="number" value="0" />
-    <label><input class="campo" name="publicado" type="checkbox" value="1" /> Publicado</label>
+    <label><input class="caixa-marcar" name="publicado" type="checkbox" value="1" /> Publicado</label>
     <label
-      ><input class="campo" name="disponivel_para_adocao" type="checkbox" value="1" /> Disponível
+      ><input class="caixa-marcar" name="disponivel_para_adocao" type="checkbox" value="1" /> Disponível
       para adoção</label
     >
     <label for="foto">Foto</label>
     <div class="arquivo">
       <input class="campo" id="foto" name="foto" type="file" accept="image/*" />
       <label class="btn btn-marinho arquivo-acao" for="foto">Escolher arquivo</label>
+      <span class="arquivo-nome" aria-live="polite"></span>
     </div>
     <button type="submit" class="btn btn-prim">Salvar</button>
   </form>

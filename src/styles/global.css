@@ -381,6 +381,31 @@ input[type="checkbox"].caixa-marcar {
 
 .arquivo {
   position: relative;
+  margin-top: 12px;
+}
+
+.arquivo-nome {
+  font-family: var(--fonte-ui);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--marinho);
+  text-transform: none;
+}
+
+.arquivo-previa {
+  display: block;
+  max-width: 96px;
+  max-height: 96px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border: 1.5px solid var(--marinho);
+  border-radius: 8px;
+}
+
+.admin-corpo form:has(input[type="checkbox"]) > button.btn-prim,
+.admin-corpo form:has(input[type="checkbox"]) + p {
+  margin-top: 16px;
 }
 
 input[type="file"].campo {

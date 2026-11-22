@@ -2,7 +2,7 @@
 import Admin from "../../../layouts/Admin.astro";
 import { csrfDoForm } from "../../../lib/admin/csrf-post";
 import { atualizarCao } from "../../../lib/caes";
-import { validarImagem, gravarMidia } from "../../../lib/midia";
+import { urlPublica, validarImagem, gravarMidia } from "../../../lib/midia";
 
 const id = Astro.params.id ?? "";
 const db = Astro.locals.runtime.env.DB;
@@ -44,6 +44,15 @@ if (Astro.request.method === "POST") {
   );
   return Astro.redirect(`/admin/caes/${id}`, 303);
 }
+
+const basePublica = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
+const fotoChave = cao.foto_chave as string | null;
+const mostrarPrevia =
+  typeof basePublica === "string" &&
+  basePublica.length > 0 &&
+  typeof fotoChave === "string" &&
+  fotoChave.length > 0;
+const urlFoto = mostrarPrevia ? urlPublica(basePublica, fotoChave) : "";
 ---
 
 <Admin title="Editar cão">
@@ -58,10 +67,10 @@ if (Astro.request.method === "POST") {
     <textarea class="campo" id="custeado" name="custeado" rows="3" required>{cao.custeado}</textarea>
     <label for="ordem">Ordem</label>
     <input class="campo" id="ordem" name="ordem" type="number" value={String(cao.ordem)} />
-    <label><input class="campo" name="publicado" type="checkbox" value="1" checked={cao.publicado === 1} /> Publicado</label>
+    <label><input class="caixa-marcar" name="publicado" type="checkbox" value="1" checked={cao.publicado === 1} /> Publicado</label>
     <label
       ><input
-        class="campo"
+        class="caixa-marcar"
         name="disponivel_para_adocao"
         type="checkbox"
         value="1"
@@ -69,9 +78,21 @@ if (Astro.request.method === "POST") {
       /> Disponível para adoção</label
     >
     <label for="foto">Nova foto</label>
+    {
+      mostrarPrevia && (
+        <img
+          class="arquivo-previa"
+          src={urlFoto}
+          alt={`Foto atual de ${cao.nome}`}
+          width="72"
+          height="96"
+        />
+      )
+    }
     <div class="arquivo">
       <input class="campo" id="foto" name="foto" type="file" accept="image/*" />
       <label class="btn btn-marinho arquivo-acao" for="foto">Escolher arquivo</label>
+      <span class="arquivo-nome" aria-live="polite"></span>
     </div>
     <button type="submit" class="btn btn-prim">Salvar</button>
   </form>

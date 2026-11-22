@@ -92,12 +92,13 @@ if (Astro.request.method === "POST") {
       <option value="vendido">Vendido</option>
     </select>
     <label for="publicado">
-      <input class="campo" id="publicado" name="publicado" type="checkbox" value="1" checked /> Publicado
+      <input class="caixa-marcar" id="publicado" name="publicado" type="checkbox" value="1" checked /> Publicado
     </label>
     <label for="capa">Capa</label>
     <div class="arquivo">
       <input class="campo" id="capa" name="capa" type="file" accept="image/jpeg,image/png,image/webp" />
       <label class="btn btn-marinho arquivo-acao" for="capa">Escolher arquivo</label>
+      <span class="arquivo-nome" aria-live="polite"></span>
     </div>
     <button type="submit" class="btn btn-prim">Salvar</button>
   </form>

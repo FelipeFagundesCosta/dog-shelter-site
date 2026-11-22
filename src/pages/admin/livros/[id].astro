@@ -2,7 +2,7 @@
 import Admin from "../../../layouts/Admin.astro";
 import { csrfDoForm } from "../../../lib/admin/csrf-post";
 import { atualizarLivro, precoValido } from "../../../lib/livros";
-import { validarImagem, gravarMidia } from "../../../lib/midia";
+import { urlPublica, validarImagem, gravarMidia } from "../../../lib/midia";
 import { reaisParaCentavos } from "../../../lib/text";
 
 const id = Astro.params.id ?? "";
@@ -64,6 +64,14 @@ if (Astro.request.method === "POST") {
 }
 
 const precoReais = (Number(livro.preco_centavos) / 100).toFixed(2).replace(".", ",");
+const basePublica = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
+const capaChave = livro.capa_chave as string | null;
+const mostrarPrevia =
+  typeof basePublica === "string" &&
+  basePublica.length > 0 &&
+  typeof capaChave === "string" &&
+  capaChave.length > 0;
+const urlCapa = mostrarPrevia ? urlPublica(basePublica, capaChave) : "";
 ---
 
 <Admin title="Editar livro">
@@ -92,12 +100,24 @@ const precoReais = (Number(livro.preco_centavos) / 100).toFixed(2).replace(".", 
       <option value="vendido" selected={livro.status === "vendido"}>Vendido</option>
     </select>
     <label for="publicado">
-      <input class="campo" id="publicado" name="publicado" type="checkbox" value="1" checked={livro.publicado === 1} /> Publicado
+      <input class="caixa-marcar" id="publicado" name="publicado" type="checkbox" value="1" checked={livro.publicado === 1} /> Publicado
     </label>
     <label for="capa">Nova capa</label>
+    {
+      mostrarPrevia && (
+        <img
+          class="arquivo-previa"
+          src={urlCapa}
+          alt={`Capa atual de ${livro.titulo}`}
+          width="72"
+          height="96"
+        />
+      )
+    }
     <div class="arquivo">
       <input class="campo" id="capa" name="capa" type="file" accept="image/jpeg,image/png,image/webp" />
       <label class="btn btn-marinho arquivo-acao" for="capa">Escolher arquivo</label>
+      <span class="arquivo-nome" aria-live="polite"></span>
     </div>
     <button type="submit" class="btn btn-prim">Salvar</button>
   </form>
