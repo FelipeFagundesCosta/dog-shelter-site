@@ -6,9 +6,9 @@
 ## Budget
 | Resource | Budget | Spent | Remaining |
 |----------|-------:|------:|----------:|
-| searches | 30 | 0 | 30 |
-| inspections | 40 | 0 | 40 |
-| verifications | 20 | 0 | 20 |
+| searches | 30 | 3 | 27 |
+| inspections | 40 | 5 | 35 |
+| verifications | 20 | 8 | 12 |
 
 Context render cap: 4000 tokens per iteration.
 
@@ -21,3 +21,12 @@ Context render cap: 4000 tokens per iteration.
 ## Action log
 | # | Action | Target | Cost | New evidence? |
 |---|--------|--------|------|---------------|
+| 1 | search | package.json por biblioteca de carrossel | searches 1 | sim (E002) |
+| 2 | search | migrations por colunas inexistentes | searches 1 | sim (E001) |
+| 3 | search | seeds pelos UPDATE da marca | searches 1 | sim (E007) |
+| 4 | inspection | src/lib/impacto.ts | inspections 1 | sim (E003) |
+| 5 | inspection | interface Clock do Playwright | inspections 1 | sim (E005) |
+| 6 | inspection | src/middleware.ts csp | inspections 1 | sim (E004) |
+| 7 | inspection | global.css cartão de livro | inspections 1 | sim (E006) |
+| 8 | inspection | :root e razão de contraste | inspections 1 | sim (E008) |
+| 9 | verify | V001–V008 contra a fonte primária | verifications 8 | não (confirma o curado) |
