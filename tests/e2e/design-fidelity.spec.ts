@@ -185,7 +185,10 @@ test("livro em linha 390 catalogo e home", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const rota of ["/catalogo", "/"]) {
     await page.goto(rota);
-    const card = page.locator(".grade-livros .livro-card").first();
+    const card =
+      rota === "/"
+        ? page.locator(".carrossel-estante .livro-card").first()
+        : page.locator(".grade-livros .livro-card").first();
     await expect(card).toBeVisible();
     const dir = await card.evaluate((el) => getComputedStyle(el).flexDirection);
     expect(dir).toBe("row");
@@ -232,15 +235,11 @@ test("home fidelidade 1440", async ({ page }) => {
   expect(texto ?? "").toContain("Reservar");
   expect(texto ?? "").not.toContain("sai do site");
 
-  const vw = await page.evaluate(() => document.documentElement.clientWidth);
-  const cards = page.locator(".livro-card");
-  const n = await cards.count();
-  for (let i = 0; i < n; i++) {
-    const right = await cards
-      .nth(i)
-      .evaluate((el) => el.getBoundingClientRect().right);
-    expect(right).toBeLessThanOrEqual(vw + 1);
-  }
+  const scrollOk = await page.evaluate(() => {
+    const el = document.documentElement;
+    return el.scrollWidth <= el.clientWidth + 1;
+  });
+  expect(scrollOk).toBe(true);
 
   const mega = page.locator(".megafone-box").first();
   await expect(mega).not.toHaveCSS("background-color", "rgb(248, 206, 153)");

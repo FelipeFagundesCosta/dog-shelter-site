@@ -56,8 +56,8 @@ for (const vp of viewports) {
     await expect(
       page.getByText("Resumo do que está cadastrado."),
     ).toBeVisible();
-    await expect(page.locator('[data-resumo="livros"]')).toHaveText("4");
-    await expect(page.locator('[data-resumo="caes"]')).toHaveText("4");
+    await expect(page.locator('[data-resumo="livros"]')).toHaveText("5");
+    await expect(page.locator('[data-resumo="caes"]')).toHaveText("5");
     await expect(page.locator('[data-resumo="lancamentos"]')).toHaveText("3");
     expect(await page.locator("main a").count()).toBe(0);
     expect(await page.locator("ul.atalhos").count()).toBe(0);

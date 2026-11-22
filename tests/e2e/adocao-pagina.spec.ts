@@ -104,27 +104,23 @@ test("ficha Rex marca Cães ajudados", async ({ page }) => {
 
 test("home seção disponíveis para adoção", async ({ page }) => {
   await page.goto("/");
-  const secao = page.locator("section", {
-    has: page.getByRole("heading", {
-      name: "Disponíveis para adoção",
-      level: 2,
-    }),
-  });
-  await expect(secao).toBeVisible();
   await expect(
-    secao.locator(".cao-card", { hasText: "Rex (exemplo)" }),
-  ).not.toHaveCount(0);
-  await expect(
-    secao.locator(".cao-card", { hasText: "Nina (exemplo)" }),
-  ).not.toHaveCount(0);
-  await expect(
-    secao.locator(".cao-card", { hasText: "Thor (exemplo)" }),
+    page.getByRole("heading", { name: "Disponíveis para adoção", level: 2 }),
   ).toHaveCount(0);
-  const verTodos = secao.getByRole("link", { name: "Ver todos" });
-  await expect(verTodos).toHaveAttribute("href", "/adocao");
+  await expect(
+    page.getByRole("link", { name: "Ver todos", exact: true }),
+  ).toHaveCount(0);
   await expect(
     page.getByRole("heading", { name: "Cães que estamos ajudando", level: 2 }),
   ).toBeVisible();
+  await expect(
+    page.locator(".carrossel-destaque .destaque-adocao h3", {
+      hasText: "Rex (exemplo)",
+    }),
+  ).toBeVisible();
+  await expect(
+    page.locator(".secao-painel .cao-card", { hasText: "Nina (exemplo)" }),
+  ).not.toHaveCount(0);
   await expect(
     page.locator(".secao-painel .cao-card", { hasText: "Thor (exemplo)" }),
   ).not.toHaveCount(0);
@@ -159,6 +155,13 @@ test("aviso vazio com CI", async ({ page }) => {
     await expect(
       page.getByRole("heading", { name: "Disponíveis para adoção", level: 2 }),
     ).toHaveCount(0);
+    await expect(page.getByText("Procura um lar")).toHaveCount(0);
+    await expect(
+      page.getByRole("link", { name: /Quero conhecer/ }),
+    ).toHaveCount(0);
+    await expect(
+      page.locator(".secao-painel .cao-card", { hasText: "Rex (exemplo)" }),
+    ).not.toHaveCount(0);
 
     await page.goto("/adocao");
     await expect(

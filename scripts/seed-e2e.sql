@@ -52,11 +52,17 @@ UPDATE caes SET disponivel_para_adocao = 1 WHERE id = 'c3';
 INSERT INTO caes (id, slug, nome, historia, custeado, publicado, ordem, criado_em, atualizado_em)
 VALUES ('c4', 'thor-e2e00004', 'Thor (exemplo)', 'História curta (exemplo)', 'Ração e vet (exemplo)', 1, 4, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z');
 
+INSERT INTO caes (id, slug, nome, historia, custeado, publicado, ordem, criado_em, atualizado_em)
+VALUES ('c5', 'luna-e2e00005', 'Luna (exemplo)', 'História curta (exemplo)', 'Ração e vet (exemplo)', 1, 5, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z');
+
 INSERT INTO livros (id, codigo, numero, titulo, autor, genero, titulo_norm, autor_norm, genero_norm,
   conservacao, preco_centavos, status, publicado, capa_chave, criado_em, atualizado_em)
 VALUES
 ('e2e-l4', 'CQ-0004', 4, 'Um título comprido de propósito para alinhar a fileira (exemplo)', 'Autor (exemplo)', 'Romance',
  'um titulo comprido de proposito para alinhar a fileira (exemplo)', 'autor (exemplo)', 'romance',
- 'bom', 900, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z');
+ 'bom', 900, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'),
+('e2e-l5', 'CQ-0005', 5, 'Vidas Secas (exemplo)', 'Graciliano Ramos (exemplo)', 'Romance',
+ 'vidas secas (exemplo)', 'graciliano ramos (exemplo)', 'romance',
+ 'bom', 1800, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z');
 
-UPDATE sequencias SET valor = 4 WHERE nome = 'livro';
+UPDATE sequencias SET valor = 5 WHERE nome = 'livro';

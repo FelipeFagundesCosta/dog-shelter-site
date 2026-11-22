@@ -62,7 +62,8 @@ INSERT INTO caes (id, slug, nome, historia, custeado, publicado, ordem, criado_e
 ('ex-c1', 'mel-exemplo01', 'Mel (exemplo)', 'Resgatada em 2024 (exemplo)', 'Castração e vacinas (exemplo)', 1, 1, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'),
 ('ex-c2', 'thor-exemplo02', 'Thor (exemplo)', 'Cuidados pós-cirurgia (exemplo)', 'Medicamentos (exemplo)', 1, 2, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'),
 ('ex-c3', 'luna-exemplo03', 'Luna (exemplo)', 'Chegou filhote (exemplo)', 'Ração e vermífugo (exemplo)', 1, 3, '2025-02-01T00:00:00Z', '2025-02-01T00:00:00Z'),
-('ex-c4', 'bidu-exemplo04', 'Bidu (exemplo)', 'Ainda em adaptação (exemplo)', 'Consulta (exemplo)', 0, 4, '2025-03-01T00:00:00Z', '2025-03-01T00:00:00Z');
+('ex-c4', 'bidu-exemplo04', 'Bidu (exemplo)', 'Ainda em adaptação (exemplo)', 'Consulta (exemplo)', 0, 4, '2025-03-01T00:00:00Z', '2025-03-01T00:00:00Z'),
+('ex-c5', 'nino-exemplo05', 'Nino (exemplo)', 'Chegou adulto (exemplo)', 'Consulta (exemplo)', 1, 5, '2025-03-01T00:00:00Z', '2025-03-01T00:00:00Z');
 
 UPDATE caes SET disponivel_para_adocao = 1 WHERE id IN ('ex-c1', 'ex-c2', 'ex-c4');
 
