@@ -52,7 +52,7 @@ const meses = await listarPorMes(db);
 <Admin title="Transparência">
   <h1>Transparência</h1>
   <h2>Novo lançamento</h2>
-  <form method="post">
+  <form method="post" class="form-lancamento">
     <input type="hidden" name="csrf" value={csrf} />
     <label for="ano">Ano</label>
     <input class="campo" id="ano" name="ano" type="number" min="2020" max="2100" required value={new Date().getFullYear()} />
@@ -73,10 +73,11 @@ const meses = await listarPorMes(db);
   {meses.map((m) => (
     <section>
       <h2>{mesAnoBr(m.ano, m.mes)} — {centavosParaReais(m.total_centavos)}</h2>
-      <ul>
+      <ul class="lancamentos">
         {m.itens.map((i) => (
           <li>
-            {i.descricao} ({centavosParaReais(i.valor_centavos)})
+            <span class="lancamento-desc">{i.descricao}</span>
+            <span class="lancamento-valor">{centavosParaReais(i.valor_centavos)}</span>
             <form
               class="form-linha"
               method="post"
@@ -84,7 +85,7 @@ const meses = await listarPorMes(db);
             >
               <input type="hidden" name="csrf" value={csrf} />
               <input type="hidden" name="confirmar" value="sim" />
-              <button type="submit" class="btn btn-perigo">Excluir</button>
+              <button type="submit" class="btn btn-perigo btn-compacto">Excluir</button>
             </form>
           </li>
         ))}

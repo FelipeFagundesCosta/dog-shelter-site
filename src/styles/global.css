@@ -408,6 +408,53 @@ input[type="checkbox"].caixa-marcar {
   margin-top: 16px;
 }
 
+form.form-lancamento > button.btn-prim {
+  margin-top: 16px;
+}
+
+.btn.btn-compacto {
+  padding: 6px 14px;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  min-height: 24px;
+}
+
+.lancamentos {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+}
+
+.lancamentos li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5rem auto;
+  column-gap: 16px;
+  row-gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--marinho);
+}
+
+.lancamento-valor {
+  font-family: var(--fonte-ui);
+  font-weight: 800;
+  color: var(--marinho);
+}
+
+.lancamentos .form-linha {
+  display: flex;
+  margin: 0;
+}
+
+@media (max-width: 767px) {
+  .lancamentos li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .lancamento-valor {
+    grid-column: 1;
+  }
+}
+
 input[type="file"].campo {
   position: absolute;
   width: 1px;
