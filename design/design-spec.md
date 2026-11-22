@@ -180,3 +180,14 @@ Esta emenda prevalece sobre o cartaz em `design/referencias/` e em `figma-fonte/
 - Transparência: **Incluir** fica a pelo menos 16 px abaixo de **Valor (R$)**. Cada lançamento é uma linha (descrição, valor alinhado, **Excluir**). O Excluir da lista é compacto: texto 14 px, preenchimento vertical 6 px, e continua fantasma com texto `--laranja-tinta`. Há pelo menos 12 px até o Excluir seguinte.
 - Configurações: **PIX** e **Doação de livros** têm uma linha de 1 px `--marinho` e pelo menos 32 px entre a base do campo anterior e o topo do título. **Contato** não ganha essa linha acima. Os campos de cada bloco não mudam.
 - Nenhum texto de botão usa a cor do próprio fundo. Sair permanece como na emenda de adoção.
+
+## Emenda 2026-11-22 — destaque e carrossel na home
+
+Esta emenda prevalece sobre o cartaz em `design/referencias/` e sobre a frase da emenda de adoção que criava, na home, a seção clara "Disponíveis para adoção". PNG da Opção A e `figma-fonte/` não mudam. As emendas de animais para adoção, Gastos médicos, Sair pêssego e painel admin continuam valendo. Referência do miolo novo: `design/referencias/op3-home-desktop.png` e `design/referencias/op3-home-mobile.png`.
+
+- A home não tem seção "Disponíveis para adoção". O painel "Cães que estamos ajudando" continua no mesmo lugar e passa a conter o cartaz e a fileira.
+- O cartaz só existe quando há cão publicado para adoção. Foto à esquerda a partir de 768 px e em cima abaixo disso, fita "Procura um lar", rótulo "Destaque para adoção", nome, trecho da história, "Quero conhecer {nome}" para a ficha e o segundo botão para `/adocao`. Sem chips de sexo, porte, castração ou vacina.
+- Abaixo, "Todos os cães ajudados" e a fileira horizontal de todos os publicados, disponíveis primeiro, com a etiqueta quando a marca está ligada. Em 1440 px a fileira mostra três cartões e uma fatia do seguinte, para se ver que ela anda. A Opção 3 estática desenhava três cartões fechados; a fatia é o desvio aceito.
+- "Na estante agora" é uma fileira horizontal do mesmo tipo, com os cartões e "Ver estante completa" de antes. Não é mais uma grade fixa de quatro.
+- As duas fileiras e o cartaz, quando há mais de um e a fileira transborda, andam sozinhas cerca de 5 segundos, pausam, têm setas e pontos, encaixam no arrastar e respeitam menos movimento. Com um só item, sem setas e sem avanço sozinho.
+- Rótulo do cartaz em `--laranja-tinta` sobre `--creme`. Fita com texto branco a 24 px sobre `--laranja`. Ponto ativo no painel em `--dourado`. O laranja vivo não serve de texto pequeno sobre creme nem de ponto sobre o painel.

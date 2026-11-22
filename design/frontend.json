@@ -40,7 +40,9 @@
       "path": "/",
       "referencias": {
         "desktop": "referencias/A-desktop-home.png",
-        "mobile": "referencias/A-mobile-home.png"
+        "mobile": "referencias/A-mobile-home.png",
+        "op3Desktop": "referencias/op3-home-desktop.png",
+        "op3Mobile": "referencias/op3-home-mobile.png"
       }
     },
     {
