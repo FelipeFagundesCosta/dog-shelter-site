@@ -6,9 +6,9 @@
 ## Budget
 | Resource | Budget | Spent | Remaining |
 |----------|-------:|------:|----------:|
-| searches | 30 | 0 | 30 |
-| inspections | 40 | 0 | 40 |
-| verifications | 20 | 0 | 20 |
+| searches | 30 | 3 | 27 |
+| inspections | 40 | 8 | 32 |
+| verifications | 20 | 9 | 11 |
 
 Context render cap: 4000 tokens per iteration.
 
@@ -21,3 +21,6 @@ Context render cap: 4000 tokens per iteration.
 ## Action log
 | # | Action | Target | Cost | New evidence? |
 |---|--------|--------|------|---------------|
+| 1 | search | COUNT(*) and data-astro-cid | searches 2 | yes |
+| 2 | inspect | global.css, middleware, seeds, impacto, novo.astro, pill test | inspections 8 | yes |
+| 3 | verify | V001–V009 | verifications 9 | yes; V009 unverifiable |
