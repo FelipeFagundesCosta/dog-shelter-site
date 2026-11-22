@@ -169,3 +169,14 @@ Esta emenda prevalece sobre o cartaz em `design/referencias/` e em `figma-fonte/
 - O terceiro cartão da faixa de impacto diz **animais ajudados** (não "animais atendidos"). O quarto continua **animais para adoção**.
 - Em `/doar-livros`, a folga entre as caixas Aceita/Não aceita e **Entrega**, e entre **Entrega** e o megafone, é a mesma folga que já existe entre o último passo e as caixas. As duas caixas continuam do mesmo tamanho.
 - Na barra escura do painel, o botão **Sair** tem texto `--pessego` e borda `--pessego` em repouso, hover, foco, ativo e visitado. No hover e no ativo o fundo do botão é `--painel`. O anel de foco continua 3 px `--pessego`. Nenhum rótulo de botão usa a cor do próprio fundo.
+
+## Emenda 2026-11-21 — painel admin
+
+Esta emenda prevalece sobre o cartaz em `design/referencias/` e em `figma-fonte/` só no miolo do painel, nas caixas, no grupo de arquivo, na lista de transparência e na separação de Configurações. PNG, `figma-fonte/` e `design/frontend.json` não mudam. A emenda de adoção (Sair pêssego) continua valendo.
+
+- O miolo de `/admin` não repete Livros, Cães, Transparência, Equipe, Configurações e Histórico. Mostra o H1 **Painel**, a frase **Resumo do que está cadastrado.** e três cartões: número em Lilita One laranja (`--laranja`) e a legenda **livros cadastrados**, **cães cadastrados** ou **lançamentos**. Cartão: fundo `--creme-claro`, borda 2 px `--marinho`, raio 18. Os cartões não são links. A barra lateral não muda.
+- Checkbox do painel (Publicado, Disponível para adoção): caixa de 20 px, cor de acento `--marinho`, rótulo Nunito 800 maiúsculo na mesma linha, gap 8 px. Não usa o visual de campo de texto (sem largura total, sem raio 12).
+- Grupo de arquivo (Capa, Nova capa, Foto, Nova foto): rótulo maiúsculo, pelo menos 8 px, e a pílula **Escolher arquivo** já aprovada (Nunito 800, raio 999, texto branco, margem superior 0 na pílula). O nome do arquivo só aparece depois da escolha. Se já existe mídia pública, a edição mostra uma prévia de no máximo 96 px no lado maior, com texto alternativo.
+- Transparência: **Incluir** fica a pelo menos 16 px abaixo de **Valor (R$)**. Cada lançamento é uma linha (descrição, valor alinhado, **Excluir**). O Excluir da lista é compacto: texto 14 px, preenchimento vertical 6 px, e continua fantasma com texto `--laranja-tinta`. Há pelo menos 12 px até o Excluir seguinte.
+- Configurações: **PIX** e **Doação de livros** têm uma linha de 1 px `--marinho` e pelo menos 32 px entre a base do campo anterior e o topo do título. **Contato** não ganha essa linha acima. Os campos de cada bloco não mudam.
+- Nenhum texto de botão usa a cor do próprio fundo. Sair permanece como na emenda de adoção.
