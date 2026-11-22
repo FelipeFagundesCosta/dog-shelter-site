@@ -455,6 +455,12 @@ form.form-lancamento > button.btn-prim {
   }
 }
 
+form.config-secoes > h2:not(:first-of-type) {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--marinho);
+}
+
 input[type="file"].campo {
   position: absolute;
   width: 1px;
