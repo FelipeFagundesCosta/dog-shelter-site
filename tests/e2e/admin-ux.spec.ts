@@ -1,5 +1,6 @@
 import path from "node:path";
 import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 
 const viewports = [
   { width: 1440, height: 900 },
@@ -201,3 +202,79 @@ for (const vp of viewports) {
     await semRolagemHorizontal(page);
   });
 }
+
+for (const vp of viewports) {
+  test(`configuracoes secoes @ ${vp.width}px`, async ({ page }) => {
+    await page.setViewportSize(vp);
+    await page.goto("/admin/configuracoes");
+    await expect(page.locator(".admin-corpo")).toBeVisible({ timeout: 90_000 });
+
+    const horario = page.locator("#horario");
+    const pixHeading = page.getByRole("heading", { name: "PIX" });
+    const h = await horario.boundingBox();
+    const pix = await pixHeading.boundingBox();
+    expect(h).not.toBeNull();
+    expect(pix).not.toBeNull();
+    expect(pix!.y - (h!.y + h!.height)).toBeGreaterThanOrEqual(32);
+
+    const pixCidade = page.locator("#pix_cidade");
+    const doacaoHeading = page.getByRole("heading", { name: "Doação de livros" });
+    const pc = await pixCidade.boundingBox();
+    const dh = await doacaoHeading.boundingBox();
+    expect(pc).not.toBeNull();
+    expect(dh).not.toBeNull();
+    expect(dh!.y - (pc!.y + pc!.height)).toBeGreaterThanOrEqual(32);
+
+    const pixBorder = await pixHeading.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return {
+        width: s.borderTopWidth,
+        style: s.borderTopStyle,
+        color: s.borderTopColor,
+      };
+    });
+    expect(pixBorder.width).toBe("1px");
+    expect(pixBorder.style).toBe("solid");
+    expect(pixBorder.color).toBe("rgb(15, 42, 72)");
+
+    const contatoHeading = page.getByRole("heading", { name: "Contato" });
+    const contBorder = await contatoHeading.evaluate(
+      (el) => getComputedStyle(el).borderTopWidth,
+    );
+    expect(contBorder).toBe("0px");
+
+    await expect(page.locator("#whatsapp_e164")).toBeVisible();
+    await semRolagemHorizontal(page);
+  });
+}
+
+const rotasAxe = [
+  "/admin",
+  "/admin/livros/e2e-l1",
+  "/admin/caes/c1",
+  "/admin/transparencia",
+  "/admin/configuracoes",
+] as const;
+
+for (const rota of rotasAxe) {
+  test(`axe ${rota}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(rota);
+    await expect(page.locator(".admin-corpo")).toBeVisible({ timeout: 90_000 });
+    const results = await new AxeBuilder({ page }).analyze();
+    const graves = results.violations.filter(
+      (v) => v.impact === "serious" || v.impact === "critical",
+    );
+    expect(graves).toEqual([]);
+  });
+}
+
+test("Sair no painel", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await entrarPainel(page);
+  const sair = page.getByRole("link", { name: "Sair" });
+  expect(await sair.evaluate((el) => getComputedStyle(el).color)).toBe(
+    "rgb(248, 206, 153)",
+  );
+  await expect(sair).toHaveAttribute("href", "/cdn-cgi/access/logout");
+});
