@@ -16,24 +16,17 @@ export const SQL_ESTANTE_HOME = `SELECT id, codigo, titulo, autor, genero, conse
 FROM livros
 WHERE publicado = 1 AND status = 'disponivel'
 ORDER BY numero DESC
-LIMIT 4`;
+LIMIT 8`;
 
-export const SQL_CAES_HOME = `SELECT id, slug, nome, historia, custeado, foto_chave, disponivel_para_adocao
+export const SQL_CAES_HOME = `SELECT id, slug, nome, historia, custeado, foto_chave, disponivel_para_adocao, ordem
 FROM caes
 WHERE publicado = 1
-ORDER BY ordem ASC, nome ASC
-LIMIT 3`;
+ORDER BY ordem ASC, nome ASC`;
 
 export const SQL_CAES_ADOCAO = `SELECT id, slug, nome, historia, custeado, foto_chave, disponivel_para_adocao
 FROM caes
 WHERE publicado = 1 AND disponivel_para_adocao = 1
 ORDER BY ordem ASC, nome ASC`;
-
-export const SQL_CAES_ADOCAO_HOME = `SELECT id, slug, nome, historia, custeado, foto_chave, disponivel_para_adocao
-FROM caes
-WHERE publicado = 1 AND disponivel_para_adocao = 1
-ORDER BY ordem ASC, nome ASC
-LIMIT 3`;
 
 export type IndicadoresImpacto = {
   livrosVendidos: number;
