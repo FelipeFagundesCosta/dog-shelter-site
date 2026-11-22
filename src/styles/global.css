@@ -1805,8 +1805,14 @@ img.ficha-capa {
 }
 
 .secao-painel > .miolo > h2,
-.secao-painel > .miolo > p:not(.cao-card p) {
+.secao-painel > .miolo > p:not(.cao-card p):not(.kicker) {
   color: var(--creme);
+}
+
+@media (min-width: 1440px) {
+  .secao-painel > .miolo > h2 {
+    font-size: 3.25rem;
+  }
 }
 
 .secao-painel .cao-card,
@@ -2817,7 +2823,7 @@ p.sub-caes {
   font-family: var(--fonte-titulo);
   text-transform: uppercase;
   color: var(--creme);
-  margin: 28px 0 20px;
+  margin: 0 0 20px;
   font-size: 1.375rem;
 }
 
@@ -2858,12 +2864,27 @@ p.sub-caes {
   }
 }
 
-.destaque-adocao .destaque-foto img,
-.destaque-adocao .destaque-foto .foto-placeholder {
+.destaque-adocao .destaque-foto img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   min-height: inherit;
+}
+
+.destaque-adocao .destaque-foto .foto-placeholder {
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  background: var(--papel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--boina);
+  font-family: var(--fonte-ui);
+  font-weight: 700;
+  font-size: 0.8125rem;
 }
 
 .destaque-fita {
