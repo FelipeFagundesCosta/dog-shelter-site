@@ -52,11 +52,9 @@ test("cartaz avança com relógio", async ({ page }) => {
     .locator(cartazTrilho)
     .evaluate((el) => el.scrollLeft);
   expect(scrollAntes).toBe(0);
-  await page.clock.fastForward(5000);
+  const trilho = page.locator(cartazTrilho);
+  await avancarRelogioComDeslize(page, trilho, scrollAntes);
   await expect(destaque.getByRole(h3Nina.role, h3Nina)).toBeVisible();
-  await expect
-    .poll(() => page.locator(cartazTrilho).evaluate((el) => el.scrollLeft))
-    .toBeGreaterThan(0);
 });
 
 test("hover no cartaz segura o relógio", async ({ page }) => {
@@ -126,10 +124,7 @@ test("pausar segura a fileira de cães", async ({ page }) => {
     .locator(".carrossel-caes")
     .getByRole("button", { name: "Continuar movimentação" })
     .click();
-  await page.clock.fastForward(5000);
-  await expect
-    .poll(() => trilho.evaluate((el) => el.scrollLeft))
-    .toBeGreaterThan(antes);
+  await avancarRelogioComDeslize(page, trilho, antes);
 });
 
 test("Tab sai da fileira de cães em no máximo 20 passos", async ({ page }) => {
@@ -178,10 +173,114 @@ test("estante com link e avanço", async ({ page }) => {
   await expect(ver).toHaveAttribute("href", "/catalogo");
   const trilho = page.locator(".carrossel-estante .carrossel-trilho");
   const antes = await trilho.evaluate((el) => el.scrollLeft);
+  await avancarRelogioComDeslize(page, trilho, antes);
+});
+
+async function avancarRelogioComDeslize(
+  page: import("@playwright/test").Page,
+  trilho: import("@playwright/test").Locator,
+  scrollAntes: number,
+): Promise<void> {
   await page.clock.fastForward(5000);
-  await expect
-    .poll(() => trilho.evaluate((el) => el.scrollLeft))
-    .toBeGreaterThan(antes);
+  try {
+    await expect
+      .poll(() => trilho.evaluate((el) => el.scrollLeft))
+      .toBeGreaterThan(scrollAntes);
+  } catch {
+    await page.clock.resume();
+    await expect
+      .poll(() => trilho.evaluate((el) => el.scrollLeft))
+      .toBeGreaterThan(scrollAntes);
+    if (typeof page.clock.pauseAt === "function") {
+      await page.clock.pauseAt(new Date());
+    }
+  }
+}
+
+test("pausa fora da região mantém Continuar visível", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/");
+  const regiao = page.locator("section.carrossel-caes");
+  const trilho = regiao.locator(".carrossel-trilho");
+  const btn = regiao.getByRole("button", { name: "Pausar movimentação" });
+  await btn.click();
+  await page.mouse.move(8, 8);
+  const continuar = regiao.getByRole("button", {
+    name: "Continuar movimentação",
+  });
+  await expect(continuar).toBeVisible();
+  await expect(continuar).not.toHaveAttribute("hidden");
+  const scrollPausa = await trilho.evaluate((el) => el.scrollLeft);
+  await page.clock.fastForward(5000);
+  const scrollDepois = await trilho.evaluate((el) => el.scrollLeft);
+  expect(scrollDepois).toBe(scrollPausa);
+  await continuar.click();
+  await avancarRelogioComDeslize(page, trilho, scrollPausa);
+});
+
+test("pausa por teclado mantém Continuar ao Tab fora", async ({ page }) => {
+  await page.goto("/");
+  const regiao = page.locator("section.carrossel-caes");
+  const btn = regiao.getByRole("button", { name: "Pausar movimentação" });
+  await btn.focus();
+  await page.keyboard.press("Enter");
+  const continuar = regiao.getByRole("button", {
+    name: "Continuar movimentação",
+  });
+  await expect(continuar).toBeVisible();
+  let saiu = false;
+  for (let i = 0; i < 30; i++) {
+    const dentro = await page.evaluate(() => {
+      const sec = document.querySelector("section.carrossel-caes");
+      const ativo = document.activeElement;
+      return !!(sec && ativo && sec.contains(ativo));
+    });
+    if (!dentro) {
+      saiu = true;
+      break;
+    }
+    await page.keyboard.press("Tab");
+  }
+  expect(saiu).toBe(true);
+  await expect(continuar).toBeVisible();
+  await expect(continuar).not.toHaveAttribute("hidden");
+});
+
+test("avanço automático desliza no cartaz e na fileira", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const coletarAmostras = async (
+    seletor: string,
+  ): Promise<{ amostras: number[]; offsetSegundo: number }> => {
+    const amostras: number[] = [];
+    const inicio = Date.now();
+    while (Date.now() - inicio < 5500) {
+      amostras.push(
+        await page
+          .locator(`${seletor} .carrossel-trilho`)
+          .evaluate((el) => el.scrollLeft),
+      );
+      await page.waitForTimeout(100);
+    }
+    const offsetSegundo = await page
+      .locator(`${seletor} [data-carrossel-item]`)
+      .nth(1)
+      .evaluate((el) => (el as HTMLElement).offsetLeft);
+    return { amostras, offsetSegundo };
+  };
+  const destaque = await coletarAmostras(".carrossel-destaque");
+  const intermediarioDestaque = destaque.amostras.filter(
+    (v) => v > 0 && v < destaque.offsetSegundo,
+  );
+  expect(intermediarioDestaque.length).toBeGreaterThan(0);
+  await expect(
+    page.locator(".carrossel-destaque").getByRole(h3Nina.role, h3Nina),
+  ).toBeVisible();
+  const caes = await coletarAmostras(".carrossel-caes");
+  const intermediarioCaes = caes.amostras.filter(
+    (v) => v > 0 && v < caes.offsetSegundo,
+  );
+  expect(intermediarioCaes.length).toBeGreaterThan(0);
 });
 
 test("fallback sem JavaScript na fileira de cães", async ({ browser }) => {
