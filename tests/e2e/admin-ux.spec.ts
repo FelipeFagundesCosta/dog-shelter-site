@@ -146,3 +146,58 @@ for (const vp of viewports) {
     expect(e!.y - (s!.y + s!.height)).toBeGreaterThanOrEqual(16);
   });
 }
+
+for (const vp of viewports) {
+  test(`transparencia folga @ ${vp.width}px`, async ({ page }) => {
+    await page.setViewportSize(vp);
+    await page.goto("/admin/transparencia");
+    await expect(page.locator(".admin-corpo")).toBeVisible({ timeout: 90_000 });
+
+    const valor = page.locator("#valor");
+    const incluir = page.getByRole("button", { name: "Incluir" });
+    const v = await valor.boundingBox();
+    const i = await incluir.boundingBox();
+    expect(v).not.toBeNull();
+    expect(i).not.toBeNull();
+    expect(i!.y - (v!.y + v!.height)).toBeGreaterThanOrEqual(16);
+
+    const secao = page
+      .locator("section")
+      .filter({ hasText: "Ração (exemplo)" })
+      .filter({ hasText: "Gastos médicos (exemplo)" });
+    await expect(secao).toBeVisible();
+    const valores = secao.locator(".lancamento-valor");
+    expect(await valores.count()).toBeGreaterThanOrEqual(2);
+    const v0 = await valores.nth(0).boundingBox();
+    const v1 = await valores.nth(1).boundingBox();
+    expect(v0).not.toBeNull();
+    expect(v1).not.toBeNull();
+    expect(Math.abs(v0!.x - v1!.x)).toBeLessThanOrEqual(4);
+
+    const excluir = secao.getByRole("button", { name: "Excluir" });
+    expect(await excluir.count()).toBeGreaterThanOrEqual(2);
+    for (let n = 0; n < 2; n++) {
+      const btn = excluir.nth(n);
+      const fontSize = await btn.evaluate((el) => getComputedStyle(el).fontSize);
+      expect(fontSize).toBe("14px");
+      const padTop = await btn.evaluate((el) => getComputedStyle(el).paddingTop);
+      const padBot = await btn.evaluate((el) => getComputedStyle(el).paddingBottom);
+      expect(padTop).toBe("6px");
+      expect(padBot).toBe("6px");
+      const cls = await btn.getAttribute("class");
+      expect(cls).toContain("btn-perigo");
+      expect(cls).toContain("btn-compacto");
+    }
+    const e0 = await excluir.nth(0).boundingBox();
+    const e1 = await excluir.nth(1).boundingBox();
+    expect(e0).not.toBeNull();
+    expect(e1).not.toBeNull();
+    expect(e1!.y - (e0!.y + e0!.height)).toBeGreaterThanOrEqual(12);
+
+    const primeiroForm = secao.locator("form.form-linha").first();
+    const action = await primeiroForm.getAttribute("action");
+    expect(action).toMatch(/\/excluir$/);
+
+    await semRolagemHorizontal(page);
+  });
+}
