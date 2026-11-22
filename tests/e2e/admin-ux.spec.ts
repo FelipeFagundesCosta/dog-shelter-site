@@ -1,6 +1,9 @@
+import { execSync } from "node:child_process";
 import path from "node:path";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+
+const root = path.resolve(import.meta.dirname, "../..");
 
 const viewports = [
   { width: 1440, height: 900 },
@@ -24,7 +27,9 @@ async function entrarPainel(page: import("@playwright/test").Page) {
 
 async function semRolagemHorizontal(page: import("@playwright/test").Page) {
   const ok = await page.evaluate(
-    () => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
+    () =>
+      document.documentElement.scrollWidth <=
+      document.documentElement.clientWidth + 1,
   );
   expect(ok).toBe(true);
 }
@@ -38,23 +43,38 @@ const rotasFormulario = [
 
 for (const vp of viewports) {
   test(`miolo do painel @ ${vp.width}px`, async ({ page }) => {
+    execSync(
+      [
+        `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "DELETE FROM livros WHERE titulo = 'Livro E2E'"`,
+        `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "DELETE FROM transparencia_itens WHERE descricao = 'Consulta extra (exemplo)'"`,
+      ].join(" && "),
+      { cwd: root, stdio: "pipe", shell: "/bin/bash" },
+    );
     await page.setViewportSize(vp);
     await entrarPainel(page);
     await expect(page.locator("h1")).toHaveText("Painel");
-    await expect(page.getByText("Resumo do que está cadastrado.")).toBeVisible();
+    await expect(
+      page.getByText("Resumo do que está cadastrado."),
+    ).toBeVisible();
     await expect(page.locator('[data-resumo="livros"]')).toHaveText("4");
     await expect(page.locator('[data-resumo="caes"]')).toHaveText("4");
     await expect(page.locator('[data-resumo="lancamentos"]')).toHaveText("3");
     expect(await page.locator("main a").count()).toBe(0);
     expect(await page.locator("ul.atalhos").count()).toBe(0);
     const ok = await page.evaluate(
-      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
+      () =>
+        document.documentElement.scrollWidth <=
+        document.documentElement.clientWidth + 1,
     );
     expect(ok).toBe(true);
     if (vp.width === 1440) {
-      const hrefs = await page.locator(".admin-nav-desktop a").evaluateAll((els) =>
-        els.map((a) => (a as HTMLAnchorElement).href.replace(/^.*\/\/[^/]+/, "")),
-      );
+      const hrefs = await page
+        .locator(".admin-nav-desktop a")
+        .evaluateAll((els) =>
+          els.map((a) =>
+            (a as HTMLAnchorElement).href.replace(/^.*\/\/[^/]+/, ""),
+          ),
+        );
       expect(hrefs).toEqual([...navHrefs]);
     }
   });
@@ -65,7 +85,9 @@ for (const vp of viewports) {
     test(`caixa e arquivo ${rota} @ ${vp.width}px`, async ({ page }) => {
       await page.setViewportSize(vp);
       await page.goto(rota);
-      await expect(page.locator(".admin-corpo")).toBeVisible({ timeout: 90_000 });
+      await expect(page.locator(".admin-corpo")).toBeVisible({
+        timeout: 90_000,
+      });
 
       const pub = page.locator('input[name="publicado"]');
       const pubBox = await pub.boundingBox();
@@ -87,20 +109,26 @@ for (const vp of viewports) {
         expect(adBox!.width).toBeLessThanOrEqual(24);
         expect(adBox!.height).toBeGreaterThanOrEqual(16);
         expect(adBox!.height).toBeLessThanOrEqual(24);
-        const adLabel = page.locator('label:has(> input[name="disponivel_para_adocao"])');
+        const adLabel = page.locator(
+          'label:has(> input[name="disponivel_para_adocao"])',
+        );
         const adLabelBox = await adLabel.boundingBox();
         expect(adLabelBox).not.toBeNull();
         expect(adLabelBox!.height).toBeLessThanOrEqual(40);
       }
 
       const arquivoId = rota.includes("/livros") ? "capa" : "foto";
-      const rotuloArquivo = page.locator(`label[for="${arquivoId}"]:not(.arquivo-acao)`);
+      const rotuloArquivo = page.locator(
+        `label[for="${arquivoId}"]:not(.arquivo-acao)`,
+      );
       const pilula = page.locator("label.arquivo-acao");
       const rotuloBox = await rotuloArquivo.boundingBox();
       const pilulaBox = await pilula.boundingBox();
       expect(rotuloBox).not.toBeNull();
       expect(pilulaBox).not.toBeNull();
-      expect(pilulaBox!.y - (rotuloBox!.y + rotuloBox!.height)).toBeGreaterThanOrEqual(8);
+      expect(
+        pilulaBox!.y - (rotuloBox!.y + rotuloBox!.height),
+      ).toBeGreaterThanOrEqual(8);
 
       expect(await page.locator("img.arquivo-previa").count()).toBe(0);
       await semRolagemHorizontal(page);
@@ -117,14 +145,11 @@ test("arquivo novo livro", async ({ page }) => {
   expect(bodyAntes).not.toContain("No file chosen");
   expect(bodyAntes).not.toContain("Nenhum arquivo escolhido");
 
-  const capaPath = path.join(
-    new URL("../..", import.meta.url).pathname,
-    "fixtures/capa.png",
-  );
+  const capaPath = path.join(import.meta.dirname, "../fixtures/capa.png");
   await page.setInputFiles("#capa", capaPath);
-  const filesLen = await page.locator("#capa").evaluate(
-    (el) => (el as HTMLInputElement).files?.length ?? 0,
-  );
+  const filesLen = await page
+    .locator("#capa")
+    .evaluate((el) => (el as HTMLInputElement).files?.length ?? 0);
   expect(filesLen).toBe(1);
   await expect(page.locator(".arquivo-nome")).not.toBeEmpty();
 });
@@ -179,10 +204,16 @@ for (const vp of viewports) {
     expect(await excluir.count()).toBeGreaterThanOrEqual(2);
     for (let n = 0; n < 2; n++) {
       const btn = excluir.nth(n);
-      const fontSize = await btn.evaluate((el) => getComputedStyle(el).fontSize);
+      const fontSize = await btn.evaluate(
+        (el) => getComputedStyle(el).fontSize,
+      );
       expect(fontSize).toBe("14px");
-      const padTop = await btn.evaluate((el) => getComputedStyle(el).paddingTop);
-      const padBot = await btn.evaluate((el) => getComputedStyle(el).paddingBottom);
+      const padTop = await btn.evaluate(
+        (el) => getComputedStyle(el).paddingTop,
+      );
+      const padBot = await btn.evaluate(
+        (el) => getComputedStyle(el).paddingBottom,
+      );
       expect(padTop).toBe("6px");
       expect(padBot).toBe("6px");
       const cls = await btn.getAttribute("class");
@@ -218,7 +249,9 @@ for (const vp of viewports) {
     expect(pix!.y - (h!.y + h!.height)).toBeGreaterThanOrEqual(32);
 
     const pixCidade = page.locator("#pix_cidade");
-    const doacaoHeading = page.getByRole("heading", { name: "Doação de livros" });
+    const doacaoHeading = page.getByRole("heading", {
+      name: "Doação de livros",
+    });
     const pc = await pixCidade.boundingBox();
     const dh = await doacaoHeading.boundingBox();
     expect(pc).not.toBeNull();
