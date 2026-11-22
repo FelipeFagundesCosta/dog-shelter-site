@@ -54,7 +54,13 @@
 - **Rationale**: O `ul.atalhos` de `src/pages/admin/index.astro` repete os destinos, e ainda numa ordem diferente da barra (Configurações antes de Equipe). Cartão-link seria um segundo menu. Contar só publicados esconderia o rascunho que a spec manda incluir.
 - **Alternatives considered**: Seis cartões, um por destino. Rejeitado na clarificação. Boas-vindas sem números. Rejeitado: a tarefa pede quantidade real.
 
-## 10. O que não se mexe no visual já aprovado
+## 10. Contraste do botão primário (ciclo 2)
+
+- **Decision**: Não mudar `--laranja` (`#D35013`), `--laranja-escuro` (`#B8460F`) nem `.btn-prim` em `src/styles/global.css` (linhas 216–227). O repouso, o foco e o pressionado continuam branco sobre `#D35013`. O hover continua branco sobre `#B8460F`. O `:active` de `.btn` (linha 212) só aplica `translateY(1px)` e não troca o fundo. O teste `assertContraste` em `tests/e2e/admin-sair.spec.ts` deixa de sair cedo nas classes `btn-prim` e `btn-marinho`: mede a razão e exige 3:1 quando o `font-size` computado é ≥ 19 px e o peso é ≥ 700, e 4,5:1 nos outros rótulos. O Incluir em `/admin/transparencia` continua com fundo `rgb(211, 80, 19)` no repouso e `rgb(184, 70, 15)` no hover.
+- **Rationale**: O ciclo 1 mediu 4,26:1 no repouso e no foco e 5,36:1 no hover (texto `rgb(255, 255, 255)`, 19 px, peso 800). A spec do ciclo 1 pedia 4,5:1 para todo botão e tratava esse rótulo como texto normal. Isso contradiz o critério 1.4.3 (texto grande, limiar 3:1) e a `design/design-spec.md`: a tabela de contraste registra branco/laranja 4,26:1 só para ≥ 19 px negrito; o botão primário é fundo `--laranja` com rótulo branco a 19 px; o desvio aceito 1 descreve exatamente esse par. `.btn-prim` também pinta Quero doar livros, Reservar e Copiar código PIX. Escurecer a classe mudaria o site público. O Tester de Front-end aprovou o ciclo 1 e classificou a mesma medida como desvio aceito 1. O Excluir compacto a 14 px já passa de 4,5:1 (5,53:1 no repouso, 4,95:1 no hover) e não entra nessa exceção.
+- **Alternatives considered**: Trocar o repouso para `#B8460F` para alcançar 4,5:1. Rejeitado: o hover já é essa cor, a design-spec reserva `--laranja-escuro` para rótulo abaixo de 19 px, e a paleta não tem um laranja de botão mais escuro. Inventar uma cor nova. Rejeitado: fora dos tokens. Exigir 4,5:1 só no painel, com uma classe diferente. Rejeitado: o painel deixa de seguir o botão primário da Opção A.
+
+## 11. O que não se mexe no visual já aprovado
 
 - **Decision**: Não editar o bloco `.admin-topo-marinho a.btn-fantasma` nem o `href` de Sair. Não editar adoção, home, `/doar-livros` nem o rótulo Gastos médicos. A emenda nova em `design/design-spec.md` só acrescenta a seção do painel. PNG, `figma-fonte/` e `design/frontend.json` não mudam: as rotas de admin já estão em `frontend.json`.
 - **Rationale**: A CQ-009 aprovou esses pontos. `frontend.json` já lista `/admin` e as subrotas.

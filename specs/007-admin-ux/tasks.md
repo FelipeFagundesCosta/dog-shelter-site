@@ -119,6 +119,16 @@ description: "Task list for the admin panel UX: summary home, checkboxes, file f
 
 ---
 
+## Phase 8: Correção do ciclo 2
+
+**Purpose**: Travar no teste o limiar de texto grande do botão primário. A cor não muda. O 4,26:1 do branco sobre `#D35013` a 19 px e peso 800 é o valor aprovado.
+
+- [ ] T016 Em `tests/e2e/admin-sair.spec.ts`, reescrever `assertContraste` para medir a razão WCAG entre a cor do texto e o fundo efetivo. Não devolver cedo quando a classe é `btn-prim` ou `btn-marinho`. Se o `font-size` computado for ≥ 19 e o `font-weight` computado for ≥ 700, o mínimo é 3. Caso contrário, o mínimo é 4,5. `btn-prim` e `btn-marinho` continuam com texto `rgb(255, 255, 255)`. `btn-prim` continua com fonte ≥ 19 px e peso ≥ 700. No mesmo arquivo, em `/admin/transparencia`, o botão "Incluir" tem fundo `rgb(211, 80, 19)` no repouso e `rgb(184, 70, 15)` no hover, com texto branco nos dois. Não editar `src/styles/global.css`, os tokens `--laranja` e `--laranja-escuro`, nem qualquer `.astro`. Não exigir 4,5 para o primário de 19 px. A razão 4,26 com esse fundo e esse tamanho faz o teste passar.
+
+**Checkpoint**: A suíte continua verde com as cores atuais. Um rótulo primário abaixo de 19 px sobre `#D35013` falha, porque aí o mínimo passa a ser 4,5.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -129,7 +139,7 @@ description: "Task list for the admin panel UX: summary home, checkboxes, file f
 - US2 (T007–T009) depende de T002 (a classe `caixa-marcar` precisa existir) e de T004 (o arquivo e2e já existe).
 - US3 depende de T004. Não depende de US1 nem de US2 para fazer sentido, mas T011 edita `global.css` depois de T006 e T009.
 - US4 depende de T004. T013 edita `global.css` depois de T011.
-- T014 depende dos quatro e2e já anexados. T015 é a última.
+- T014 depende dos quatro e2e já anexados. T015 fecha o ciclo 1. T016 é a correção do ciclo 2 e só edita o teste.
 
 ### User Story Dependencies
 
@@ -142,7 +152,7 @@ description: "Task list for the admin panel UX: summary home, checkboxes, file f
 
 - T003 e T004 podem correr juntos (arquivos de teste diferentes).
 - T008 e T009 podem correr juntos (script e layout versus os quatro formulários e o CSS de arquivo).
-- Um único implementador segue T001 → T015, sem paralelismo.
+- Um único implementador segue T001 → T016, sem paralelismo. No ciclo 2 só T016 está aberta.
 
 ### Parallel Example: User Story 1
 
@@ -172,6 +182,7 @@ O aceite da CQ-010 exige as quatro histórias. O MVP não fecha o ciclo.
 3. US3 entrega a lista de transparência.
 4. US4 entrega a separação de Configurações.
 5. T014 e T015 fecham axe e os portões do recorte.
+6. T016, no ciclo 2, só trava o teste de contraste. Não muda cor.
 
 ### Commits sugeridos
 
@@ -186,6 +197,7 @@ O aceite da CQ-010 exige as quatro histórias. O MVP não fecha o ciclo.
 - `test(admin): cobre a separação das configurações` (T012)
 - `fix(admin): separa as seções de configurações` (T013)
 - `test(admin): confere axe e o Sair no painel` (T014)
+- `test(admin): trava o contraste do primário no texto grande` (T016)
 
 ---
 
