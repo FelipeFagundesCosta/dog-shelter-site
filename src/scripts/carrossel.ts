@@ -104,16 +104,9 @@ function initCarrossel(secao: HTMLElement): void {
     }
   }
 
-  function passoProximo(automatico = false): void {
+  function passoProximo(): void {
     const next = (indiceAtivo + 1) % items.length;
     const volta = indiceAtivo === items.length - 1;
-    if (automatico) {
-      const item = items[next];
-      if (item) {
-        trilhoEl.scrollTo({ left: item.offsetLeft, behavior: "auto" });
-      }
-      return;
-    }
     scrollPara(next, volta);
   }
 
@@ -125,7 +118,9 @@ function initCarrossel(secao: HTMLElement): void {
   function armarTimer(): void {
     limparTimer();
     if (!deveAutomatizar(optsAuto())) {
-      btnPausa?.setAttribute("hidden", "");
+      if (!pausaUsuario) {
+        btnPausa?.setAttribute("hidden", "");
+      }
       return;
     }
     btnPausa?.removeAttribute("hidden");
@@ -133,7 +128,7 @@ function initCarrossel(secao: HTMLElement): void {
       btnPausa.textContent = "Pausar movimentação";
     }
     timer = setInterval(() => {
-      passoProximo(true);
+      passoProximo();
     }, INTERVALO_MS);
   }
 
