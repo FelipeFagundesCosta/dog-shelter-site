@@ -344,8 +344,8 @@ button.btn-perigo:active {
   width: 100%;
 }
 
-.campo,
-input.campo,
+.campo:not([type="checkbox"]),
+input.campo:not([type="checkbox"]),
 select.campo,
 textarea.campo {
   appearance: none;
@@ -358,6 +358,25 @@ textarea.campo {
   font-family: var(--fonte-ui);
   font-size: 1rem;
   color: var(--marinho);
+}
+
+form label:has(> input.caixa-marcar) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  max-width: 100%;
+}
+
+input[type="checkbox"].caixa-marcar {
+  appearance: auto;
+  accent-color: var(--marinho);
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 20px;
 }
 
 .arquivo {
@@ -393,8 +412,8 @@ label.arquivo-acao {
   text-transform: none;
 }
 
-.campo:focus,
-input.campo:focus,
+.campo:not([type="checkbox"]):focus,
+input.campo:not([type="checkbox"]):focus,
 select.campo:focus,
 textarea.campo:focus {
   border-color: var(--laranja);

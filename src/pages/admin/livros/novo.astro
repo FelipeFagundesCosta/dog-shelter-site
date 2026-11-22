@@ -108,7 +108,13 @@ if (Astro.request.method === "POST") {
     display: block;
     margin-top: 1rem;
   }
-  input,
+  form label:has(> input.caixa-marcar) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+  }
+  input:not([type="checkbox"]):not([type="file"]),
   select {
     width: 100%;
     max-width: 28rem;
