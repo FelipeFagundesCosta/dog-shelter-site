@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   INTERVALO_MS,
+  INTERVALO_DESTAQUE_MS,
+  INTERVALO_FAIXA_MS,
+  porPagina,
+  paginas,
+  indicePagina,
   ordenarCaesHome,
   trechoHistoria,
   rotuloVerAdocao,
@@ -105,5 +110,60 @@ describe("deveAutomatizar", () => {
 describe("INTERVALO_MS", () => {
   it("é 5000", () => {
     expect(INTERVALO_MS).toBe(5000);
+  });
+});
+
+describe("INTERVALO_DESTAQUE_MS", () => {
+  it("é 6000", () => {
+    expect(INTERVALO_DESTAQUE_MS).toBe(6000);
+  });
+});
+
+describe("INTERVALO_FAIXA_MS", () => {
+  it("é 5000", () => {
+    expect(INTERVALO_FAIXA_MS).toBe(5000);
+  });
+});
+
+describe("porPagina", () => {
+  it.each([
+    [390, 1],
+    [767, 1],
+    [768, 2],
+    [1024, 2],
+    [1199, 2],
+    [1200, 3],
+    [1440, 3],
+  ] as const)("largura %i → %i", (largura, esperado) => {
+    expect(porPagina(largura)).toBe(esperado);
+  });
+});
+
+describe("paginas", () => {
+  it.each([
+    [0, 3, 0],
+    [3, 3, 1],
+    [4, 3, 2],
+    [8, 3, 3],
+    [8, 2, 4],
+    [8, 1, 8],
+  ] as const)("(total=%i, porPag=%i) → %i", (total, porPag, esperado) => {
+    expect(paginas(total, porPag)).toBe(esperado);
+  });
+});
+
+describe("indicePagina", () => {
+  it.each([
+    [0, 1000, 0],
+    [400, 1000, 0],
+    [500, 1000, 1],
+    [1000, 1000, 1],
+    [1500, 1000, 2],
+  ] as const)("(scroll=%i, width=%i) → %i", (scroll, width, esperado) => {
+    expect(indicePagina(scroll, width)).toBe(esperado);
+  });
+
+  it("clientWidth 0 → 0", () => {
+    expect(indicePagina(500, 0)).toBe(0);
   });
 });

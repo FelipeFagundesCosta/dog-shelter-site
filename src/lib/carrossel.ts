@@ -1,4 +1,30 @@
-export const INTERVALO_MS = 5000;
+export const INTERVALO_FAIXA_MS = 5000;
+export const INTERVALO_DESTAQUE_MS = 6000;
+export const INTERVALO_MS = INTERVALO_FAIXA_MS;
+
+export function porPagina(largura: number): number {
+  if (largura < 768) {
+    return 1;
+  }
+  if (largura < 1200) {
+    return 2;
+  }
+  return 3;
+}
+
+export function paginas(total: number, porPaginaValor: number): number {
+  if (total === 0) {
+    return 0;
+  }
+  return Math.ceil(total / porPaginaValor);
+}
+
+export function indicePagina(scrollLeft: number, clientWidth: number): number {
+  if (clientWidth <= 0) {
+    return 0;
+  }
+  return Math.max(0, Math.round(scrollLeft / clientWidth));
+}
 
 export function ordenarCaesHome<
   T extends { disponivel_para_adocao: number; ordem: number; nome: string },
