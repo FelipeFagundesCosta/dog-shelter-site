@@ -1,174 +1,202 @@
 import {
+  arcoCurto,
+  deslocamentoRepouso,
   deveAutomatizar,
+  deveGirar,
+  indiceModulo,
   INTERVALO_DESTAQUE_MS,
   INTERVALO_FAIXA_MS,
-  indicePagina,
-  porPagina,
+  passoPx,
+  vagasCaes,
+  vagasEstante,
 } from "../lib/carrossel";
 
-const MQ_768 = window.matchMedia("(min-width: 768px)");
-const MQ_1200 = window.matchMedia("(min-width: 1200px)");
+const MQ_ESTANTE_768 = window.matchMedia("(min-width: 768px)");
+const MQ_ESTANTE_1024 = window.matchMedia("(min-width: 1024px)");
+const MQ_CAES_768 = window.matchMedia("(min-width: 768px)");
+const MQ_CAES_1200 = window.matchMedia("(min-width: 1200px)");
 
-function criarFolha(cols: number): HTMLDivElement {
-  const folha = document.createElement("div");
-  folha.className = "carrossel-folha";
-  folha.setAttribute("data-cols", String(cols));
-  return folha;
+function vagasDaSecao(secao: HTMLElement): number {
+  const tipo = secao.dataset.vagas ?? "caes";
+  if (tipo === "um") {
+    return 1;
+  }
+  if (tipo === "estante") {
+    return vagasEstante(window.innerWidth);
+  }
+  return vagasCaes(window.innerWidth);
 }
 
-function desagrupar(trilho: HTMLElement): HTMLElement[] {
-  const itens: HTMLElement[] = [];
-  for (const filho of Array.from(trilho.children)) {
-    if (filho.classList.contains("carrossel-folha")) {
-      const dentro = Array.from(
-        filho.querySelectorAll<HTMLElement>("[data-carrossel-item]"),
-      );
-      for (const item of dentro) {
-        trilho.appendChild(item);
-        itens.push(item);
-      }
-      filho.remove();
-    } else if (
-      filho instanceof HTMLElement &&
-      filho.hasAttribute("data-carrossel-item")
-    ) {
-      itens.push(filho);
-    }
+function rotulosDaSecao(secao: HTMLElement): string[] {
+  const bruto = secao.dataset.rotulos;
+  if (!bruto) {
+    return [];
   }
-  trilho.classList.remove("carrossel-agrupado");
-  return itens;
+  try {
+    const parsed: unknown = JSON.parse(bruto);
+    if (Array.isArray(parsed) && parsed.every((x) => typeof x === "string")) {
+      return parsed;
+    }
+  } catch {
+    /* ignorar */
+  }
+  return [];
 }
 
-function agrupar(trilho: HTMLElement): HTMLElement[] {
-  let itens = desagrupar(trilho);
-  if (itens.length === 0) {
-    itens = Array.from(
-      trilho.querySelectorAll<HTMLElement>("[data-carrossel-item]"),
-    );
-  }
-  for (const item of itens) {
-    item.remove();
-  }
+function itensReais(trilho: HTMLElement): HTMLElement[] {
+  return Array.from(
+    trilho.querySelectorAll<HTMLElement>("[data-carrossel-item]"),
+  ).filter((el) => !el.closest("[data-clone='1']"));
+}
 
-  const porPag = porPagina(window.innerWidth);
-  const folhas: HTMLElement[] = [];
-  for (let i = 0; i < itens.length; i += porPag) {
-    const grupo = itens.slice(i, i + porPag);
-    const folha = criarFolha(grupo.length);
-    for (const item of grupo) {
-      folha.appendChild(item);
-    }
-    trilho.appendChild(folha);
-    folhas.push(folha);
+function removerClones(trilho: HTMLElement): void {
+  for (const clone of Array.from(trilho.querySelectorAll("[data-clone='1']"))) {
+    clone.remove();
   }
-  if (folhas.length > 0) {
-    trilho.classList.add("carrossel-agrupado");
+}
+
+function marcarClone(el: HTMLElement): void {
+  el.setAttribute("data-clone", "1");
+  el.setAttribute("aria-hidden", "true");
+  el.inert = true;
+  el.removeAttribute("id");
+  for (const desc of el.querySelectorAll("[id]")) {
+    desc.removeAttribute("id");
   }
-  return folhas;
+}
+
+function inserirClones(
+  trilho: HTMLElement,
+  itens: HTMLElement[],
+  vagas: number,
+): void {
+  const inicio = itens.slice(-vagas);
+  for (const item of [...inicio].reverse()) {
+    const c = item.cloneNode(true) as HTMLElement;
+    marcarClone(c);
+    trilho.insertBefore(c, trilho.firstChild);
+  }
+  const fim = itens.slice(0, vagas);
+  for (const item of fim) {
+    const c = item.cloneNode(true) as HTMLElement;
+    marcarClone(c);
+    trilho.appendChild(c);
+  }
+}
+
+function removerSetas(palco: HTMLElement): void {
+  for (const btn of Array.from(
+    palco.querySelectorAll(
+      "[data-carrossel-anterior], [data-carrossel-proximo]",
+    ),
+  )) {
+    btn.remove();
+  }
+}
+
+function criarSeta(
+  palco: HTMLElement,
+  trilho: HTMLElement,
+  anterior: boolean,
+  ir: (delta: number) => void,
+): HTMLButtonElement {
+  const existente = palco.querySelector<HTMLButtonElement>(
+    anterior ? "[data-carrossel-anterior]" : "[data-carrossel-proximo]",
+  );
+  if (existente) {
+    return existente;
+  }
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = anterior
+    ? "carrossel-seta carrossel-seta-anterior"
+    : "carrossel-seta carrossel-seta-proximo";
+  if (anterior) {
+    btn.setAttribute("data-carrossel-anterior", "");
+  } else {
+    btn.setAttribute("data-carrossel-proximo", "");
+  }
+  const label = anterior ? "Anterior" : "Próximo";
+  btn.setAttribute("aria-label", label);
+  const chevron = document.createElement("span");
+  chevron.className = "carrossel-chevron";
+  chevron.setAttribute("aria-hidden", "true");
+  btn.appendChild(chevron);
+  btn.addEventListener("click", () => {
+    ir(anterior ? -1 : 1);
+  });
+  if (anterior) {
+    palco.insertBefore(btn, trilho);
+  } else {
+    palco.appendChild(btn);
+  }
+  return btn;
+}
+
+function nomeItem(
+  item: HTMLElement,
+  rotulos: string[],
+  indice: number,
+  modoPagina: boolean,
+): string {
+  if (rotulos[indice]) {
+    return rotulos[indice];
+  }
+  const titulo = item.querySelector(".titulo-livro, h3");
+  if (titulo?.textContent) {
+    return titulo.textContent.trim();
+  }
+  return modoPagina ? "item" : "item";
 }
 
 function initCarrossel(secao: HTMLElement): void {
+  const palco = secao.querySelector<HTMLElement>(".carrossel-palco");
   const trilhoRef = secao.querySelector<HTMLElement>("[data-carrossel-trilho]");
-  if (!trilhoRef) {
+  if (!palco || !trilhoRef) {
     return;
   }
+  const palcoEl = palco;
   const trilho = trilhoRef;
-
-  const modo = secao.dataset.modo ?? "faixa";
-  const estado = {
-    paginas: [] as HTMLElement[],
-    pontosFaixa: [] as HTMLButtonElement[],
-    indiceAtivo: 0,
-  };
-
   const pontosContainer = secao.querySelector<HTMLElement>(
     "[data-carrossel-pontos]",
   );
-  const pontosPagina =
-    modo === "pagina"
-      ? Array.from(
-          secao.querySelectorAll<HTMLButtonElement>("[data-carrossel-ponto]"),
-        )
-      : [];
-
-  function limparPontosScript(): void {
-    for (const p of estado.pontosFaixa) {
-      p.remove();
-    }
-    estado.pontosFaixa = [];
-  }
-
-  function recriarPontosFaixa(): void {
-    if (modo !== "faixa" || !pontosContainer) {
-      return;
-    }
-    limparPontosScript();
-    const total = estado.paginas.length;
-    if (total < 2) {
-      return;
-    }
-    for (let n = 0; n < total; n++) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "carrossel-ponto";
-      btn.setAttribute("data-carrossel-ponto", String(n));
-      btn.setAttribute("aria-label", `Página ${n + 1} de ${total}`);
-      const disco = document.createElement("span");
-      disco.className = "carrossel-ponto-disco";
-      disco.setAttribute("aria-hidden", "true");
-      btn.appendChild(disco);
-      pontosContainer.appendChild(btn);
-      estado.pontosFaixa.push(btn);
-      btn.addEventListener("click", () => {
-        irPara(n, false);
-      });
-    }
-  }
-
-  function definirPaginas(): void {
-    if (modo === "faixa") {
-      estado.paginas = agrupar(trilho);
-    } else {
-      estado.paginas = Array.from(
-        trilho.querySelectorAll<HTMLElement>("[data-carrossel-item]"),
-      );
-    }
-  }
-
-  definirPaginas();
-
-  if (modo === "faixa") {
-    const reagrupar = (): void => {
-      definirPaginas();
-      recriarPontosFaixa();
-      marcarPontoAtivo(estado.indiceAtivo);
-      reavaliarPausa();
-    };
-    MQ_768.addEventListener("change", reagrupar);
-    MQ_1200.addEventListener("change", reagrupar);
-  }
-
-  if (estado.paginas.length < 2) {
-    return;
-  }
-
-  secao.classList.add("carrossel-ativo");
-
-  if (modo === "faixa") {
-    recriarPontosFaixa();
-  }
+  const modo = secao.dataset.modo ?? "faixa";
+  const modoPagina = modo === "pagina";
+  const gap = modoPagina ? 0 : 16;
+  const rotulos = rotulosDaSecao(secao);
+  const rotuloPontos = pontosContainer?.dataset.rotuloPontos ?? "Posições";
 
   let intervalo = Number(secao.dataset.intervalo);
   if (!Number.isFinite(intervalo) || intervalo < 1) {
-    intervalo = modo === "pagina" ? INTERVALO_DESTAQUE_MS : INTERVALO_FAIXA_MS;
+    intervalo = modoPagina ? INTERVALO_DESTAQUE_MS : INTERVALO_FAIXA_MS;
   }
 
   const mqReduz = window.matchMedia("(prefers-reduced-motion: reduce)");
   let ponteiroAbaixado = false;
-  let timer: ReturnType<typeof setInterval> | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let indice = 0;
+  let vagas = 0;
+  let passo = 0;
+  let pontos: HTMLButtonElement[] = [];
+  let N = 0;
+  let bloquearClique = false;
 
-  function todosPontos(): HTMLButtonElement[] {
-    return modo === "pagina" ? pontosPagina : estado.pontosFaixa;
+  function limparPontos(): void {
+    for (const p of pontos) {
+      p.remove();
+    }
+    pontos = [];
+    if (pontosContainer) {
+      pontosContainer.hidden = true;
+      pontosContainer.removeAttribute("aria-label");
+    }
+  }
+
+  function limparTimer(): void {
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
   }
 
   function regiaoSegura(): boolean {
@@ -179,66 +207,151 @@ function initCarrossel(secao: HTMLElement): void {
     );
   }
 
+  function marcarPontoAtivo(): void {
+    for (const [i, p] of pontos.entries()) {
+      if (i === indice) {
+        p.setAttribute("aria-current", "true");
+      } else {
+        p.removeAttribute("aria-current");
+      }
+    }
+  }
+
+  function escreverRepouso(idx: number, animar: boolean): void {
+    const px = deslocamentoRepouso(idx, vagas, passo);
+    trilho.classList.remove("carrossel-animando");
+    trilho.dataset.fase = "assentado";
+    trilho.style.setProperty("--deslocamento", `${px}px`);
+    if (animar) {
+      void trilho.offsetWidth;
+    }
+  }
+
+  function passoAtual(): number {
+    const w = trilho.clientWidth;
+    return passoPx(w, vagas, gap);
+  }
+
+  function recomputar(manterIndice = true): void {
+    removerClones(trilho);
+    removerSetas(palcoEl);
+    limparPontos();
+    limparTimer();
+
+    const itens = itensReais(trilho);
+    N = itens.length;
+    vagas = vagasDaSecao(secao);
+    passo = passoAtual();
+    if (deveGirar(N, vagas) && trilho.clientWidth < 1) {
+      requestAnimationFrame(() => {
+        recomputar(manterIndice);
+      });
+      return;
+    }
+
+    if (!deveGirar(N, vagas)) {
+      secao.classList.remove("carrossel-ativo");
+      trilho.style.setProperty("--deslocamento", "0px");
+      trilho.dataset.fase = "assentado";
+      return;
+    }
+
+    secao.classList.add("carrossel-ativo");
+    inserirClones(trilho, itens, vagas);
+    if (manterIndice) {
+      indice = indiceModulo(indice, N);
+    } else {
+      indice = 0;
+    }
+    passo = passoAtual();
+
+    escreverRepouso(indice, true);
+
+    criarSeta(palcoEl, trilho, true, ir);
+    criarSeta(palcoEl, trilho, false, ir);
+
+    if (pontosContainer) {
+      limparPontos();
+      pontosContainer.hidden = false;
+      pontosContainer.setAttribute("aria-label", rotuloPontos);
+      for (let n = 0; n < N; n++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "carrossel-ponto";
+        btn.setAttribute("data-carrossel-ponto", String(n));
+        const nome = nomeItem(itens[n], rotulos, n, modoPagina);
+        const prefixo = modoPagina
+          ? `Mostrar ${nome}`
+          : `Mostrar a partir de ${nome}`;
+        btn.setAttribute("aria-label", prefixo);
+        const disco = document.createElement("span");
+        disco.className = "carrossel-ponto-disco";
+        disco.setAttribute("aria-hidden", "true");
+        btn.appendChild(disco);
+        pontosContainer.appendChild(btn);
+        pontos.push(btn);
+        btn.addEventListener("click", () => {
+          ir(arcoCurto(indice, n, N));
+        });
+      }
+    }
+
+    marcarPontoAtivo();
+    reavaliarPausa();
+  }
+
+  function ir(delta: number): void {
+    if (!deveGirar(N, vagas) || delta === 0) {
+      return;
+    }
+    limparTimer();
+
+    if (trilho.dataset.fase === "animando") {
+      trilho.classList.remove("carrossel-animando");
+      escreverRepouso(indice, true);
+    }
+
+    const destino = indiceModulo(indice + delta, N);
+    const repousoAtual = deslocamentoRepouso(indice, vagas, passo);
+    const offsetAnimado = repousoAtual - delta * passo;
+
+    indice = destino;
+    marcarPontoAtivo();
+
+    if (mqReduz.matches) {
+      escreverRepouso(indice, false);
+      reavaliarPausa();
+      return;
+    }
+
+    trilho.dataset.fase = "animando";
+    trilho.classList.add("carrossel-animando");
+    void trilho.offsetWidth;
+    trilho.style.setProperty("--deslocamento", `${offsetAnimado}px`);
+    reavaliarPausa();
+  }
+
+  function onTransitionEnd(ev: TransitionEvent): void {
+    if (ev.target !== trilho || ev.propertyName !== "transform") {
+      return;
+    }
+    trilho.classList.remove("carrossel-animando");
+    escreverRepouso(indice, true);
+    reavaliarPausa();
+  }
+
   function optsAuto() {
     return {
-      itens: estado.paginas.length,
-      transborda: estado.paginas.length > 1,
+      itens: N,
+      transborda: deveGirar(N, vagas),
       reduzMovimento: mqReduz.matches,
       pausaUsuario: regiaoSegura(),
     };
   }
 
-  function scrollBehavior(voltaAoPrimeiro: boolean): ScrollBehavior {
-    if (mqReduz.matches || voltaAoPrimeiro) {
-      return "auto";
-    }
-    return "smooth";
-  }
-
-  function leftPagina(indice: number): number {
-    const alvo = estado.paginas[indice];
-    if (!alvo) {
-      return 0;
-    }
-    if (trilho.classList.contains("carrossel-agrupado")) {
-      return indice * trilho.clientWidth;
-    }
-    return alvo.offsetLeft;
-  }
-
-  function irPara(indice: number, voltaAoPrimeiro = false): void {
-    if (!estado.paginas[indice]) {
-      return;
-    }
-    marcarPontoAtivo(indice);
-    const behavior = scrollBehavior(voltaAoPrimeiro);
-    trilho.scrollTo({ left: leftPagina(indice), behavior });
-  }
-
-  function marcarPontoAtivo(indice: number): void {
-    const limitado = Math.min(Math.max(0, indice), estado.paginas.length - 1);
-    estado.indiceAtivo = limitado;
-    for (const [i, p] of todosPontos().entries()) {
-      p.setAttribute("aria-current", i === limitado ? "true" : "false");
-    }
-  }
-
-  function sincronizarPonto(): void {
-    const idx = indicePagina(trilho.scrollLeft, trilho.clientWidth);
-    marcarPontoAtivo(Math.min(idx, estado.paginas.length - 1));
-  }
-
-  function limparTimer(): void {
-    if (timer !== null) {
-      clearInterval(timer);
-      timer = null;
-    }
-  }
-
-  function passo(): void {
-    const next = (estado.indiceAtivo + 1) % estado.paginas.length;
-    const volta = estado.indiceAtivo === estado.paginas.length - 1;
-    irPara(next, volta);
+  function passoAuto(): void {
+    ir(1);
+    armarTimer();
   }
 
   function armarTimer(): void {
@@ -246,7 +359,7 @@ function initCarrossel(secao: HTMLElement): void {
     if (!deveAutomatizar(optsAuto())) {
       return;
     }
-    timer = setInterval(passo, intervalo);
+    timer = setTimeout(passoAuto, intervalo);
   }
 
   function reavaliarPausa(): void {
@@ -257,35 +370,81 @@ function initCarrossel(secao: HTMLElement): void {
     }
   }
 
-  marcarPontoAtivo(0);
-
-  for (const [i, p] of pontosPagina.entries()) {
-    p.addEventListener("click", () => {
-      irPara(i, false);
-    });
-  }
-
-  if ("onscrollend" in HTMLElement.prototype) {
-    trilho.addEventListener("scrollend", sincronizarPonto);
-  } else {
-    trilho.addEventListener("scroll", sincronizarPonto);
-  }
+  trilho.addEventListener("transitionend", onTransitionEnd);
 
   trilho.addEventListener("keydown", (ev) => {
+    if (ev.target !== trilho) {
+      return;
+    }
     if (ev.key === "ArrowRight") {
       ev.preventDefault();
-      const next = Math.min(estado.indiceAtivo + 1, estado.paginas.length - 1);
-      irPara(next, false);
+      ir(1);
     } else if (ev.key === "ArrowLeft") {
       ev.preventDefault();
-      const prev = Math.max(estado.indiceAtivo - 1, 0);
-      irPara(prev, false);
+      ir(-1);
     }
   });
 
-  secao.addEventListener("mouseenter", limparTimer);
+  let ponteiroX = 0;
+  let ponteiroY = 0;
+  let ponteiroAtivo = false;
+
+  trilho.addEventListener("pointerdown", (ev) => {
+    if (ev.button !== 0) {
+      return;
+    }
+    ponteiroAtivo = true;
+    ponteiroX = ev.clientX;
+    ponteiroY = ev.clientY;
+    bloquearClique = false;
+  });
+
+  trilho.addEventListener("pointermove", (ev) => {
+    if (!ponteiroAtivo) {
+      return;
+    }
+    const dx = ev.clientX - ponteiroX;
+    const dy = ev.clientY - ponteiroY;
+    if (Math.abs(dx) >= 10 && Math.abs(dx) > Math.abs(dy)) {
+      bloquearClique = true;
+    }
+  });
+
+  const finalizarArraste = (ev: PointerEvent): void => {
+    if (!ponteiroAtivo) {
+      return;
+    }
+    ponteiroAtivo = false;
+    const dx = ev.clientX - ponteiroX;
+    const dy = ev.clientY - ponteiroY;
+    if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) {
+      ir(dx < 0 ? 1 : -1);
+      bloquearClique = true;
+    }
+  };
+
+  trilho.addEventListener("pointerup", finalizarArraste);
+  trilho.addEventListener("pointercancel", finalizarArraste);
+
+  trilho.addEventListener(
+    "click",
+    (ev) => {
+      if (bloquearClique) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        bloquearClique = false;
+      }
+    },
+    true,
+  );
+
+  secao.addEventListener("mouseenter", () => {
+    limparTimer();
+  });
   secao.addEventListener("mouseleave", reavaliarPausa);
-  secao.addEventListener("focusin", limparTimer);
+  secao.addEventListener("focusin", () => {
+    limparTimer();
+  });
   secao.addEventListener("focusout", (ev) => {
     const alvo = ev.relatedTarget;
     if (alvo instanceof Node && secao.contains(alvo)) {
@@ -314,12 +473,41 @@ function initCarrossel(secao: HTMLElement): void {
   mqReduz.addEventListener("change", () => {
     if (mqReduz.matches) {
       limparTimer();
+      trilho.classList.remove("carrossel-animando");
     } else {
       reavaliarPausa();
     }
   });
 
-  armarTimer();
+  const onResize = (): void => {
+    recomputar(true);
+  };
+  MQ_ESTANTE_768.addEventListener("change", onResize);
+  MQ_ESTANTE_1024.addEventListener("change", onResize);
+  MQ_CAES_768.addEventListener("change", onResize);
+  MQ_CAES_1200.addEventListener("change", onResize);
+
+  let resizeAgendado = false;
+  const ro = new ResizeObserver(() => {
+    if (resizeAgendado) {
+      return;
+    }
+    resizeAgendado = true;
+    requestAnimationFrame(() => {
+      resizeAgendado = false;
+      recomputar(true);
+    });
+  });
+  ro.observe(trilho);
+
+  recomputar(false);
+  window.addEventListener(
+    "load",
+    () => {
+      recomputar(true);
+    },
+    { once: true },
+  );
 }
 
 function tentarIniciar(secao: HTMLElement): void {
@@ -346,7 +534,6 @@ function iniciar(): void {
   };
   iniciarPendentes();
   window.addEventListener("load", iniciarPendentes, { once: true });
-  window.addEventListener("resize", iniciarPendentes);
 }
 
 if (document.readyState === "loading") {

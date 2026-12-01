@@ -169,6 +169,8 @@ const destaques = listaCaes.filter((c) => c.disponivel_para_adocao === 1);
             modo="faixa"
             rotulo="Livros na estante"
             rotulos={listaLivros.map((l) => l.titulo)}
+            rotuloPontos="Posições da estante"
+            vagas="estante"
             class="carrossel-estante"
           >
             {listaLivros.map((l) => (
@@ -255,6 +257,8 @@ const destaques = listaCaes.filter((c) => c.disponivel_para_adocao === 1);
             modo="pagina"
             rotulo="Destaque para adoção"
             rotulos={destaques.map((c) => c.nome)}
+            rotuloPontos="Cães em destaque"
+            vagas="um"
             class="carrossel-destaque"
           >
             {destaques.map((c) => (
@@ -306,6 +310,8 @@ const destaques = listaCaes.filter((c) => c.disponivel_para_adocao === 1);
               modo="faixa"
               rotulo="Cães ajudados"
               rotulos={listaCaes.map((c) => c.nome)}
+              rotuloPontos="Posições dos cães"
+              vagas="caes"
               class="carrossel-caes"
             >
               {listaCaes.map((c) => (
