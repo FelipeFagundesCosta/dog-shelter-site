@@ -4,8 +4,13 @@ import {
   INTERVALO_DESTAQUE_MS,
   INTERVALO_FAIXA_MS,
   porPagina,
-  paginas,
-  indicePagina,
+  vagasEstante,
+  vagasCaes,
+  deveGirar,
+  indiceModulo,
+  arcoCurto,
+  passoPx,
+  deslocamentoRepouso,
   ordenarCaesHome,
   trechoHistoria,
   rotuloVerAdocao,
@@ -139,31 +144,67 @@ describe("porPagina", () => {
   });
 });
 
-describe("paginas", () => {
+describe("vagasEstante", () => {
   it.each([
-    [0, 3, 0],
-    [3, 3, 1],
-    [4, 3, 2],
-    [8, 3, 3],
-    [8, 2, 4],
-    [8, 1, 8],
-  ] as const)("(total=%i, porPag=%i) → %i", (total, porPag, esperado) => {
-    expect(paginas(total, porPag)).toBe(esperado);
+    [390, 1],
+    [767, 1],
+    [768, 2],
+    [1023, 2],
+    [1024, 3],
+    [1440, 3],
+  ] as const)("largura %i → %i", (largura, esperado) => {
+    expect(vagasEstante(largura)).toBe(esperado);
   });
 });
 
-describe("indicePagina", () => {
+describe("vagasCaes", () => {
   it.each([
-    [0, 1000, 0],
-    [400, 1000, 0],
-    [500, 1000, 1],
-    [1000, 1000, 1],
-    [1500, 1000, 2],
-  ] as const)("(scroll=%i, width=%i) → %i", (scroll, width, esperado) => {
-    expect(indicePagina(scroll, width)).toBe(esperado);
+    [390, 1],
+    [767, 1],
+    [768, 2],
+    [1024, 2],
+    [1199, 2],
+    [1200, 3],
+    [1440, 3],
+  ] as const)("largura %i → %i", (largura, esperado) => {
+    expect(vagasCaes(largura)).toBe(esperado);
+  });
+});
+
+describe("deveGirar", () => {
+  it.each([
+    [4, 3, true],
+    [3, 3, false],
+    [2, 3, false],
+  ] as const)("(total=%i, vagas=%i) → %s", (total, vagas, esperado) => {
+    expect(deveGirar(total, vagas)).toBe(esperado);
+  });
+});
+
+describe("indiceModulo", () => {
+  it("índice negativo", () => {
+    expect(indiceModulo(-1, 4)).toBe(3);
+  });
+});
+
+describe("arcoCurto", () => {
+  it("0 → 2 com total 4 empate para frente (+2)", () => {
+    expect(arcoCurto(0, 2, 4)).toBe(2);
   });
 
-  it("clientWidth 0 → 0", () => {
-    expect(indicePagina(500, 0)).toBe(0);
+  it("3 → 0 com total 4 (+1)", () => {
+    expect(arcoCurto(3, 0, 4)).toBe(1);
+  });
+});
+
+describe("passoPx", () => {
+  it("332, 3 vagas, gap 16 → 116", () => {
+    expect(passoPx(332, 3, 16)).toBe(116);
+  });
+});
+
+describe("deslocamentoRepouso", () => {
+  it("índice 3, 3 vagas, passo 100 → -600", () => {
+    expect(deslocamentoRepouso(3, 3, 100)).toBe(-600);
   });
 });
