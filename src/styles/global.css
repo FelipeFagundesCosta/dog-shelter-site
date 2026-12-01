@@ -2678,11 +2678,14 @@ details.filtros summary::-webkit-details-marker {
 /* Carrossel (home) */
 .carrossel-palco {
   position: relative;
+  min-width: 0;
 }
 
 .carrossel-trilho {
   display: flex;
   overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
   gap: 16px;
   align-items: stretch;
   scrollbar-width: none;
@@ -2778,13 +2781,39 @@ details.filtros summary::-webkit-details-marker {
   transform: translate(50%, -50%);
 }
 
-@media (max-width: 767px) {
-  .carrossel-seta-anterior {
-    transform: translate(calc(-50% + 4px), -50%);
-  }
+.carrossel-controles {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 12px;
+}
 
-  .carrossel-seta-proximo {
-    transform: translate(calc(50% - 4px), -50%);
+.carrossel-controles[hidden] {
+  display: none !important;
+}
+
+@media (min-width: 768px) {
+  .carrossel-controles {
+    display: block;
+    margin-top: 12px;
+  }
+}
+
+.carrossel-controles .carrossel-pontos {
+  margin-top: 0;
+  flex: 1 1 auto;
+}
+
+.carrossel-controles .carrossel-seta {
+  position: static;
+  flex-shrink: 0;
+  transform: none;
+}
+
+@media (max-width: 767px) {
+  .carrossel-controles:not([hidden]) {
+    display: flex;
   }
 }
 

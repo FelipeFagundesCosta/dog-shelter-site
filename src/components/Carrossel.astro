@@ -41,13 +41,15 @@ const rotulosJson = JSON.stringify(rotulos);
       <slot />
     </div>
   </div>
-  <div
-    class="carrossel-pontos"
-    data-carrossel-pontos
-    data-rotulo-pontos={rotuloPontos}
-    role="group"
-    hidden
-  >
+  <div class="carrossel-controles" data-carrossel-controles hidden>
+    <div
+      class="carrossel-pontos"
+      data-carrossel-pontos
+      data-rotulo-pontos={rotuloPontos}
+      role="group"
+      hidden
+    >
+    </div>
   </div>
 </section>
 

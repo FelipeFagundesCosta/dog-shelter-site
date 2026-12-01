@@ -15,6 +15,7 @@ const MQ_ESTANTE_768 = window.matchMedia("(min-width: 768px)");
 const MQ_ESTANTE_1024 = window.matchMedia("(min-width: 1024px)");
 const MQ_CAES_768 = window.matchMedia("(min-width: 768px)");
 const MQ_CAES_1200 = window.matchMedia("(min-width: 1200px)");
+const MQ_SETAS_LADO = window.matchMedia("(min-width: 768px)");
 
 function vagasDaSecao(secao: HTMLElement): number {
   const tipo = secao.dataset.vagas ?? "caes";
@@ -84,9 +85,9 @@ function inserirClones(
   }
 }
 
-function removerSetas(palco: HTMLElement): void {
+function removerSetas(secao: HTMLElement): void {
   for (const btn of Array.from(
-    palco.querySelectorAll(
+    secao.querySelectorAll(
       "[data-carrossel-anterior], [data-carrossel-proximo]",
     ),
   )) {
@@ -96,11 +97,11 @@ function removerSetas(palco: HTMLElement): void {
 
 function criarSeta(
   palco: HTMLElement,
-  trilho: HTMLElement,
   anterior: boolean,
   ir: (delta: number) => void,
 ): HTMLButtonElement {
-  const existente = palco.querySelector<HTMLButtonElement>(
+  const secao = palco.closest<HTMLElement>("[data-carrossel]");
+  const existente = secao?.querySelector<HTMLButtonElement>(
     anterior ? "[data-carrossel-anterior]" : "[data-carrossel-proximo]",
   );
   if (existente) {
@@ -125,12 +126,43 @@ function criarSeta(
   btn.addEventListener("click", () => {
     ir(anterior ? -1 : 1);
   });
-  if (anterior) {
-    palco.insertBefore(btn, trilho);
-  } else {
-    palco.appendChild(btn);
-  }
+  palco.appendChild(btn);
   return btn;
+}
+
+function layoutSetas(
+  secao: HTMLElement,
+  palco: HTMLElement,
+  trilho: HTMLElement,
+  controles: HTMLElement | null,
+  pontosContainer: HTMLElement | null,
+  gira: boolean,
+): void {
+  const anterior = secao.querySelector<HTMLButtonElement>(
+    "[data-carrossel-anterior]",
+  );
+  const proximo = secao.querySelector<HTMLButtonElement>(
+    "[data-carrossel-proximo]",
+  );
+  if (!gira || !anterior || !proximo) {
+    if (controles) {
+      controles.hidden = true;
+    }
+    return;
+  }
+  if (!controles || !pontosContainer) {
+    palco.insertBefore(anterior, trilho);
+    palco.appendChild(proximo);
+    return;
+  }
+  controles.hidden = false;
+  if (MQ_SETAS_LADO.matches) {
+    palco.insertBefore(anterior, trilho);
+    palco.appendChild(proximo);
+  } else {
+    controles.insertBefore(anterior, pontosContainer);
+    controles.appendChild(proximo);
+  }
 }
 
 function nomeItem(
@@ -157,6 +189,9 @@ function initCarrossel(secao: HTMLElement): void {
   }
   const palcoEl = palco;
   const trilho = trilhoRef;
+  const controles = secao.querySelector<HTMLElement>(
+    "[data-carrossel-controles]",
+  );
   const pontosContainer = secao.querySelector<HTMLElement>(
     "[data-carrossel-pontos]",
   );
@@ -228,13 +263,16 @@ function initCarrossel(secao: HTMLElement): void {
   }
 
   function passoAtual(): number {
-    const w = trilho.clientWidth;
+    const w = palcoEl.clientWidth;
+    if (w <= 0) {
+      return 0;
+    }
     return passoPx(w, vagas, gap);
   }
 
   function recomputar(manterIndice = true): void {
     removerClones(trilho);
-    removerSetas(palcoEl);
+    removerSetas(secao);
     limparPontos();
     limparTimer();
 
@@ -242,7 +280,7 @@ function initCarrossel(secao: HTMLElement): void {
     N = itens.length;
     vagas = vagasDaSecao(secao);
     passo = passoAtual();
-    if (deveGirar(N, vagas) && trilho.clientWidth < 1) {
+    if (deveGirar(N, vagas) && palcoEl.clientWidth < 1) {
       requestAnimationFrame(() => {
         recomputar(manterIndice);
       });
@@ -253,6 +291,9 @@ function initCarrossel(secao: HTMLElement): void {
       secao.classList.remove("carrossel-ativo");
       trilho.style.setProperty("--deslocamento", "0px");
       trilho.dataset.fase = "assentado";
+      if (controles) {
+        controles.hidden = true;
+      }
       return;
     }
 
@@ -267,8 +308,9 @@ function initCarrossel(secao: HTMLElement): void {
 
     escreverRepouso(indice, true);
 
-    criarSeta(palcoEl, trilho, true, ir);
-    criarSeta(palcoEl, trilho, false, ir);
+    criarSeta(palcoEl, true, ir);
+    criarSeta(palcoEl, false, ir);
+    layoutSetas(secao, palcoEl, trilho, controles, pontosContainer, true);
 
     if (pontosContainer) {
       limparPontos();
@@ -486,6 +528,16 @@ function initCarrossel(secao: HTMLElement): void {
   MQ_ESTANTE_1024.addEventListener("change", onResize);
   MQ_CAES_768.addEventListener("change", onResize);
   MQ_CAES_1200.addEventListener("change", onResize);
+  MQ_SETAS_LADO.addEventListener("change", () => {
+    layoutSetas(
+      secao,
+      palcoEl,
+      trilho,
+      controles,
+      pontosContainer,
+      deveGirar(N, vagas),
+    );
+  });
 
   let resizeAgendado = false;
   const ro = new ResizeObserver(() => {
@@ -508,6 +560,11 @@ function initCarrossel(secao: HTMLElement): void {
     },
     { once: true },
   );
+  if (document.fonts?.ready) {
+    void document.fonts.ready.then(() => {
+      recomputar(true);
+    });
+  }
 }
 
 function tentarIniciar(secao: HTMLElement): void {
