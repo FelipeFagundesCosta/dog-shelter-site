@@ -191,3 +191,14 @@ Esta emenda prevalece sobre o cartaz em `design/referencias/` e sobre a frase da
 - "Na estante agora" é uma fileira horizontal do mesmo tipo, com os cartões e "Ver estante completa" de antes. Não é mais uma grade fixa de quatro.
 - As duas fileiras e o cartaz, quando há mais de um e a fileira transborda, andam sozinhas cerca de 5 segundos, pausam, têm setas e pontos, encaixam no arrastar e respeitam menos movimento. Com um só item, sem setas e sem avanço sozinho.
 - Rótulo do cartaz em `--laranja-tinta` sobre `--creme`. Fita com texto branco a 24 px sobre `--laranja`. Ponto ativo no painel em `--dourado`. O laranja vivo não serve de texto pequeno sobre creme nem de ponto sobre o painel.
+
+## Emenda 2026-11-22 — refino do carrossel
+
+Esta emenda prevalece sobre as frases da emenda "destaque e carrossel na home" que pediam uma fatia do cartão seguinte, setas Anterior e Próximo, e o botão Pausar movimentação. O resto daquela emenda continua: o cartaz mora no painel Cães que estamos ajudando, só entra cão publicado para adoção, a fita é Procura um lar, o segundo botão abre /adocao, e a etiqueta Disponível para adoção fica na fileira. PNG da Opção A, figma-fonte/ e as imagens op3 não mudam. Não há quadro novo do Figma; este texto é a referência do refino.
+
+- O cartaz visível tem a mesma esquerda, a mesma direita e a mesma largura da união dos cartões de cão inteiros da página em repouso, tolerância de 1 px, em 390, 768, 1024 e 1440 px.
+- Nenhuma das três regiões (cartaz, cães ajudados, Na estante agora) mostra barra de rolagem.
+- Não há botões Anterior, Próximo nem Pausar movimentação. Desvio aceito no lugar do botão do WCAG 2.2.2: a troca sozinha para com o ponteiro em cima, com o foco dentro e durante o toque, e não existe quando a pessoa pede menos movimento.
+- As fileiras mostram só cartões inteiros. Cabe 1 abaixo de 768 px, 2 de 768 a 1199 px e 3 a partir de 1200 px. Um ponto por página, com o nome Página {n} de {total}. Sem espiada e sem fade do próximo cartão. Na última página, os cartões que sobram alargam até as duas bordas.
+- O cartaz mostra um cartaz inteiro por vez. Os pontos Mostrar {nome} só aparecem com dois ou mais cães no destaque. A troca sozinha do cartaz é cerca de 6 segundos. A das fileiras, cerca de 5 segundos.
+- Abaixo de 768 px, a frase marcada do megafone "nos chama e traz pra gente!" tem pelo menos 24 px, peso 400, cor #B8460F sobre #F8CE99. Em 768 px e acima o tamanho não diminui (24 px na faixa intermediária, 40 px a partir de 1200 px). O resto do megafone não muda.

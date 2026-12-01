@@ -79,5 +79,18 @@
       "path": "/admin/configuracoes"
     },
     { "nome": "admin-historico", "path": "/admin/historico" }
-  ]
+  ],
+  "refinoCarrossel": {
+    "viewportsPx": [390, 768, 1024, 1440],
+    "cartoesPorPagina": { "ate767": 1, "de768a1199": 2, "de1200": 3 },
+    "semBotoes": [
+      "Anterior",
+      "Próximo",
+      "Pausar movimentação",
+      "Continuar movimentação"
+    ],
+    "grito390MinPx": 24,
+    "intervaloDestaqueMs": 6000,
+    "intervaloFaixaMs": 5000
+  }
 }
