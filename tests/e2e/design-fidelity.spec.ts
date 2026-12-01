@@ -597,7 +597,7 @@ test("grito megafone mobile 390", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const grito = page.locator(".megafone-box .marca-texto.grito");
-  await expect(grito).toHaveCSS("font-size", "22px");
+  await expect(grito).toHaveCSS("font-size", "24px");
 });
 
 test("grito megafone desktop 1440", async ({ page }) => {
