@@ -82,13 +82,12 @@
   ],
   "refinoCarrossel": {
     "viewportsPx": [390, 768, 1024, 1440],
-    "cartoesPorPagina": { "ate767": 1, "de768a1199": 2, "de1200": 3 },
-    "semBotoes": [
-      "Anterior",
-      "Próximo",
-      "Pausar movimentação",
-      "Continuar movimentação"
-    ],
+    "cartoesCaes": { "ate767": 1, "de768a1199": 2, "de1200": 3 },
+    "cartoesEstante": { "ate767": 1, "de768a1023": 2, "de1024": 3 },
+    "passo": 1,
+    "setas": ["Anterior", "Próximo"],
+    "semBotoes": ["Pausar movimentação", "Continuar movimentação"],
+    "alvoSetaMinPx": 44,
     "grito390MinPx": 24,
     "intervaloDestaqueMs": 6000,
     "intervaloFaixaMs": 5000
