@@ -582,3 +582,175 @@ test("fastForward 5000 avança fileira mas não troca cartaz", async ({
     page.locator(".carrossel-destaque").getByRole(h3Rex.role, h3Rex),
   ).toBeVisible();
 });
+
+test("setas da estante e do cartaz não cobrem o card visível em 390", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.waitForFunction(() => {
+    const sec = document.querySelector(".carrossel-estante");
+    return sec?.getAttribute("data-carrossel-pronto") === "1";
+  });
+
+  const conflito = await page.evaluate(() => {
+    function coleta(seletorRegiao: string) {
+      const regiao = document.querySelector(seletorRegiao);
+      if (!regiao) {
+        return false;
+      }
+      const trilho = regiao.querySelector(".carrossel-trilho");
+      if (!trilho) {
+        return false;
+      }
+      const palco = trilho.parentElement ?? trilho;
+      const tr = palco.getBoundingClientRect();
+      const setas = [...regiao.querySelectorAll(".carrossel-seta")].map((el) =>
+        el.getBoundingClientRect(),
+      );
+      const alvos = [
+        ...regiao.querySelectorAll(
+          ".carrossel-item:not([data-clone='1']) .titulo-livro, .carrossel-item:not([data-clone='1']) .autor, .carrossel-item:not([data-clone='1']) .preco, .carrossel-item:not([data-clone='1']) h3, .carrossel-item:not([data-clone='1']) a.btn, .carrossel-item:not([data-clone='1']) .destaque-botoes",
+        ),
+      ]
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          const overlap =
+            Math.min(r.right, tr.right) - Math.max(r.left, tr.left);
+          if (overlap < r.width - 1) {
+            return null;
+          }
+          return r;
+        })
+        .filter((r): r is DOMRect => r !== null);
+
+      const inter = (a: DOMRect, b: DOMRect) =>
+        !(
+          a.right <= b.left ||
+          a.left >= b.right ||
+          a.bottom <= b.top ||
+          a.top >= b.bottom
+        );
+
+      for (const s of setas) {
+        for (const t of alvos) {
+          if (inter(s, t)) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+    return coleta(".carrossel-estante") || coleta(".carrossel-destaque");
+  });
+  expect(conflito).toBe(false);
+});
+
+async function assertEstanteTresInteiros(
+  page: import("@playwright/test").Page,
+): Promise<void> {
+  const ok = await page.evaluate(() => {
+    const trilho = document.querySelector(
+      ".carrossel-estante .carrossel-trilho",
+    ) as HTMLElement | null;
+    if (!trilho || trilho.getAttribute("data-fase") !== "assentado") {
+      return { ok: false, reason: "trilho" };
+    }
+    const palco = trilho.parentElement ?? trilho;
+    const tr = palco.getBoundingClientRect();
+    const cards = [
+      ...document.querySelectorAll(".carrossel-estante .livro-card"),
+    ]
+      .filter((el) => !el.closest("[data-clone='1']"))
+      .map((el) => el.getBoundingClientRect())
+      .filter((r) => {
+        if (r.width <= 0) {
+          return false;
+        }
+        const overlap = Math.min(r.right, tr.right) - Math.max(r.left, tr.left);
+        return overlap >= r.width - 1;
+      })
+      .sort((a, b) => a.left - b.left);
+    if (cards.length !== 3) {
+      return { ok: false, reason: `count=${cards.length}` };
+    }
+    const cortado = cards.some(
+      (r) => r.left < tr.left - 1 || r.right > tr.right + 1,
+    );
+    if (cortado) {
+      return { ok: false, reason: "cortado" };
+    }
+    const gapPx = 16;
+    for (let i = 0; i < cards.length - 1; i++) {
+      const espaco = cards[i + 1].left - cards[i].right;
+      if (espaco > gapPx + 2) {
+        return { ok: false, reason: "vao" };
+      }
+    }
+    return { ok: true, reason: "" };
+  });
+  expect(ok.ok, ok.reason).toBe(true);
+}
+
+test("estante com oito livros mostra três inteiros em 1024 e 1440", async ({
+  page,
+}) => {
+  const sqlInsert = `INSERT INTO livros (id, codigo, numero, titulo, autor, genero, titulo_norm, autor_norm, genero_norm, conservacao, preco_centavos, status, publicado, capa_chave, criado_em, atualizado_em) VALUES ('e2e-l6', 'CQ-0006', 6, 'O Mulato (exemplo)', 'Aluísio Azevedo (exemplo)', 'Romance', 'o mulato (exemplo)', 'aluisio azevedo (exemplo)', 'romance', 'bom', 2200, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'), ('e2e-l7', 'CQ-0007', 7, 'Memórias Póstumas (exemplo)', 'Machado (exemplo)', 'Romance', 'memorias postumas (exemplo)', 'machado (exemplo)', 'romance', 'bom', 1800, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'), ('e2e-l8', 'CQ-0008', 8, 'Cinco Minutos (exemplo)', 'Alencar (exemplo)', 'Conto', 'cinco minutos (exemplo)', 'alencar (exemplo)', 'conto', 'bom', 900, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'), ('e2e-l9', 'CQ-0009', 9, 'Dom Quixote extra (exemplo)', 'Cervantes (exemplo)', 'Aventura', 'dom quixote extra (exemplo)', 'cervantes (exemplo)', 'aventura', 'bom', 3000, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z');`;
+  try {
+    execSync(
+      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "${sqlInsert}"`,
+      { cwd: root, stdio: "pipe" },
+    );
+    execSync(
+      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "UPDATE sequencias SET valor = 9 WHERE nome = 'livro';"`,
+      { cwd: root, stdio: "pipe" },
+    );
+    for (const width of [1024, 1440] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      await page.waitForFunction(() => {
+        const sec = document.querySelector(".carrossel-estante");
+        return (
+          sec?.getAttribute("data-carrossel-pronto") === "1" &&
+          document.querySelectorAll(
+            '.carrossel-estante button[aria-label^="Mostrar a partir de "]',
+          ).length >= 8
+        );
+      });
+      await assertEstanteTresInteiros(page);
+      await page.setViewportSize({ width: width - 200, height: 900 });
+      await page.setViewportSize({ width, height: 900 });
+      await page.waitForFunction(() => {
+        const trilho = document.querySelector(
+          ".carrossel-estante .carrossel-trilho",
+        );
+        return trilho?.getAttribute("data-fase") === "assentado";
+      });
+      await assertEstanteTresInteiros(page);
+      const regiao = page.locator(".carrossel-estante");
+      const pontos = await regiao
+        .getByRole("button", { name: /^Mostrar a partir de / })
+        .count();
+      for (let i = 0; i < pontos - 1; i++) {
+        await regiao.getByRole("button", { name: "Próximo" }).click();
+        await expect
+          .poll(() =>
+            regiao.locator(".carrossel-trilho").getAttribute("data-fase"),
+          )
+          .toBe("assentado");
+      }
+      await regiao.getByRole("button", { name: "Próximo" }).click();
+      await expect
+        .poll(() =>
+          regiao.locator(".carrossel-trilho").getAttribute("data-fase"),
+        )
+        .toBe("assentado");
+      await assertEstanteTresInteiros(page);
+    }
+  } finally {
+    execSync(
+      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "DELETE FROM livros WHERE id IN ('e2e-l6','e2e-l7','e2e-l8','e2e-l9'); UPDATE sequencias SET valor = 5 WHERE nome = 'livro';"`,
+      { cwd: root, stdio: "pipe" },
+    );
+  }
+});
