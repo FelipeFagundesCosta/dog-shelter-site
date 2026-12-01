@@ -114,9 +114,10 @@ test("home seção disponíveis para adoção", async ({ page }) => {
     page.getByRole("heading", { name: "Cães que estamos ajudando", level: 2 }),
   ).toBeVisible();
   await expect(
-    page.locator(".carrossel-destaque .destaque-adocao h3", {
-      hasText: "Rex (exemplo)",
-    }),
+    page.locator(
+      ".carrossel-destaque .carrossel-item:not([data-clone='1']) .destaque-adocao h3",
+      { hasText: "Rex (exemplo)" },
+    ),
   ).toBeVisible();
   await expect(
     page.locator(".secao-painel .cao-card", { hasText: "Nina (exemplo)" }),

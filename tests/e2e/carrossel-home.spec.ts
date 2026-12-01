@@ -1,6 +1,10 @@
 import { execSync } from "node:child_process";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import {
+  primeiroNomeCaoVisivel,
+  primeiroTituloEstante,
+} from "./carrossel-helpers";
 
 const root = new URL("../..", import.meta.url).pathname.replace(/\/$/, "");
 
@@ -12,32 +16,26 @@ test.beforeAll(() => {
   );
 });
 
-const cartazTrilho = ".carrossel-destaque .carrossel-trilho";
 const h3Rex = { role: "heading" as const, name: "Rex (exemplo)", level: 3 };
 const h3Nina = { role: "heading" as const, name: "Nina (exemplo)", level: 3 };
 
 const viewports = [
-  { width: 1440, height: 900, porPagina: 3 },
-  { width: 1024, height: 900, porPagina: 2 },
-  { width: 768, height: 1024, porPagina: 2 },
-  { width: 390, height: 844, porPagina: 1 },
+  { width: 1440, height: 900, estante: 3, caes: 3 },
+  { width: 1024, height: 900, estante: 3, caes: 2 },
+  { width: 768, height: 1024, estante: 2, caes: 2 },
+  { width: 390, height: 844, estante: 1, caes: 1 },
 ] as const;
 
-async function avancarRelogioComDeslize(
+async function avancarRelogioFileira(
   page: import("@playwright/test").Page,
-  trilho: import("@playwright/test").Locator,
-  scrollAntes: number,
+  nomeAntes: string,
 ): Promise<void> {
   await page.clock.fastForward(5000);
   try {
-    await expect
-      .poll(() => trilho.evaluate((el) => el.scrollLeft))
-      .toBeGreaterThan(scrollAntes);
+    await expect.poll(() => primeiroNomeCaoVisivel(page)).not.toBe(nomeAntes);
   } catch {
     await page.clock.resume();
-    await expect
-      .poll(() => trilho.evaluate((el) => el.scrollLeft))
-      .toBeGreaterThan(scrollAntes);
+    await expect.poll(() => primeiroNomeCaoVisivel(page)).not.toBe(nomeAntes);
     if (typeof page.clock.pauseAt === "function") {
       await page.clock.pauseAt(new Date());
     }
@@ -48,97 +46,165 @@ test("layout alinhado sem barra nem controles antigos", async ({ page }) => {
   for (const vp of viewports) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.goto("/");
+    await page.waitForFunction(() => {
+      const secoes = document.querySelectorAll("[data-carrossel]");
+      return [...secoes].every(
+        (s) => s.getAttribute("data-carrossel-pronto") === "1",
+      );
+    });
+    await page.waitForFunction(() => {
+      const trilho = document.querySelector(
+        ".carrossel-caes .carrossel-trilho",
+      ) as HTMLElement | null;
+      if (!trilho) {
+        return false;
+      }
+      const t = getComputedStyle(trilho).transform;
+      if (t === "none") {
+        return false;
+      }
+      return Math.abs(new DOMMatrix(t).m41) > 1;
+    });
 
-    await expect(page.getByRole("button", { name: "Anterior" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Próximo" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Anterior" })).toHaveCount(3);
+    await expect(page.getByRole("button", { name: "Próximo" })).toHaveCount(3);
     await expect(
       page.getByRole("button", { name: "Pausar movimentação" }),
     ).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "Continuar movimentação" }),
     ).toHaveCount(0);
-    await expect(page.locator("[data-carrossel-anterior]")).toHaveCount(0);
-    await expect(page.locator("[data-carrossel-proximo]")).toHaveCount(0);
+    await expect(page.locator("[data-carrossel-anterior]")).toHaveCount(3);
+    await expect(page.locator("[data-carrossel-proximo]")).toHaveCount(3);
     await expect(page.locator("[data-carrossel-pausa]")).toHaveCount(0);
 
-    const medidas = await page.evaluate((porPag) => {
-      function cartoesInteirosNoTrilho(
-        seletorTrilho: string,
-        seletorCard: string,
-      ) {
-        const trilho = document.querySelector(seletorTrilho);
-        if (!trilho) {
-          return { visiveis: 0, union: null as DOMRect | null };
+    const medidas = await page.evaluate(
+      ({ vagasCaes, vagasEstante }) => {
+        function cartoesInteirosNoTrilho(
+          seletorTrilho: string,
+          seletorCard: string,
+          porPag: number,
+        ) {
+          const trilho = document.querySelector(seletorTrilho);
+          if (!trilho) {
+            return { visiveis: 0, union: null as DOMRect | null };
+          }
+          const palco = trilho.parentElement ?? trilho;
+          const tr = palco.getBoundingClientRect();
+          const cards = [...document.querySelectorAll(seletorCard)]
+            .filter((el) => !el.hasAttribute("data-clone"))
+            .map((el) => ({ el, r: el.getBoundingClientRect() }))
+            .filter(({ r }) => {
+              if (r.width <= 0) {
+                return false;
+              }
+              const overlap =
+                Math.min(r.right, tr.right) - Math.max(r.left, tr.left);
+              return overlap >= r.width - 1;
+            })
+            .sort((a, b) => a.r.left - b.r.left)
+            .slice(0, porPag)
+            .map(({ el }) => el);
+          if (cards.length === 0) {
+            return { visiveis: 0, union: null };
+          }
+          let left = Number.POSITIVE_INFINITY;
+          let right = Number.NEGATIVE_INFINITY;
+          for (const c of cards) {
+            const r = c.getBoundingClientRect();
+            left = Math.min(left, r.left);
+            right = Math.max(right, r.right);
+          }
+          return {
+            visiveis: Math.min(cards.length, porPag),
+            union: {
+              left,
+              right,
+              width: right - left,
+              top: 0,
+              bottom: 0,
+              height: 0,
+              x: left,
+              y: 0,
+              toJSON: () => ({}),
+            } as DOMRect,
+          };
         }
-        const tr = trilho.getBoundingClientRect();
-        const cards = [...document.querySelectorAll(seletorCard)].filter(
+
+        const caes = cartoesInteirosNoTrilho(
+          ".carrossel-caes .carrossel-trilho",
+          ".carrossel-caes .carrossel-item:not([data-clone='1'])",
+          vagasCaes,
+        );
+        const estante = cartoesInteirosNoTrilho(
+          ".carrossel-estante .carrossel-trilho",
+          ".carrossel-estante .carrossel-item:not([data-clone='1'])",
+          vagasEstante,
+        );
+        const trilhos = [...document.querySelectorAll(".carrossel-trilho")].map(
           (el) => {
-            const r = el.getBoundingClientRect();
-            return (
-              r.left >= tr.left - 1 && r.right <= tr.right + 1 && r.width > 0
-            );
+            const h = el as HTMLElement;
+            const barra = h.offsetHeight - h.clientHeight;
+            const sb = getComputedStyle(h).scrollbarWidth;
+            return { barra, sb };
           },
         );
-        if (cards.length === 0) {
-          return { visiveis: 0, union: null };
-        }
-        let left = Number.POSITIVE_INFINITY;
-        let right = Number.NEGATIVE_INFINITY;
-        for (const c of cards.slice(0, porPag)) {
-          const r = c.getBoundingClientRect();
-          left = Math.min(left, r.left);
-          right = Math.max(right, r.right);
-        }
-        return {
-          visiveis: Math.min(cards.length, porPag),
-          union: {
-            left,
-            right,
-            width: right - left,
-            top: 0,
-            bottom: 0,
-            height: 0,
-            x: left,
-            y: 0,
-            toJSON: () => ({}),
-          } as DOMRect,
-        };
-      }
+        return { caes, estante, trilhos };
+      },
+      { vagasCaes: vp.caes, vagasEstante: vp.estante },
+    );
 
-      const caes = cartoesInteirosNoTrilho(
-        ".carrossel-caes .carrossel-trilho",
-        ".carrossel-caes .cao-card",
-      );
-      const estante = cartoesInteirosNoTrilho(
-        ".carrossel-estante .carrossel-trilho",
-        ".carrossel-estante .livro-card",
-      );
-      const cartaz = document
-        .querySelector(".carrossel-destaque .destaque-adocao")
-        ?.getBoundingClientRect();
-      const trilhos = [...document.querySelectorAll(".carrossel-trilho")].map(
-        (el) => {
-          const h = el as HTMLElement;
-          const barra = h.offsetHeight - h.clientHeight;
-          const sb = getComputedStyle(h).scrollbarWidth;
-          return { barra, sb };
-        },
-      );
-      return { caes, estante, cartaz, trilhos };
-    }, vp.porPagina);
-
-    expect(medidas.caes.visiveis).toBe(vp.porPagina);
-    expect(medidas.estante.visiveis).toBe(vp.porPagina);
+    expect(medidas.caes.visiveis).toBe(vp.caes);
+    expect(medidas.estante.visiveis).toBe(vp.estante);
     for (const t of medidas.trilhos) {
       expect(t.barra).toBeLessThanOrEqual(1);
       expect(t.sb).toBe("none");
     }
-    if (medidas.cartaz && medidas.caes.union) {
-      const u = medidas.caes.union;
-      const c = medidas.cartaz;
-      expect(Math.abs(c.left - u.left)).toBeLessThanOrEqual(1);
-      expect(Math.abs(c.right - u.right)).toBeLessThanOrEqual(1);
-      expect(Math.abs(c.width - u.width)).toBeLessThanOrEqual(1);
+    const trilhosAlinh = await page.evaluate(() => {
+      function retanguloVisivelNoTrilho(
+        trilhoSel: string,
+        cardSel: string,
+      ): DOMRect | null {
+        const trilho = document.querySelector(trilhoSel);
+        if (!trilho) {
+          return null;
+        }
+        const tr = trilho.getBoundingClientRect();
+        const visivel = [...document.querySelectorAll(cardSel)]
+          .filter((el) => !el.closest('[data-clone="1"]'))
+          .map((el) => el.getBoundingClientRect())
+          .filter((r) => {
+            if (r.width <= 0) {
+              return false;
+            }
+            const overlap =
+              Math.min(r.right, tr.right) - Math.max(r.left, tr.left);
+            return overlap >= r.width - 1;
+          })
+          .sort((a, b) => a.left - b.left)[0];
+        return visivel ?? null;
+      }
+      const caesT = document
+        .querySelector(".carrossel-caes .carrossel-trilho")
+        ?.getBoundingClientRect();
+      const destT = document
+        .querySelector(".carrossel-destaque .carrossel-trilho")
+        ?.getBoundingClientRect();
+      const cartaz = retanguloVisivelNoTrilho(
+        ".carrossel-destaque .carrossel-trilho",
+        ".carrossel-destaque .destaque-adocao",
+      );
+      return { caesT, destT, cartaz };
+    });
+    if (trilhosAlinh.caesT && trilhosAlinh.destT && trilhosAlinh.cartaz) {
+      const c = trilhosAlinh.cartaz;
+      const caesT = trilhosAlinh.caesT;
+      const destT = trilhosAlinh.destT;
+      expect(Math.abs(c.left - caesT.left)).toBeLessThanOrEqual(1);
+      expect(Math.abs(c.right - caesT.right)).toBeLessThanOrEqual(1);
+      expect(Math.abs(c.width - caesT.width)).toBeLessThanOrEqual(1);
+      expect(Math.abs(destT.left - caesT.left)).toBeLessThanOrEqual(1);
+      expect(Math.abs(destT.width - caesT.width)).toBeLessThanOrEqual(1);
     }
   }
 });
@@ -175,21 +241,19 @@ test("cartaz avança com relógio", async ({ page }) => {
   await page.goto("/");
   const destaque = page.locator(".carrossel-destaque");
   await expect(destaque.getByRole(h3Rex.role, h3Rex)).toBeVisible();
-  const scrollAntes = await page
-    .locator(cartazTrilho)
-    .evaluate((el) => el.scrollLeft);
-  expect(scrollAntes).toBe(0);
-  const trilho = page.locator(cartazTrilho);
   await page.clock.fastForward(6000);
   try {
     await expect
-      .poll(() => trilho.evaluate((el) => el.scrollLeft))
-      .toBeGreaterThan(scrollAntes);
+      .poll(() =>
+        destaque
+          .getByRole(h3Nina.role, h3Nina)
+          .isVisible()
+          .catch(() => false),
+      )
+      .toBe(true);
   } catch {
     await page.clock.resume();
-    await expect
-      .poll(() => trilho.evaluate((el) => el.scrollLeft))
-      .toBeGreaterThan(scrollAntes);
+    await expect(destaque.getByRole(h3Nina.role, h3Nina)).toBeVisible();
     if (typeof page.clock.pauseAt === "function") {
       await page.clock.pauseAt(new Date());
     }
@@ -214,10 +278,7 @@ test("reduced motion não troca o cartaz", async ({ page }) => {
   await page.clock.fastForward(6000);
   const destaque = page.locator(".carrossel-destaque");
   await expect(destaque.getByRole(h3Rex.role, h3Rex)).toBeVisible();
-  const scroll = await destaque
-    .locator(".carrossel-trilho")
-    .evaluate((el) => el.scrollLeft);
-  expect(scroll).toBe(0);
+  await expect(destaque.getByRole(h3Rex.role, h3Rex)).toBeVisible();
 });
 
 test("axe home sem violações graves", async ({ page }) => {
@@ -233,14 +294,20 @@ test("fileira de cães em ordem e etiquetas", async ({ page }) => {
   await page.goto("/");
   const regiao = page.locator("section.carrossel-caes");
   await expect(regiao).toHaveAttribute("aria-roledescription", "carousel");
-  const cards = regiao.locator(".cao-card");
+  const cards = regiao.locator(".carrossel-item:not([data-clone]) .cao-card");
   await expect(cards.nth(0)).toContainText("Rex (exemplo)");
   await expect(cards.nth(1)).toContainText("Nina (exemplo)");
   await expect(cards.nth(2)).toContainText("Thor (exemplo)");
   await expect(cards.nth(3)).toContainText("Luna (exemplo)");
-  const rex = cards.filter({ hasText: "Rex (exemplo)" });
-  const nina = cards.filter({ hasText: "Nina (exemplo)" });
-  const thor = cards.filter({ hasText: "Thor (exemplo)" });
+  const rex = regiao
+    .locator(".carrossel-item:not([data-clone]) .cao-card")
+    .filter({ hasText: "Rex (exemplo)" });
+  const nina = regiao
+    .locator(".carrossel-item:not([data-clone]) .cao-card")
+    .filter({ hasText: "Nina (exemplo)" });
+  const thor = regiao
+    .locator(".carrossel-item:not([data-clone]) .cao-card")
+    .filter({ hasText: "Thor (exemplo)" });
   await expect(rex.getByText("Disponível para adoção")).toBeVisible();
   await expect(nina.getByText("Disponível para adoção")).toBeVisible();
   await expect(thor.getByText("Disponível para adoção")).toHaveCount(0);
@@ -249,14 +316,14 @@ test("fileira de cães em ordem e etiquetas", async ({ page }) => {
 test("pausar segura a fileira de cães", async ({ page }) => {
   await page.clock.install();
   await page.goto("/");
-  const trilho = page.locator(".carrossel-caes .carrossel-trilho");
-  const antes = await trilho.evaluate((el) => el.scrollLeft);
+  const nomeAntes = await primeiroNomeCaoVisivel(page);
+  expect(nomeAntes).toBeTruthy();
   await page.locator(".carrossel-caes").hover();
   await page.clock.fastForward(5000);
-  const meio = await trilho.evaluate((el) => el.scrollLeft);
-  expect(meio).toBe(antes);
+  const meio = await primeiroNomeCaoVisivel(page);
+  expect(meio).toBe(nomeAntes);
   await page.mouse.move(8, 8);
-  await avancarRelogioComDeslize(page, trilho, antes);
+  await avancarRelogioFileira(page, nomeAntes!);
 });
 
 test("Tab sai da fileira de cães em no máximo 20 passos", async ({ page }) => {
@@ -291,7 +358,10 @@ test("só c1 publicado esconde pontos na fileira", async ({ page }) => {
       page.locator(".carrossel-caes [data-carrossel-proximo]"),
     ).toHaveCount(0);
     await expect(
-      page.locator('.carrossel-caes button[aria-label^="Página"]'),
+      page.locator(".carrossel-caes [data-carrossel-anterior]"),
+    ).toHaveCount(0);
+    await expect(
+      page.locator('.carrossel-caes button[aria-label^="Mostrar"]'),
     ).toHaveCount(0);
   } finally {
     execSync(
@@ -306,14 +376,15 @@ test("estante com link e avanço", async ({ page }) => {
   await page.goto("/");
   const ver = page.getByRole("link", { name: "Ver estante completa" });
   await expect(ver).toHaveAttribute("href", "/catalogo");
-  const trilho = page.locator(".carrossel-estante .carrossel-trilho");
-  const antes = await trilho.evaluate((el) => el.scrollLeft);
-  const nomeAntes = await page
-    .locator(".carrossel-destaque")
-    .getByRole(h3Rex.role, h3Rex)
-    .isVisible();
-  expect(nomeAntes).toBe(true);
-  await avancarRelogioComDeslize(page, trilho, antes);
+  const tituloAntes = await primeiroTituloEstante(page);
+  expect(tituloAntes).toBeTruthy();
+  await page.clock.fastForward(5000);
+  try {
+    await expect.poll(() => primeiroTituloEstante(page)).not.toBe(tituloAntes);
+  } catch {
+    await page.clock.resume();
+    await expect.poll(() => primeiroTituloEstante(page)).not.toBe(tituloAntes);
+  }
   await expect(
     page.locator(".carrossel-destaque").getByRole(h3Rex.role, h3Rex),
   ).toBeVisible();
@@ -325,53 +396,38 @@ test("pausa por foco segura a fileira", async ({ page }) => {
   const regiao = page.locator("section.carrossel-caes");
   const trilho = regiao.locator(".carrossel-trilho");
   await trilho.focus();
-  const scrollPausa = await trilho.evaluate((el) => el.scrollLeft);
+  const nomePausa = await primeiroNomeCaoVisivel(page);
   await page.clock.fastForward(5000);
-  const scrollDepois = await trilho.evaluate((el) => el.scrollLeft);
-  expect(scrollDepois).toBe(scrollPausa);
+  const nomeDepois = await primeiroNomeCaoVisivel(page);
+  expect(nomeDepois).toBe(nomePausa);
   await page.locator("body").click({ position: { x: 8, y: 8 } });
-  await avancarRelogioComDeslize(page, trilho, scrollPausa);
+  await avancarRelogioFileira(page, nomePausa!);
 });
 
 test("avanço automático desliza no cartaz e na fileira", async ({ page }) => {
+  await page.clock.install();
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-
-  const amostrasFileira: number[] = [];
-  const inicioFileira = Date.now();
-  while (Date.now() - inicioFileira < 5500) {
-    amostrasFileira.push(
-      await page
-        .locator(".carrossel-caes .carrossel-trilho")
-        .evaluate((el) => el.scrollLeft),
-    );
-    await page.waitForTimeout(100);
+  const nomeAntes = await primeiroNomeCaoVisivel(page);
+  await page.clock.fastForward(5000);
+  try {
+    await expect.poll(() => primeiroNomeCaoVisivel(page)).not.toBe(nomeAntes);
+  } catch {
+    await page.clock.resume();
+    await expect.poll(() => primeiroNomeCaoVisivel(page)).not.toBe(nomeAntes);
   }
-  const alvoFileira = await page
-    .locator(".carrossel-caes .carrossel-folha")
-    .nth(1)
-    .evaluate((el) => (el as HTMLElement).offsetLeft);
-  expect(
-    amostrasFileira.filter((v) => v > 0 && v < alvoFileira).length,
-  ).toBeGreaterThan(0);
-
-  const amostrasCartaz: number[] = [];
-  const inicioCartaz = Date.now();
-  while (Date.now() - inicioCartaz < 6500) {
-    amostrasCartaz.push(
-      await page.locator(cartazTrilho).evaluate((el) => el.scrollLeft),
-    );
-    await page.waitForTimeout(100);
+  await page.clock.fastForward(1000);
+  await page.clock.fastForward(6000);
+  try {
+    await expect(
+      page.locator(".carrossel-destaque").getByRole(h3Nina.role, h3Nina),
+    ).toBeVisible();
+  } catch {
+    await page.clock.resume();
+    await expect(
+      page.locator(".carrossel-destaque").getByRole(h3Nina.role, h3Nina),
+    ).toBeVisible();
   }
-  const alvoCartaz = await page
-    .locator(cartazTrilho)
-    .evaluate((el) => el.clientWidth);
-  expect(
-    amostrasCartaz.filter((v) => v > 0 && v < alvoCartaz).length,
-  ).toBeGreaterThan(0);
-  await expect(
-    page.locator(".carrossel-destaque").getByRole(h3Nina.role, h3Nina),
-  ).toBeVisible();
 });
 
 test("fallback sem JavaScript na fileira de cães", async ({ browser }) => {
@@ -383,11 +439,7 @@ test("fallback sem JavaScript na fileira de cães", async ({ browser }) => {
   const overflow = await trilho.evaluate(
     (el) => getComputedStyle(el).overflowX,
   );
-  expect(["auto", "scroll"]).toContain(overflow);
-  const snap = await trilho.evaluate(
-    (el) => getComputedStyle(el).scrollSnapType,
-  );
-  expect(snap).toContain("x");
+  expect(overflow).toBe("hidden");
   const sb = await trilho.evaluate((el) => getComputedStyle(el).scrollbarWidth);
   expect(sb).toBe("none");
   await expect(
@@ -412,6 +464,11 @@ test("fallback sem JavaScript na fileira de cães", async ({ browser }) => {
     );
   });
   expect(cortado).toBe(false);
+  const larguraPagina = await page.evaluate(() => ({
+    sw: document.documentElement.scrollWidth,
+    cw: document.documentElement.clientWidth,
+  }));
+  expect(larguraPagina.sw).toBeLessThanOrEqual(larguraPagina.cw + 1);
   await context.close();
 });
 
@@ -420,62 +477,75 @@ test("estante página 2 em 1440 encosta nas bordas", async ({ page }) => {
   await page.goto("/");
   const regiao = page.locator(".carrossel-estante");
   await expect(
-    regiao.getByRole("button", { name: "Página 1 de 2" }),
-  ).toBeVisible();
-  await expect(
-    regiao.getByRole("button", { name: "Página 2 de 2" }),
-  ).toBeVisible();
-  const alvoFolha = await page
-    .locator(".carrossel-estante .carrossel-trilho")
-    .evaluate((el) => el.clientWidth);
-  await regiao.getByRole("button", { name: "Página 2 de 2" }).click();
-  await expect
-    .poll(async () => {
-      const scroll = await page
-        .locator(".carrossel-estante .carrossel-trilho")
-        .evaluate((el) => el.scrollLeft);
-      return Math.abs(scroll - alvoFolha);
-    })
-    .toBeLessThanOrEqual(2);
+    regiao.getByRole("button", { name: /^Mostrar a partir de / }),
+  ).toHaveCount(4);
+  const proximo = regiao.getByRole("button", { name: "Próximo" });
+  for (let i = 0; i < 3; i++) {
+    await proximo.click();
+    await expect
+      .poll(() => regiao.locator(".carrossel-trilho").getAttribute("data-fase"))
+      .toBe("assentado");
+  }
+  await expect.poll(() => primeiroTituloEstante(page)).toBe("Dom Casmurro");
+
   const dados = await page.evaluate(() => {
     const trilho = document.querySelector(
       ".carrossel-estante .carrossel-trilho",
     ) as HTMLElement;
-    const tr = trilho.getBoundingClientRect();
-    const folha2 = document.querySelector(
-      ".carrossel-estante .carrossel-folha:nth-child(2)",
-    );
-    const card = folha2?.querySelector(".livro-card") as HTMLElement | null;
-    const scrollOk = Math.abs(trilho.scrollLeft - trilho.clientWidth) <= 2;
-    let encosta = false;
-    if (card) {
-      const r = card.getBoundingClientRect();
-      encosta =
-        Math.abs(r.left - tr.left) <= 1 && Math.abs(r.right - tr.right) <= 1;
+    const palco = trilho.parentElement ?? trilho;
+    const tr = palco.getBoundingClientRect();
+    const cards = [
+      ...document.querySelectorAll(".carrossel-estante .livro-card"),
+    ]
+      .map((c) => c.getBoundingClientRect())
+      .filter((r) => {
+        if (r.width <= 0) {
+          return false;
+        }
+        const overlap = Math.min(r.right, tr.right) - Math.max(r.left, tr.left);
+        return overlap >= r.width - 1;
+      })
+      .sort((a, b) => a.left - b.left)
+      .slice(0, 3);
+    if (cards.length < 3) {
+      return { count: cards.length, encosta: false };
     }
-    return { scrollOk, encosta };
+    const unionLeft = cards[0].left;
+    const unionRight = cards[2].right;
+    return {
+      count: cards.length,
+      encosta:
+        Math.abs(unionLeft - tr.left) <= 1 &&
+        Math.abs(unionRight - tr.right) <= 1,
+    };
   });
-  expect(dados.scrollOk, "scroll na página 2").toBe(true);
-  expect(dados.encosta, "livro encosta nas bordas").toBe(true);
+  expect(dados.count).toBe(3);
+  expect(dados.encosta).toBe(true);
 });
 
 test("seta direita na fileira de cães avança uma página", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const trilho = page.locator(".carrossel-caes .carrossel-trilho");
-  const antes = await trilho.evaluate((el) => el.scrollLeft);
+  const antes = await primeiroNomeCaoVisivel(page);
+  expect(antes).toBe("Rex (exemplo)");
   await trilho.focus();
   await page.keyboard.press("ArrowRight");
-  const alvo = await trilho.evaluate((el) => el.clientWidth);
-  await expect
-    .poll(() => trilho.evaluate((el) => el.scrollLeft))
-    .toBeGreaterThan(antes);
-  await expect
-    .poll(async () => {
-      const scroll = await trilho.evaluate((el) => el.scrollLeft);
-      return Math.abs(scroll - alvo);
-    })
-    .toBeLessThanOrEqual(2);
+  await expect.poll(() => trilho.getAttribute("data-fase")).toBe("assentado");
+  await expect.poll(() => primeiroNomeCaoVisivel(page)).toBe("Nina (exemplo)");
+  const visiveis = await page.evaluate(() => {
+    const trilho = document.querySelector(
+      ".carrossel-caes .carrossel-trilho",
+    ) as HTMLElement;
+    const tr = (trilho.parentElement ?? trilho).getBoundingClientRect();
+    return [...document.querySelectorAll(".carrossel-caes .cao-card")].filter(
+      (el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.left >= tr.left - 1 && r.right <= tr.right + 1;
+      },
+    ).length;
+  });
+  expect(visiveis).toBe(3);
 });
 
 test("cartaz único adotável sem pontos Mostrar", async ({ page }) => {
@@ -490,6 +560,9 @@ test("cartaz único adotável sem pontos Mostrar", async ({ page }) => {
     await expect(
       page.locator('.carrossel-destaque button[aria-label^="Mostrar"]'),
     ).toHaveCount(0);
+    await expect(
+      page.locator(".carrossel-destaque [data-carrossel-proximo]"),
+    ).toHaveCount(0);
   } finally {
     execSync(
       `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "UPDATE caes SET disponivel_para_adocao = 1 WHERE id IN ('c1', 'c3')"`,
@@ -503,9 +576,8 @@ test("fastForward 5000 avança fileira mas não troca cartaz", async ({
 }) => {
   await page.clock.install();
   await page.goto("/");
-  const trilho = page.locator(".carrossel-caes .carrossel-trilho");
-  const antes = await trilho.evaluate((el) => el.scrollLeft);
-  await avancarRelogioComDeslize(page, trilho, antes);
+  const antes = await primeiroNomeCaoVisivel(page);
+  await avancarRelogioFileira(page, antes!);
   await expect(
     page.locator(".carrossel-destaque").getByRole(h3Rex.role, h3Rex),
   ).toBeVisible();
