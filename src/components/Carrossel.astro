@@ -1,5 +1,8 @@
 ---
-import Icone from "./Icone.astro";
+import {
+  INTERVALO_DESTAQUE_MS,
+  INTERVALO_FAIXA_MS,
+} from "../lib/carrossel";
 
 interface Props {
   rotulo: string;
@@ -10,42 +13,40 @@ interface Props {
 
 const { rotulo, rotulos, modo, class: className } = Astro.props;
 const modoClasse = modo === "pagina" ? "carrossel-pagina" : "carrossel-faixa";
+const intervalo =
+  modo === "pagina" ? INTERVALO_DESTAQUE_MS : INTERVALO_FAIXA_MS;
 ---
 
 <section
   class:list={["carrossel", modoClasse, className]}
   data-carrossel
   data-modo={modo}
+  data-intervalo={intervalo}
   aria-roledescription="carousel"
   aria-label={rotulo}
 >
-  <div class="carrossel-barra">
-    <button type="button" class="carrossel-anterior" data-carrossel-anterior hidden>
-      <Icone nome="arrow" tamanho={20} cor="currentColor" />
-      Anterior
-    </button>
-    <button type="button" class="carrossel-proximo" data-carrossel-proximo hidden>
-      Próximo
-      <Icone nome="arrow" tamanho={20} cor="currentColor" />
-    </button>
-    <button type="button" data-carrossel-pausa hidden>Pausar movimentação</button>
-  </div>
   <div class="carrossel-trilho" data-carrossel-trilho tabindex="0">
     <slot />
   </div>
-  <div class="carrossel-pontos" role="group" aria-label="Posição na lista">
+  <div
+    class="carrossel-pontos"
+    data-carrossel-pontos
+    role="group"
+    aria-label="Páginas"
+  >
     {
-      rotulos.map((r, i) => (
-        <button
-          type="button"
-          class="carrossel-ponto"
-          data-carrossel-ponto={i}
-          hidden
-          aria-label={`Mostrar ${r}`}
-        >
-          <span class="carrossel-ponto-disco" aria-hidden="true" />
-        </button>
-      ))
+      modo === "pagina" &&
+        rotulos.length >= 2 &&
+        rotulos.map((r, i) => (
+          <button
+            type="button"
+            class="carrossel-ponto"
+            data-carrossel-ponto={i}
+            aria-label={`Mostrar ${r}`}
+          >
+            <span class="carrossel-ponto-disco" aria-hidden="true" />
+          </button>
+        ))
     }
   </div>
 </section>
