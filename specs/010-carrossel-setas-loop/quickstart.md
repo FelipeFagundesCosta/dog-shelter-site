@@ -14,7 +14,7 @@ Roteiro para provar a feature depois da implementação. Não substitui as contr
 npm run test -- tests/unit/carrossel.test.ts
 ```
 
-Esperado: `vagasEstante(1024) === 3`, `vagasCaes(1024) === 2`, `arcoCurto(0, 2, 4) === 2`, `deslocamentoRepouso(3, 3, 100) === -600`. Os testes de ordem dos cães, trecho, rótulo, 5000/6000 ms e `deveAutomatizar` continuam verdes.
+Esperado: `vagasEstante(1024) === 3`, `vagasCaes(1024) === 2`, `arcoCurto(0, 2, 4) === 2`, `deslocamentoRepouso(3, 3, 100) === -600`. Os testes de ordem dos cães, trecho, rótulo, 7500/9000 ms e `deveAutomatizar` continuam verdes.
 
 ## E2E
 
@@ -32,7 +32,7 @@ O `webServer` do Playwright sobe `wrangler dev` na 4321. Com o seed de e2e:
 6. Cartaz: Próximo leva de Rex a Nina e o seguinte volta a Rex para a frente.
 7. `reducedMotion: "reduce"` troca na hora e não arma a troca sozinha.
 8. Clone com `inert` e `aria-hidden="true"`, sem `id`, fora do Tab.
-9. Sem Pausar movimentação. Hover e foco seguram 5000 ms. Sem JavaScript, `overflow-x: hidden`, um cão inteiro em 390, sem seta.
+9. Sem Pausar movimentação. Hover e foco seguram 7500 ms. Sem JavaScript, `overflow-x: hidden`, um cão inteiro em 390, sem seta.
 10. Um só adotável: o cartaz não tem seta nem ponto.
 
 ## Portões

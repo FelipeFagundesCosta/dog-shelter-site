@@ -9,7 +9,7 @@ Não há tabela, coluna nem seed novo. O estado mora no DOM da home, por região
 | `data-carrossel` | `Carrossel.astro` | Uma por região |
 | `data-modo` | `pagina` no cartaz, `faixa` nas fileiras | Cartaz é sempre 1 vaga |
 | `data-vagas` | `um` \| `estante` \| `caes` | Escolhe a função de vagas |
-| `data-intervalo` | 6000 no cartaz, 5000 nas fileiras | Já existe |
+| `data-intervalo` | 9000 no cartaz, 7500 nas fileiras | CQ-015 (+50%) |
 | `aria-label` | prop `rotulo` | "Destaque para adoção", "Cães ajudados", "Livros na estante" |
 | Itens reais | filhos `[data-carrossel-item]` sem `data-clone` | Ordem do servidor, não reordenar |
 

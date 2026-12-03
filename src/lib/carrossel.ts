@@ -1,5 +1,5 @@
-export const INTERVALO_FAIXA_MS = 5000;
-export const INTERVALO_DESTAQUE_MS = 6000;
+export const INTERVALO_FAIXA_MS = 7500;
+export const INTERVALO_DESTAQUE_MS = 9000;
 export const INTERVALO_MS = INTERVALO_FAIXA_MS;
 
 export function porPagina(largura: number): number {

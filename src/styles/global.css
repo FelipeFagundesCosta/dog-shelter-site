@@ -2704,6 +2704,8 @@ details.filtros summary::-webkit-details-marker {
   position: relative;
   min-width: 0;
   overflow: hidden;
+  /* Folga para borda 1,5px não ser cortada no clip do palco */
+  padding-inline: 3px;
   container-type: inline-size;
   scrollbar-width: none;
   -ms-overflow-style: none;

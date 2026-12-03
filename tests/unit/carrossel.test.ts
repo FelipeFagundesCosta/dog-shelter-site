@@ -113,20 +113,20 @@ describe("deveAutomatizar", () => {
 });
 
 describe("INTERVALO_MS", () => {
-  it("é 5000", () => {
-    expect(INTERVALO_MS).toBe(5000);
+  it("é 7500", () => {
+    expect(INTERVALO_MS).toBe(7500);
   });
 });
 
 describe("INTERVALO_DESTAQUE_MS", () => {
-  it("é 6000", () => {
-    expect(INTERVALO_DESTAQUE_MS).toBe(6000);
+  it("é 9000", () => {
+    expect(INTERVALO_DESTAQUE_MS).toBe(9000);
   });
 });
 
 describe("INTERVALO_FAIXA_MS", () => {
-  it("é 5000", () => {
-    expect(INTERVALO_FAIXA_MS).toBe(5000);
+  it("é 7500", () => {
+    expect(INTERVALO_FAIXA_MS).toBe(7500);
   });
 });
 

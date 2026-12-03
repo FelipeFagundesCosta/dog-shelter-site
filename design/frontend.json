@@ -90,7 +90,7 @@
     "alvoSetaMinPx": 44,
     "setasMobileAbaixo768": true,
     "grito390MinPx": 24,
-    "intervaloDestaqueMs": 6000,
-    "intervaloFaixaMs": 5000
+    "intervaloDestaqueMs": 9000,
+    "intervaloFaixaMs": 7500
   }
 }

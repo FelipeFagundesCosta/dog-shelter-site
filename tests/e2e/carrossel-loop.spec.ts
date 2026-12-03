@@ -1,5 +1,6 @@
 import { execSync } from "node:child_process";
 import { test, expect } from "@playwright/test";
+import { INTERVALO_FAIXA_MS } from "../../src/lib/carrossel";
 import { contarInteiros, primeiroTituloEstante } from "./carrossel-helpers";
 
 const root = new URL("../..", import.meta.url).pathname.replace(/\/$/, "");
@@ -297,6 +298,6 @@ test("hover na estante segura timer", async ({ page }) => {
   await page.goto("/");
   const antes = await primeiroTituloEstante(page);
   await page.locator(".carrossel-estante").hover();
-  await page.clock.fastForward(5000);
+  await page.clock.fastForward(INTERVALO_FAIXA_MS);
   expect(await primeiroTituloEstante(page)).toBe(antes);
 });

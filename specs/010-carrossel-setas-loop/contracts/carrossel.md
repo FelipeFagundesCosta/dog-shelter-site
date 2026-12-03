@@ -4,7 +4,7 @@ Arquivos: `src/lib/carrossel.ts`, `src/scripts/carrossel.ts`, `src/components/Ca
 
 ## Funções puras (`src/lib/carrossel.ts`)
 
-Manter `INTERVALO_FAIXA_MS` (5000), `INTERVALO_DESTAQUE_MS` (6000), `INTERVALO_MS`, `ordenarCaesHome`, `trechoHistoria`, `rotuloVerAdocao`, `deveAutomatizar`, `porPagina` (passa a ser a vaga dos cães; os limiares 768 e 1200 não mudam).
+Manter `INTERVALO_FAIXA_MS` (7500), `INTERVALO_DESTAQUE_MS` (9000), `INTERVALO_MS`, `ordenarCaesHome`, `trechoHistoria`, `rotuloVerAdocao`, `deveAutomatizar`, `porPagina` (passa a ser a vaga dos cães; os limiares 768 e 1200 não mudam).
 
 Substituir o uso de `paginas` e `indicePagina`. Se nada mais importar, apagar as duas e os testes delas.
 

@@ -32,7 +32,7 @@ Com 4 livros e 3 vagas, a posição em que o primeiro visível é Dom Casmurro a
 | `estante página 2 em 1440 encosta nas bordas` | Não procura "Página 1 de 2". Há 4 pontos "Mostrar a partir de …". Três livros inteiros encostam nas duas bordas do trilho, também depois de três Próximo (janela que começa no último). |
 | `seta direita na fileira de cães avança uma página` | Com o trilho focado, ArrowRight muda só o primeiro cão (Rex → Nina em 1440) e continuam 3 cartões inteiros. Não compara `scrollLeft` com `clientWidth`. |
 | `fallback sem JavaScript na fileira de cães` | `overflow-x` é `hidden`. Não exige `scroll-snap`. Sem `[data-carrossel-proximo]`. Sem card cortado. O link Quero conhecer Rex continua visível. `scrollWidth` da página ≤ `clientWidth + 1`. |
-| `avancarRelogioComDeslize` e `avanço automático desliza` | O relógio continua instalado antes do `goto`. O efeito observado é o primeiro item visível, não `scrollLeft`. 5000 ms andam a fileira; 6000 ms trocam o cartaz. |
+| `avancarRelogioComDeslize` e `avanço automático desliza` | O relógio continua instalado antes do `goto`. O efeito observado é o primeiro item visível, não `scrollLeft`. 7500 ms andam a fileira; 9000 ms trocam o cartaz. |
 | `só c1 publicado esconde pontos na fileira` | Também sem Anterior/Próximo nessa fileira. A estante, se ainda girar, conserva as suas. |
 | `cartaz único adotável sem pontos Mostrar` | Também sem setas no `.carrossel-destaque`. A fileira de cães published que sobrar segue a regra dela. |
 
@@ -48,7 +48,7 @@ Cobre o que o layout não cobre:
 4. Arrastar horizontal ≥ 40 px na estante anda um livro. Arrastar de 8 px não anda e o link do livro continua clicável.
 5. `emulateMedia({ reducedMotion: "reduce" })`: Próximo troca o título sem classe `carrossel-animando` e sem amostras em sentido contrário; não há troca sozinha após `fastForward`.
 6. `[data-clone="1"]` tem `aria-hidden="true"` e `inert`, não contém `id`, e um Tab a partir do trilho nunca foca descendente de clone.
-7. Hover na estante segura `fastForward(5000)`. Foco dentro também. Não existe Pausar movimentação.
+7. Hover na estante segura `fastForward(7500)`. Foco dentro também. Não existe Pausar movimentação.
 
 Pode usar `page.clock`. A amostra do clique não deve depender de o relógio estar instalado antes do gesto.
 

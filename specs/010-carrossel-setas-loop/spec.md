@@ -147,7 +147,7 @@ Quando o último item dá lugar ao primeiro, a fileira desliza para a frente, co
 ## Assumptions
 
 - A base de código é a branch `009-carrossel-refino` no commit `cf62603`, não a `main`. A CQ-012 está aprovada e só existe nesse commit local. A constituição pede branch a partir da `main`; esta tarefa manda partir da base aprovada, e essa ordem prevalece.
-- "Cerca de 6 segundos" e "cerca de 5 segundos" continuam 6000 ms e 5000 ms, como na CQ-012.
+- Autoplay da faixa ~7,5 s (7500 ms) e do cartaz ~9 s (9000 ms), CQ-015 (+50% sobre CQ-012).
 - O gesto curto que conta como passo começa em 40 px na horizontal. Abaixo disso o clique no link do cartão segue válido.
 - A sombra da seta é sólida e sem desfoque, coerente com o pôster (a design-spec proíbe sombra difusa, não o deslocamento chapado).
 - O limite de oito livros na home (`publicado` e `disponivel`) não muda. "Hoje 8" no enunciado é esse limite, não a quantidade do seed de teste.
