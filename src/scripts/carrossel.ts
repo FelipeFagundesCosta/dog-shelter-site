@@ -252,8 +252,35 @@ function initCarrossel(secao: HTMLElement): void {
     }
   }
 
+  function itensNoTrilho(): HTMLElement[] {
+    return [
+      ...trilho.querySelectorAll<HTMLElement>(":scope > [data-carrossel-item]"),
+    ];
+  }
+
+  function offsetRepousoIndice(idx: number): number {
+    const todos = itensNoTrilho();
+    const el = todos[vagas + idx];
+    if (el) {
+      return -el.offsetLeft;
+    }
+    return deslocamentoRepouso(idx, vagas, passo);
+  }
+
+  function alinharItemAoPalco(idx: number): number {
+    const todos = itensNoTrilho();
+    const alvo = todos[vagas + idx];
+    if (!alvo) {
+      return offsetRepousoIndice(idx);
+    }
+    const palL = palcoEl.getBoundingClientRect().left;
+    const itemL = alvo.getBoundingClientRect().left;
+    const cur = new DOMMatrix(getComputedStyle(trilho).transform).m41;
+    return cur + (palL - itemL);
+  }
+
   function escreverRepouso(idx: number, animar: boolean): void {
-    const px = deslocamentoRepouso(idx, vagas, passo);
+    const px = alinharItemAoPalco(idx);
     trilho.classList.remove("carrossel-animando");
     trilho.dataset.fase = "assentado";
     trilho.style.setProperty("--deslocamento", `${px}px`);
@@ -266,6 +293,13 @@ function initCarrossel(secao: HTMLElement): void {
     const w = palcoEl.clientWidth;
     if (w <= 0) {
       return 0;
+    }
+    const todos = itensNoTrilho();
+    if (todos.length >= 2) {
+      const delta = todos[1].offsetLeft - todos[0].offsetLeft;
+      if (delta > 0) {
+        return delta;
+      }
     }
     return passoPx(w, vagas, gap);
   }
@@ -354,7 +388,8 @@ function initCarrossel(secao: HTMLElement): void {
     }
 
     const destino = indiceModulo(indice + delta, N);
-    const repousoAtual = deslocamentoRepouso(indice, vagas, passo);
+    const t = getComputedStyle(trilho).transform;
+    const repousoAtual = t === "none" || !t ? 0 : new DOMMatrix(t).m41;
     const offsetAnimado = repousoAtual - delta * passo;
 
     indice = destino;

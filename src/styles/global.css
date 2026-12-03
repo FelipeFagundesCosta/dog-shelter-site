@@ -2679,13 +2679,16 @@ details.filtros summary::-webkit-details-marker {
 .carrossel-palco {
   position: relative;
   min-width: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .carrossel-trilho {
   display: flex;
-  overflow: hidden;
-  min-width: 0;
-  max-width: 100%;
+  width: max-content;
+  flex: none;
   gap: 16px;
   align-items: stretch;
   scrollbar-width: none;
@@ -2721,38 +2724,38 @@ details.filtros summary::-webkit-details-marker {
 }
 
 .carrossel-pagina .carrossel-item {
-  flex: 0 0 100%;
+  flex: 0 0 100cqw;
 }
 
 .carrossel-caes .carrossel-item {
-  flex: 0 0 100%;
+  flex: 0 0 100cqw;
 }
 
 @media (min-width: 768px) {
   .carrossel-caes .carrossel-item {
-    flex: 0 0 calc((100% - 16px) / 2);
+    flex: 0 0 calc((100cqw - 16px) / 2);
   }
 }
 
 @media (min-width: 1200px) {
   .carrossel-caes .carrossel-item {
-    flex: 0 0 calc((100% - 32px) / 3);
+    flex: 0 0 calc((100cqw - 32px) / 3);
   }
 }
 
 .carrossel-estante .carrossel-item {
-  flex: 0 0 100%;
+  flex: 0 0 100cqw;
 }
 
 @media (min-width: 768px) {
   .carrossel-estante .carrossel-item {
-    flex: 0 0 calc((100% - 16px) / 2);
+    flex: 0 0 calc((100cqw - 16px) / 2);
   }
 }
 
 @media (min-width: 1024px) {
   .carrossel-estante .carrossel-item {
-    flex: 0 0 calc((100% - 32px) / 3);
+    flex: 0 0 calc((100cqw - 32px) / 3);
   }
 }
 
