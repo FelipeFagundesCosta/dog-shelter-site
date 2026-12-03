@@ -2,6 +2,10 @@ import { execSync } from "node:child_process";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import {
+  INTERVALO_DESTAQUE_MS,
+  INTERVALO_FAIXA_MS,
+} from "../../src/lib/carrossel";
+import {
   primeiroNomeCaoVisivel,
   primeiroTituloEstante,
 } from "./carrossel-helpers";
@@ -30,7 +34,7 @@ async function avancarRelogioFileira(
   page: import("@playwright/test").Page,
   nomeAntes: string,
 ): Promise<void> {
-  await page.clock.fastForward(5000);
+  await page.clock.fastForward(INTERVALO_FAIXA_MS);
   try {
     await expect.poll(() => primeiroNomeCaoVisivel(page)).not.toBe(nomeAntes);
   } catch {
@@ -185,12 +189,31 @@ test("layout alinhado sem barra nem controles antigos", async ({ page }) => {
           .sort((a, b) => a.left - b.left)[0];
         return visivel ?? null;
       }
-      const caesT = document
-        .querySelector(".carrossel-caes .carrossel-palco")
-        ?.getBoundingClientRect();
-      const destT = document
-        .querySelector(".carrossel-destaque .carrossel-palco")
-        ?.getBoundingClientRect();
+      function retanguloConteudoPalco(sel: string): DOMRect | undefined {
+        const palco = document.querySelector(sel);
+        if (!palco) {
+          return undefined;
+        }
+        const tr = palco.getBoundingClientRect();
+        const cs = getComputedStyle(palco);
+        const pl = parseFloat(cs.paddingLeft) || 0;
+        const pr = parseFloat(cs.paddingRight) || 0;
+        return {
+          left: tr.left + pl,
+          right: tr.right - pr,
+          width: tr.width - pl - pr,
+          top: tr.top,
+          bottom: tr.bottom,
+          height: tr.height,
+          x: tr.left + pl,
+          y: tr.top,
+          toJSON: () => ({}),
+        } as DOMRect;
+      }
+      const caesT = retanguloConteudoPalco(".carrossel-caes .carrossel-palco");
+      const destT = retanguloConteudoPalco(
+        ".carrossel-destaque .carrossel-palco",
+      );
       const cartaz = retanguloVisivelNoTrilho(
         ".carrossel-destaque .carrossel-trilho",
         ".carrossel-destaque .destaque-adocao",
@@ -242,7 +265,7 @@ test("cartaz avança com relógio", async ({ page }) => {
   await page.goto("/");
   const destaque = page.locator(".carrossel-destaque");
   await expect(destaque.getByRole(h3Rex.role, h3Rex)).toBeVisible();
-  await page.clock.fastForward(6000);
+  await page.clock.fastForward(INTERVALO_DESTAQUE_MS);
   try {
     await expect
       .poll(() =>
@@ -266,7 +289,7 @@ test("hover no cartaz segura o relógio", async ({ page }) => {
   await page.clock.install();
   await page.goto("/");
   await page.locator(".carrossel-destaque").hover();
-  await page.clock.fastForward(6000);
+  await page.clock.fastForward(INTERVALO_DESTAQUE_MS);
   await expect(
     page.locator(".carrossel-destaque").getByRole(h3Rex.role, h3Rex),
   ).toBeVisible();
@@ -276,7 +299,7 @@ test("reduced motion não troca o cartaz", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.clock.install();
   await page.goto("/");
-  await page.clock.fastForward(6000);
+  await page.clock.fastForward(INTERVALO_DESTAQUE_MS);
   const destaque = page.locator(".carrossel-destaque");
   await expect(destaque.getByRole(h3Rex.role, h3Rex)).toBeVisible();
   await expect(destaque.getByRole(h3Rex.role, h3Rex)).toBeVisible();
@@ -320,7 +343,7 @@ test("pausar segura a fileira de cães", async ({ page }) => {
   const nomeAntes = await primeiroNomeCaoVisivel(page);
   expect(nomeAntes).toBeTruthy();
   await page.locator(".carrossel-caes").hover();
-  await page.clock.fastForward(5000);
+  await page.clock.fastForward(INTERVALO_FAIXA_MS);
   const meio = await primeiroNomeCaoVisivel(page);
   expect(meio).toBe(nomeAntes);
   await page.mouse.move(8, 8);
@@ -379,7 +402,7 @@ test("estante com link e avanço", async ({ page }) => {
   await expect(ver).toHaveAttribute("href", "/catalogo");
   const tituloAntes = await primeiroTituloEstante(page);
   expect(tituloAntes).toBeTruthy();
-  await page.clock.fastForward(5000);
+  await page.clock.fastForward(INTERVALO_FAIXA_MS);
   try {
     await expect.poll(() => primeiroTituloEstante(page)).not.toBe(tituloAntes);
   } catch {
@@ -398,7 +421,7 @@ test("pausa por foco segura a fileira", async ({ page }) => {
   const trilho = regiao.locator(".carrossel-trilho");
   await trilho.focus();
   const nomePausa = await primeiroNomeCaoVisivel(page);
-  await page.clock.fastForward(5000);
+  await page.clock.fastForward(INTERVALO_FAIXA_MS);
   const nomeDepois = await primeiroNomeCaoVisivel(page);
   expect(nomeDepois).toBe(nomePausa);
   await page.locator("body").click({ position: { x: 8, y: 8 } });
@@ -410,15 +433,15 @@ test("avanço automático desliza no cartaz e na fileira", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const nomeAntes = await primeiroNomeCaoVisivel(page);
-  await page.clock.fastForward(5000);
+  await page.clock.fastForward(INTERVALO_FAIXA_MS);
   try {
     await expect.poll(() => primeiroNomeCaoVisivel(page)).not.toBe(nomeAntes);
   } catch {
     await page.clock.resume();
     await expect.poll(() => primeiroNomeCaoVisivel(page)).not.toBe(nomeAntes);
   }
-  await page.clock.fastForward(1000);
-  await page.clock.fastForward(6000);
+  await page.clock.fastForward(INTERVALO_DESTAQUE_MS - INTERVALO_FAIXA_MS);
+  await page.clock.fastForward(INTERVALO_DESTAQUE_MS);
   try {
     await expect(
       page.locator(".carrossel-destaque").getByRole(h3Nina.role, h3Nina),
@@ -495,6 +518,11 @@ test("estante página 2 em 1440 encosta nas bordas", async ({ page }) => {
     ) as HTMLElement;
     const palco = trilho.parentElement ?? trilho;
     const tr = palco.getBoundingClientRect();
+    const cs = getComputedStyle(palco);
+    const padL = parseFloat(cs.paddingLeft) || 0;
+    const padR = parseFloat(cs.paddingRight) || 0;
+    const innerLeft = tr.left + padL;
+    const innerRight = tr.right - padR;
     const cards = [
       ...document.querySelectorAll(".carrossel-estante .carrossel-item"),
     ]
@@ -504,8 +532,8 @@ test("estante página 2 em 1440 encosta nas bordas", async ({ page }) => {
           return false;
         }
         return (
-          r.left >= tr.left - 1 &&
-          r.right <= tr.right + 1 &&
+          r.left >= innerLeft - 1 &&
+          r.right <= innerRight + 1 &&
           r.top < tr.bottom &&
           r.bottom > tr.top
         );
@@ -520,8 +548,8 @@ test("estante página 2 em 1440 encosta nas bordas", async ({ page }) => {
     return {
       count: cards.length,
       encosta:
-        Math.abs(unionLeft - tr.left) <= 1 &&
-        Math.abs(unionRight - tr.right) <= 1,
+        Math.abs(unionLeft - innerLeft) <= 1 &&
+        Math.abs(unionRight - innerRight) <= 1,
     };
   });
   expect(dados.count).toBe(3);
@@ -613,13 +641,19 @@ test("cartaz único adotável sem pontos Mostrar", async ({ page }) => {
   }
 });
 
-test("fastForward 5000 avança fileira mas não troca cartaz", async ({
+test("fastForward do intervalo da faixa avança fileira mas não troca cartaz", async ({
   page,
 }) => {
   await page.clock.install();
   await page.goto("/");
   const antes = await primeiroNomeCaoVisivel(page);
-  await avancarRelogioFileira(page, antes!);
+  await page.clock.fastForward(INTERVALO_FAIXA_MS);
+  try {
+    await expect.poll(() => primeiroNomeCaoVisivel(page)).not.toBe(antes);
+  } catch {
+    await page.clock.resume();
+    await expect.poll(() => primeiroNomeCaoVisivel(page)).not.toBe(antes);
+  }
   await expect(
     page.locator(".carrossel-destaque").getByRole(h3Rex.role, h3Rex),
   ).toBeVisible();
@@ -1324,4 +1358,228 @@ test("setas laterais sobrevivem resize 1440 → 768 → 390 → 1440", async ({
     return setas.length === 2;
   });
   expect(controlesOk).toBe(true);
+});
+
+async function aguardarAssentado(
+  regiao: import("@playwright/test").Locator,
+): Promise<void> {
+  await expect
+    .poll(() => regiao.locator(".carrossel-trilho").getAttribute("data-fase"))
+    .toBe("assentado");
+}
+
+async function clicarSetaCarrossel(
+  page: import("@playwright/test").Page,
+  regiaoSel: string,
+  nome: "Anterior" | "Próximo",
+  vezes: number,
+): Promise<boolean> {
+  const regiao = page.locator(regiaoSel);
+  const btn = regiao.getByRole("button", { name: nome });
+  if ((await btn.count()) === 0) {
+    return false;
+  }
+  for (let i = 0; i < vezes; i++) {
+    await btn.click();
+    await aguardarAssentado(regiao);
+  }
+  return true;
+}
+
+async function assertBordasVisiveisNoPalco(
+  page: import("@playwright/test").Page,
+  regiaoSel: string,
+  cardSel: string,
+  maxCards: number,
+): Promise<void> {
+  const regiao = page.locator(regiaoSel);
+  await regiao.scrollIntoViewIfNeeded();
+  const palco = regiao.locator(".carrossel-palco");
+  const clip = await palco.evaluate((el) => {
+    const tr = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    const pl = parseFloat(cs.paddingLeft) || 0;
+    const pr = parseFloat(cs.paddingRight) || 0;
+    const pt = parseFloat(cs.paddingTop) || 0;
+    const pb = parseFloat(cs.paddingBottom) || 0;
+    return {
+      left: tr.left + pl,
+      right: tr.right - pr,
+      top: tr.top + pt,
+      bottom: tr.bottom - pb,
+    };
+  });
+  const items = regiao.locator(".carrossel-item:not([data-clone])");
+  const total = await items.count();
+  const visiveis: { idx: number; left: number; right: number }[] = [];
+  for (let i = 0; i < total; i++) {
+    const item = items.nth(i);
+    const box = await item.boundingBox();
+    if (!box || box.width < 1) {
+      continue;
+    }
+    const itemRight = box.x + box.width;
+    const itemBottom = box.y + box.height;
+    if (
+      itemRight > clip.left &&
+      box.x < clip.right &&
+      itemBottom > clip.top &&
+      box.y < clip.bottom
+    ) {
+      visiveis.push({ idx: i, left: box.x, right: itemRight });
+    }
+  }
+  visiveis.sort((a, b) => a.left - b.left);
+  const folha = visiveis.slice(0, maxCards);
+  const tol = 1;
+  for (const { idx } of folha) {
+    const item = items.nth(idx);
+    const box = await item.boundingBox();
+    expect(box).toBeTruthy();
+    expect(box!.x).toBeGreaterThanOrEqual(clip.left - tol);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(clip.right + tol);
+    const ok = await item.evaluate(
+      (node, borda) => {
+        const card =
+          node.querySelector<HTMLElement>(borda.cardSel) ??
+          (node as HTMLElement);
+        const r = card.getBoundingClientRect();
+        const cy = Math.round(r.top + r.height / 2);
+        function acerta(x: number): boolean {
+          return document.elementsFromPoint(x, cy).some((hit) => {
+            if (
+              hit instanceof HTMLElement &&
+              hit.classList.contains("carrossel-seta")
+            ) {
+              return false;
+            }
+            return node === hit || node.contains(hit);
+          });
+        }
+        return (
+          acerta(Math.round(r.left + 1)) && acerta(Math.round(r.right - 1))
+        );
+      },
+      { cardSel },
+    );
+    expect(ok).toBe(true);
+  }
+}
+
+async function assertBordasEstanteECaes(
+  page: import("@playwright/test").Page,
+  estanteMax: number,
+  caesMax: number,
+): Promise<void> {
+  await assertBordasVisiveisNoPalco(
+    page,
+    ".carrossel-estante",
+    ".livro-card",
+    estanteMax,
+  );
+  const caesSetas = page.locator(".carrossel-caes button.carrossel-seta");
+  if ((await caesSetas.count()) > 0) {
+    await assertBordasVisiveisNoPalco(
+      page,
+      ".carrossel-caes",
+      ".cao-card",
+      caesMax,
+    );
+  }
+}
+
+async function aguardarHomeCarrossel(
+  page: import("@playwright/test").Page,
+): Promise<void> {
+  await page.waitForFunction(() => document.fonts.ready);
+  await page.waitForFunction(() => {
+    const secoes = document.querySelectorAll("[data-carrossel]");
+    return [...secoes].every(
+      (s) => s.getAttribute("data-carrossel-pronto") === "1",
+    );
+  });
+}
+
+test("bordas marinho dos cards visíveis não somem no clip do palco", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const passosAteUltimo = 3;
+  for (const vp of viewports) {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto("/");
+    await aguardarHomeCarrossel(page);
+    const estanteMax = vp.estante;
+    const caesMax = vp.caes;
+
+    await assertBordasEstanteECaes(page, estanteMax, caesMax);
+
+    for (let n = 1; n <= 3; n++) {
+      const ok = await clicarSetaCarrossel(
+        page,
+        ".carrossel-estante",
+        "Próximo",
+        1,
+      );
+      if (!ok) {
+        break;
+      }
+      await assertBordasEstanteECaes(page, estanteMax, caesMax);
+    }
+
+    for (let n = 0; n < 2; n++) {
+      const ok = await clicarSetaCarrossel(
+        page,
+        ".carrossel-estante",
+        "Anterior",
+        1,
+      );
+      if (!ok) {
+        break;
+      }
+      await assertBordasEstanteECaes(page, estanteMax, caesMax);
+    }
+
+    await page.goto("/");
+    await aguardarHomeCarrossel(page);
+    await assertBordasEstanteECaes(page, estanteMax, caesMax);
+
+    const posUltimo = await clicarSetaCarrossel(
+      page,
+      ".carrossel-estante",
+      "Próximo",
+      passosAteUltimo,
+    );
+    if (posUltimo) {
+      await assertBordasEstanteECaes(page, estanteMax, caesMax);
+      await clicarSetaCarrossel(page, ".carrossel-estante", "Próximo", 1);
+      await assertBordasEstanteECaes(page, estanteMax, caesMax);
+    }
+
+    await page.goto("/");
+    await aguardarHomeCarrossel(page);
+    await assertBordasEstanteECaes(page, estanteMax, caesMax);
+    await clicarSetaCarrossel(page, ".carrossel-estante", "Anterior", 1);
+    await assertBordasEstanteECaes(page, estanteMax, caesMax);
+
+    const caesSetas = page.locator(".carrossel-caes button.carrossel-seta");
+    if ((await caesSetas.count()) > 0) {
+      for (let n = 1; n <= 3; n++) {
+        await clicarSetaCarrossel(page, ".carrossel-caes", "Próximo", 1);
+        await assertBordasVisiveisNoPalco(
+          page,
+          ".carrossel-caes",
+          ".cao-card",
+          caesMax,
+        );
+      }
+      await clicarSetaCarrossel(page, ".carrossel-caes", "Próximo", 1);
+      await assertBordasVisiveisNoPalco(
+        page,
+        ".carrossel-caes",
+        ".cao-card",
+        caesMax,
+      );
+    }
+  }
 });
