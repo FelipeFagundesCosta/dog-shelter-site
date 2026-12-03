@@ -31,14 +31,16 @@ const rotulosJson = JSON.stringify(rotulos);
   aria-roledescription="carousel"
   aria-label={rotulo}
 >
-  <div class="carrossel-palco">
-    <div
-      class="carrossel-trilho"
-      data-carrossel-trilho
-      data-fase="assentado"
-      tabindex="0"
-    >
-      <slot />
+  <div class="carrossel-palco-env">
+    <div class="carrossel-palco">
+      <div
+        class="carrossel-trilho"
+        data-carrossel-trilho
+        data-fase="assentado"
+        tabindex="0"
+      >
+        <slot />
+      </div>
     </div>
   </div>
   <div class="carrossel-controles" data-carrossel-controles hidden>

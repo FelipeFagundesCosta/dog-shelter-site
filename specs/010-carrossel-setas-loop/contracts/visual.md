@@ -2,7 +2,7 @@
 
 ## Seta
 
-Criada pelo script, dentro de `.carrossel-palco`.
+Criada pelo script, em `.carrossel-palco-env` (≥768 px) ou em `.carrossel-controles` (&lt;768 px). O palco mantém `overflow: hidden`.
 
 ```css
 .carrossel-seta {
@@ -21,6 +21,17 @@ Criada pelo script, dentro de `.carrossel-palco`.
 }
 .carrossel-seta-anterior { left: 0; transform: translate(-50%, -50%); }
 .carrossel-seta-proximo { right: 0; transform: translate(50%, -50%); }
+@media (min-width: 768px) {
+  .carrossel-palco-env { padding-inline: 27px; }
+  .carrossel-palco-env > .carrossel-seta-anterior {
+    left: 3px;
+    transform: translate(0, -50%);
+  }
+  .carrossel-palco-env > .carrossel-seta-proximo {
+    right: 3px;
+    transform: translate(0, -50%);
+  }
+}
 @media (max-width: 767px) {
   .carrossel-seta-anterior { transform: translate(calc(-50% + 4px), -50%); }
   .carrossel-seta-proximo { transform: translate(calc(50% - 4px), -50%); }

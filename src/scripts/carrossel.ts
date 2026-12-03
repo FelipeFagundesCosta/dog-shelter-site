@@ -85,6 +85,14 @@ function inserirClones(
   }
 }
 
+function envPalco(palco: HTMLElement): HTMLElement {
+  const pai = palco.parentElement;
+  if (pai?.classList.contains("carrossel-palco-env")) {
+    return pai;
+  }
+  return palco;
+}
+
 function removerSetas(secao: HTMLElement): void {
   for (const btn of Array.from(
     secao.querySelectorAll(
@@ -126,14 +134,19 @@ function criarSeta(
   btn.addEventListener("click", () => {
     ir(anterior ? -1 : 1);
   });
-  palco.appendChild(btn);
+  const env = envPalco(palco);
+  if (anterior) {
+    env.insertBefore(btn, palco);
+  } else {
+    env.appendChild(btn);
+  }
   return btn;
 }
 
 function layoutSetas(
   secao: HTMLElement,
   palco: HTMLElement,
-  trilho: HTMLElement,
+  _trilho: HTMLElement,
   controles: HTMLElement | null,
   pontosContainer: HTMLElement | null,
   gira: boolean,
@@ -150,15 +163,16 @@ function layoutSetas(
     }
     return;
   }
+  const env = envPalco(palco);
   if (!controles || !pontosContainer) {
-    palco.insertBefore(anterior, trilho);
-    palco.appendChild(proximo);
+    env.insertBefore(anterior, palco);
+    env.appendChild(proximo);
     return;
   }
   controles.hidden = false;
   if (MQ_SETAS_LADO.matches) {
-    palco.insertBefore(anterior, trilho);
-    palco.appendChild(proximo);
+    env.insertBefore(anterior, palco);
+    env.appendChild(proximo);
   } else {
     controles.insertBefore(anterior, pontosContainer);
     controles.appendChild(proximo);

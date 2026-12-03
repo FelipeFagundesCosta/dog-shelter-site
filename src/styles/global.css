@@ -2676,6 +2676,30 @@ details.filtros summary::-webkit-details-marker {
 }
 
 /* Carrossel (home) */
+.carrossel-palco-env {
+  position: relative;
+  overflow: visible;
+}
+
+@media (min-width: 768px) {
+  /* calha: 48px + sombra 3px sem vazar (evita clip de html/body) */
+  .carrossel-palco-env {
+    padding-inline: 27px;
+  }
+
+  .carrossel-palco-env > .carrossel-seta-anterior {
+    left: 3px;
+    right: auto;
+    transform: translate(0, -50%);
+  }
+
+  .carrossel-palco-env > .carrossel-seta-proximo {
+    right: 3px;
+    left: auto;
+    transform: translate(0, -50%);
+  }
+}
+
 .carrossel-palco {
   position: relative;
   min-width: 0;
