@@ -2891,7 +2891,7 @@ details.filtros summary::-webkit-details-marker {
   background: var(--dourado);
 }
 
-.secao-painel .carrossel :focus-visible {
+.secao-painel .carrossel :focus-visible:not(.carrossel-seta) {
   outline: 3px solid var(--pessego);
   outline-offset: 2px;
 }
