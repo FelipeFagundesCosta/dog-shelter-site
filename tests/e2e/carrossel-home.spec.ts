@@ -528,6 +528,43 @@ test("estante página 2 em 1440 encosta nas bordas", async ({ page }) => {
   expect(dados.encosta).toBe(true);
 });
 
+test("setas com foco visível marinho na estante e dourado no painel", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await page.waitForFunction(() => {
+    const secoes = document.querySelectorAll("[data-carrossel]");
+    return [...secoes].every(
+      (s) => s.getAttribute("data-carrossel-pronto") === "1",
+    );
+  });
+
+  const estanteProx = page.locator(
+    ".carrossel-estante .carrossel-seta-proximo",
+  );
+  await estanteProx.focus();
+  await expect(estanteProx).toHaveCSS("outline-width", "3px");
+  await expect(estanteProx).toHaveCSS("outline-offset", "2px");
+  await expect(estanteProx).toHaveCSS("outline-color", "rgb(15, 42, 72)");
+
+  const caesProx = page.locator(".carrossel-caes .carrossel-seta-proximo");
+  await caesProx.focus();
+  await expect(caesProx).toHaveCSS("outline-width", "3px");
+  await expect(caesProx).toHaveCSS("outline-offset", "2px");
+  await expect(caesProx).toHaveCSS("outline-color", "rgb(234, 165, 38)");
+
+  const destaqueProx = page.locator(
+    ".carrossel-destaque .carrossel-seta-proximo",
+  );
+  if ((await destaqueProx.count()) > 0) {
+    await destaqueProx.focus();
+    await expect(destaqueProx).toHaveCSS("outline-width", "3px");
+    await expect(destaqueProx).toHaveCSS("outline-offset", "2px");
+    await expect(destaqueProx).toHaveCSS("outline-color", "rgb(234, 165, 38)");
+  }
+});
+
 test("seta direita na fileira de cães avança uma página", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
@@ -1028,13 +1065,16 @@ test("estante com oito livros mostra um inteiro em 390", async ({ page }) => {
     }
     await page.setViewportSize({ width: 360, height: 844 });
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.waitForFunction(() => {
-      const trilho = document.querySelector(
-        ".carrossel-estante .carrossel-trilho",
-      );
-      return trilho?.getAttribute("data-fase") === "assentado";
-    });
-    await checkUm();
+    await expect
+      .poll(async () => {
+        try {
+          await assertEstanteUmInteiro(page);
+          return true;
+        } catch {
+          return false;
+        }
+      })
+      .toBe(true);
   } finally {
     execSync(
       `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "DELETE FROM livros WHERE id IN ('e2e-l6','e2e-l7','e2e-l8','e2e-l9'); UPDATE sequencias SET valor = 5 WHERE nome = 'livro';"`,
