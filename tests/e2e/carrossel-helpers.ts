@@ -76,11 +76,15 @@ export async function contarInteiros(
         ...document.querySelectorAll(`${reg} .carrossel-item`),
       ].filter((el) => {
         const r = el.getBoundingClientRect();
-        if (el.hasAttribute("data-clone") || r.width <= 0) {
+        if (r.width <= 0) {
           return false;
         }
-        const overlap = Math.min(r.right, tr.right) - Math.max(r.left, tr.left);
-        return overlap >= r.width - 1;
+        return (
+          r.left >= tr.left - 1 &&
+          r.right <= tr.right + 1 &&
+          r.top < tr.bottom &&
+          r.bottom > tr.top
+        );
       });
       return Math.min(items.length, limite);
     },

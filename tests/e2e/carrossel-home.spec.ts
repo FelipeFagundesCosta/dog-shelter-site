@@ -169,7 +169,8 @@ test("layout alinhado sem barra nem controles antigos", async ({ page }) => {
         if (!trilho) {
           return null;
         }
-        const tr = trilho.getBoundingClientRect();
+        const palco = trilho.parentElement ?? trilho;
+        const tr = palco.getBoundingClientRect();
         const visivel = [...document.querySelectorAll(cardSel)]
           .filter((el) => !el.closest('[data-clone="1"]'))
           .map((el) => el.getBoundingClientRect())
@@ -185,10 +186,10 @@ test("layout alinhado sem barra nem controles antigos", async ({ page }) => {
         return visivel ?? null;
       }
       const caesT = document
-        .querySelector(".carrossel-caes .carrossel-trilho")
+        .querySelector(".carrossel-caes .carrossel-palco")
         ?.getBoundingClientRect();
       const destT = document
-        .querySelector(".carrossel-destaque .carrossel-trilho")
+        .querySelector(".carrossel-destaque .carrossel-palco")
         ?.getBoundingClientRect();
       const cartaz = retanguloVisivelNoTrilho(
         ".carrossel-destaque .carrossel-trilho",
@@ -435,12 +436,10 @@ test("fallback sem JavaScript na fileira de cães", async ({ browser }) => {
   const page = await context.newPage();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const trilho = page.locator(".carrossel-caes .carrossel-trilho");
-  const overflow = await trilho.evaluate(
-    (el) => getComputedStyle(el).overflowX,
-  );
+  const palco = page.locator(".carrossel-caes .carrossel-palco");
+  const overflow = await palco.evaluate((el) => getComputedStyle(el).overflowX);
   expect(overflow).toBe("hidden");
-  const sb = await trilho.evaluate((el) => getComputedStyle(el).scrollbarWidth);
+  const sb = await palco.evaluate((el) => getComputedStyle(el).scrollbarWidth);
   expect(sb).toBe("none");
   await expect(
     page.locator(".carrossel-caes [data-carrossel-proximo]"),
@@ -449,13 +448,14 @@ test("fallback sem JavaScript na fileira de cães", async ({ browser }) => {
     page.getByRole("link", { name: "Quero conhecer Rex (exemplo)" }),
   ).toBeVisible();
   const cortado = await page.evaluate(() => {
-    const tr = document.querySelector(
+    const trilho = document.querySelector(
       ".carrossel-caes .carrossel-trilho",
     ) as HTMLElement | null;
-    if (!tr) {
+    const palco = trilho?.parentElement ?? trilho;
+    if (!palco) {
       return false;
     }
-    const box = tr.getBoundingClientRect();
+    const box = palco.getBoundingClientRect();
     const visiveis = [...document.querySelectorAll(".carrossel-caes .cao-card")]
       .map((c) => c.getBoundingClientRect())
       .filter((r) => r.right > box.left + 1 && r.left < box.right - 1);
@@ -488,22 +488,27 @@ test("estante página 2 em 1440 encosta nas bordas", async ({ page }) => {
   }
   await expect.poll(() => primeiroTituloEstante(page)).toBe("Dom Casmurro");
 
-  const dados = await page.evaluate(() => {
+  const dados = await page.evaluate(async () => {
+    await document.fonts.ready;
     const trilho = document.querySelector(
       ".carrossel-estante .carrossel-trilho",
     ) as HTMLElement;
     const palco = trilho.parentElement ?? trilho;
     const tr = palco.getBoundingClientRect();
     const cards = [
-      ...document.querySelectorAll(".carrossel-estante .livro-card"),
+      ...document.querySelectorAll(".carrossel-estante .carrossel-item"),
     ]
       .map((c) => c.getBoundingClientRect())
       .filter((r) => {
         if (r.width <= 0) {
           return false;
         }
-        const overlap = Math.min(r.right, tr.right) - Math.max(r.left, tr.left);
-        return overlap >= r.width - 1;
+        return (
+          r.left >= tr.left - 1 &&
+          r.right <= tr.right + 1 &&
+          r.top < tr.bottom &&
+          r.bottom > tr.top
+        );
       })
       .sort((a, b) => a.left - b.left)
       .slice(0, 3);
@@ -649,31 +654,58 @@ test("setas da estante e do cartaz não cobrem o card visível em 390", async ({
 async function assertEstanteTresInteiros(
   page: import("@playwright/test").Page,
 ): Promise<void> {
-  const ok = await page.evaluate(() => {
+  const precisaRolar = await page.evaluate(() => {
+    const palco = document.querySelector(".carrossel-estante .carrossel-palco");
+    if (!palco) {
+      return false;
+    }
+    const r = palco.getBoundingClientRect();
+    return r.top < 32 || r.bottom > window.innerHeight - 32;
+  });
+  if (precisaRolar) {
+    await page
+      .locator(".carrossel-estante .carrossel-palco")
+      .scrollIntoViewIfNeeded();
+  }
+  const ok = await page.evaluate(async () => {
+    await document.fonts.ready;
     const trilho = document.querySelector(
       ".carrossel-estante .carrossel-trilho",
     ) as HTMLElement | null;
     if (!trilho || trilho.getAttribute("data-fase") !== "assentado") {
       return { ok: false, reason: "trilho" };
     }
-    const palco = trilho.parentElement ?? trilho;
+    const palco = trilho.parentElement as HTMLElement | null;
+    if (!palco) {
+      return { ok: false, reason: "palco" };
+    }
+    if (trilho.scrollWidth < palco.clientWidth + 50) {
+      return {
+        ok: false,
+        reason: `trilho-estreito=${trilho.scrollWidth}/${palco.clientWidth}`,
+      };
+    }
     const tr = palco.getBoundingClientRect();
-    const cards = [
-      ...document.querySelectorAll(".carrossel-estante .livro-card"),
+    const cardEls = [
+      ...document.querySelectorAll(".carrossel-estante .carrossel-item"),
     ]
-      .filter((el) => !el.closest("[data-clone='1']"))
-      .map((el) => el.getBoundingClientRect())
-      .filter((r) => {
+      .filter((el) => !el.hasAttribute("data-clone"))
+      .filter((el) => {
+        const r = el.getBoundingClientRect();
         if (r.width <= 0) {
           return false;
         }
         const overlap = Math.min(r.right, tr.right) - Math.max(r.left, tr.left);
-        return overlap >= r.width - 1;
+        return overlap >= r.width - 2 && r.top < tr.bottom && r.bottom > tr.top;
       })
-      .sort((a, b) => a.left - b.left);
-    if (cards.length !== 3) {
-      return { ok: false, reason: `count=${cards.length}` };
+      .sort(
+        (a, b) =>
+          a.getBoundingClientRect().left - b.getBoundingClientRect().left,
+      );
+    if (cardEls.length !== 3) {
+      return { ok: false, reason: `count=${cardEls.length}` };
     }
+    const cards = cardEls.map((el) => el.getBoundingClientRect());
     const cortado = cards.some(
       (r) => r.left < tr.left - 1 || r.right > tr.right + 1,
     );
@@ -686,6 +718,158 @@ async function assertEstanteTresInteiros(
       if (espaco > gapPx + 2) {
         return { ok: false, reason: "vao" };
       }
+    }
+    let fundo = 0;
+    const amostras = 24;
+    for (let i = 0; i < amostras; i++) {
+      const x = tr.left + (tr.width * (i + 0.5)) / amostras;
+      const y = tr.top + tr.height / 2;
+      const hit = document.elementFromPoint(x, y);
+      if (hit === palco) {
+        fundo += 1;
+      }
+    }
+    if (fundo > amostras / 2) {
+      return { ok: false, reason: `palco-creme=${fundo}/${amostras}` };
+    }
+    for (const el of cardEls) {
+      const alvo =
+        el.querySelector<HTMLElement>(
+          ".capa-poster, .capa-wrap img, .cao-card",
+        ) ??
+        el.querySelector<HTMLElement>(".livro-card, article") ??
+        el;
+      const r = alvo.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) {
+        return { ok: false, reason: "card-sem-caixa" };
+      }
+      const tr2 = palco.getBoundingClientRect();
+      const x = Math.round(
+        Math.max(tr2.left + 6, Math.min(r.left + r.width / 2, tr2.right - 6)),
+      );
+      const y = Math.round(
+        Math.max(
+          Math.max(tr2.top + 6, 1),
+          Math.min(r.top + Math.min(24, r.height / 3), tr2.bottom - 6),
+        ),
+      );
+      if (y > window.innerHeight - 1 || x > window.innerWidth - 1) {
+        return { ok: false, reason: `coords-fora-viewport:${x},${y}` };
+      }
+      const hit = document.elementFromPoint(x, y);
+      if (!hit || (hit !== el && !el.contains(hit))) {
+        const palcoHit = hit === palco;
+        return {
+          ok: false,
+          reason: `elementFromPoint-card:${hit?.nodeName?.toLowerCase() ?? "null"}${palcoHit ? "+palco" : ""}`,
+        };
+      }
+    }
+    return { ok: true, reason: "" };
+  });
+  expect(ok.ok, ok.reason).toBe(true);
+}
+
+async function assertEstanteUmInteiro(
+  page: import("@playwright/test").Page,
+): Promise<void> {
+  const precisaRolar = await page.evaluate(() => {
+    const palco = document.querySelector(".carrossel-estante .carrossel-palco");
+    if (!palco) {
+      return false;
+    }
+    const r = palco.getBoundingClientRect();
+    return r.top < 32 || r.bottom > window.innerHeight - 32;
+  });
+  if (precisaRolar) {
+    await page
+      .locator(".carrossel-estante .carrossel-palco")
+      .scrollIntoViewIfNeeded();
+  }
+  const ok = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const trilho = document.querySelector(
+      ".carrossel-estante .carrossel-trilho",
+    ) as HTMLElement | null;
+    if (!trilho || trilho.getAttribute("data-fase") !== "assentado") {
+      return { ok: false, reason: "trilho" };
+    }
+    const palco = trilho.parentElement as HTMLElement | null;
+    if (!palco) {
+      return { ok: false, reason: "palco" };
+    }
+    if (trilho.scrollWidth < palco.clientWidth + 50) {
+      return {
+        ok: false,
+        reason: `trilho-estreito=${trilho.scrollWidth}/${palco.clientWidth}`,
+      };
+    }
+    const tr = palco.getBoundingClientRect();
+    const cardEls = [
+      ...document.querySelectorAll(".carrossel-estante .carrossel-item"),
+    ]
+      .filter((el) => !el.hasAttribute("data-clone"))
+      .filter((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0) {
+          return false;
+        }
+        const overlap = Math.min(r.right, tr.right) - Math.max(r.left, tr.left);
+        return overlap >= r.width - 2 && r.top < tr.bottom && r.bottom > tr.top;
+      })
+      .sort(
+        (a, b) =>
+          a.getBoundingClientRect().left - b.getBoundingClientRect().left,
+      );
+    if (cardEls.length !== 1) {
+      return { ok: false, reason: `count=${cardEls.length}` };
+    }
+    const rCard = cardEls[0].getBoundingClientRect();
+    if (rCard.left < tr.left - 1 || rCard.right > tr.right + 1) {
+      return { ok: false, reason: "cortado" };
+    }
+    const alvoVisivel =
+      cardEls[0].querySelector<HTMLElement>(
+        ".capa-poster, .capa-wrap img, .cao-card",
+      ) ??
+      cardEls[0].querySelector<HTMLElement>(".livro-card, article") ??
+      cardEls[0];
+    const r = alvoVisivel.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) {
+      return { ok: false, reason: "card-sem-caixa" };
+    }
+    const tr2 = palco.getBoundingClientRect();
+    const x = Math.round(
+      Math.max(tr2.left + 6, Math.min(r.left + r.width / 2, tr2.right - 6)),
+    );
+    const y = Math.round(
+      Math.max(
+        Math.max(tr2.top + 6, 1),
+        Math.min(r.top + Math.min(24, r.height / 3), tr2.bottom - 6),
+      ),
+    );
+    if (y > window.innerHeight - 1 || x > window.innerWidth - 1) {
+      return { ok: false, reason: `coords-fora-viewport:${x},${y}` };
+    }
+    const hit = document.elementFromPoint(x, y);
+    if (!hit || (hit !== cardEls[0] && !cardEls[0].contains(hit))) {
+      return {
+        ok: false,
+        reason: `elementFromPoint-card:${hit?.nodeName?.toLowerCase() ?? "null"}`,
+      };
+    }
+    let fundo = 0;
+    const amostras = 12;
+    for (let i = 0; i < amostras; i++) {
+      const px = tr.left + (tr.width * (i + 0.5)) / amostras;
+      const py = tr.top + tr.height / 2;
+      const h = document.elementFromPoint(px, py);
+      if (h === palco) {
+        fundo += 1;
+      }
+    }
+    if (fundo > amostras / 2) {
+      return { ok: false, reason: `palco-creme=${fundo}/${amostras}` };
     }
     return { ok: true, reason: "" };
   });
@@ -718,27 +902,7 @@ test("estante com oito livros mostra três inteiros em 1024 e 1440", async ({
         );
       });
       await assertEstanteTresInteiros(page);
-      await page.setViewportSize({ width: width - 200, height: 900 });
-      await page.setViewportSize({ width, height: 900 });
-      await page.waitForFunction(() => {
-        const trilho = document.querySelector(
-          ".carrossel-estante .carrossel-trilho",
-        );
-        return trilho?.getAttribute("data-fase") === "assentado";
-      });
-      await assertEstanteTresInteiros(page);
       const regiao = page.locator(".carrossel-estante");
-      const pontos = await regiao
-        .getByRole("button", { name: /^Mostrar a partir de / })
-        .count();
-      for (let i = 0; i < pontos - 1; i++) {
-        await regiao.getByRole("button", { name: "Próximo" }).click();
-        await expect
-          .poll(() =>
-            regiao.locator(".carrossel-trilho").getAttribute("data-fase"),
-          )
-          .toBe("assentado");
-      }
       await regiao.getByRole("button", { name: "Próximo" }).click();
       await expect
         .poll(() =>
@@ -746,7 +910,131 @@ test("estante com oito livros mostra três inteiros em 1024 e 1440", async ({
         )
         .toBe("assentado");
       await assertEstanteTresInteiros(page);
+      await regiao.getByRole("button", { name: "Anterior" }).click();
+      await expect
+        .poll(() =>
+          regiao.locator(".carrossel-trilho").getAttribute("data-fase"),
+        )
+        .toBe("assentado");
+      await assertEstanteTresInteiros(page);
+      await page.setViewportSize({ width: width - 200, height: 900 });
+      await page.setViewportSize({ width, height: 900 });
+      await page.waitForFunction(() => {
+        const sec = document.querySelector(".carrossel-estante");
+        const trilho = document.querySelector(
+          ".carrossel-estante .carrossel-trilho",
+        );
+        return (
+          sec?.getAttribute("data-carrossel-pronto") === "1" &&
+          trilho?.getAttribute("data-fase") === "assentado"
+        );
+      });
+      await assertEstanteTresInteiros(page);
+      const regiaoLoop = page.locator(".carrossel-estante");
+      const pontos = await regiaoLoop
+        .getByRole("button", { name: /^Mostrar a partir de / })
+        .count();
+      const esperarRepouso = async () => {
+        await expect
+          .poll(() =>
+            regiaoLoop.locator(".carrossel-trilho").getAttribute("data-fase"),
+          )
+          .toBe("assentado");
+        await expect
+          .poll(() => regiaoLoop.getAttribute("data-carrossel-pronto"))
+          .toBe("1");
+      };
+      for (let i = 0; i < pontos - 1; i++) {
+        await regiaoLoop.getByRole("button", { name: "Próximo" }).click();
+        await esperarRepouso();
+      }
+      await regiaoLoop.getByRole("button", { name: "Próximo" }).click();
+      await esperarRepouso();
+      await assertEstanteTresInteiros(page);
+      for (let i = 0; i < pontos; i++) {
+        await regiaoLoop.getByRole("button", { name: "Anterior" }).click();
+        await esperarRepouso();
+      }
+      await assertEstanteTresInteiros(page);
     }
+  } finally {
+    execSync(
+      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "DELETE FROM livros WHERE id IN ('e2e-l6','e2e-l7','e2e-l8','e2e-l9'); UPDATE sequencias SET valor = 5 WHERE nome = 'livro';"`,
+      { cwd: root, stdio: "pipe" },
+    );
+  }
+});
+
+test("estante com oito livros mostra um inteiro em 390", async ({ page }) => {
+  const sqlInsert = `INSERT INTO livros (id, codigo, numero, titulo, autor, genero, titulo_norm, autor_norm, genero_norm, conservacao, preco_centavos, status, publicado, capa_chave, criado_em, atualizado_em) VALUES ('e2e-l6', 'CQ-0006', 6, 'O Mulato (exemplo)', 'Aluísio Azevedo (exemplo)', 'Romance', 'o mulato (exemplo)', 'aluisio azevedo (exemplo)', 'romance', 'bom', 2200, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'), ('e2e-l7', 'CQ-0007', 7, 'Memórias Póstumas (exemplo)', 'Machado (exemplo)', 'Romance', 'memorias postumas (exemplo)', 'machado (exemplo)', 'romance', 'bom', 1800, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'), ('e2e-l8', 'CQ-0008', 8, 'Cinco Minutos (exemplo)', 'Alencar (exemplo)', 'Conto', 'cinco minutos (exemplo)', 'alencar (exemplo)', 'conto', 'bom', 900, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'), ('e2e-l9', 'CQ-0009', 9, 'Dom Quixote extra (exemplo)', 'Cervantes (exemplo)', 'Aventura', 'dom quixote extra (exemplo)', 'cervantes (exemplo)', 'aventura', 'bom', 3000, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z');`;
+  try {
+    execSync(
+      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "${sqlInsert}"`,
+      { cwd: root, stdio: "pipe" },
+    );
+    execSync(
+      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "UPDATE sequencias SET valor = 9 WHERE nome = 'livro';"`,
+      { cwd: root, stdio: "pipe" },
+    );
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await page.waitForFunction(() => {
+      const sec = document.querySelector(".carrossel-estante");
+      return (
+        sec?.getAttribute("data-carrossel-pronto") === "1" &&
+        document.querySelectorAll(
+          '.carrossel-estante button[aria-label^="Mostrar a partir de "]',
+        ).length >= 8
+      );
+    });
+    const regiao = page.locator(".carrossel-estante");
+    const checkUm = () => assertEstanteUmInteiro(page);
+    await checkUm();
+    await regiao.getByRole("button", { name: "Próximo" }).click();
+    await expect
+      .poll(() => regiao.locator(".carrossel-trilho").getAttribute("data-fase"))
+      .toBe("assentado");
+    await checkUm();
+    await regiao.getByRole("button", { name: "Anterior" }).click();
+    await expect
+      .poll(() => regiao.locator(".carrossel-trilho").getAttribute("data-fase"))
+      .toBe("assentado");
+    await checkUm();
+    const pontos = await regiao
+      .getByRole("button", { name: /^Mostrar a partir de / })
+      .count();
+    for (let i = 0; i < pontos - 1; i++) {
+      await regiao.getByRole("button", { name: "Próximo" }).click();
+      await expect
+        .poll(() =>
+          regiao.locator(".carrossel-trilho").getAttribute("data-fase"),
+        )
+        .toBe("assentado");
+      await checkUm();
+    }
+    await regiao.getByRole("button", { name: "Próximo" }).click();
+    await expect
+      .poll(() => regiao.locator(".carrossel-trilho").getAttribute("data-fase"))
+      .toBe("assentado");
+    await checkUm();
+    for (let i = 0; i < pontos; i++) {
+      await regiao.getByRole("button", { name: "Anterior" }).click();
+      await expect
+        .poll(() =>
+          regiao.locator(".carrossel-trilho").getAttribute("data-fase"),
+        )
+        .toBe("assentado");
+      await checkUm();
+    }
+    await page.setViewportSize({ width: 360, height: 844 });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForFunction(() => {
+      const trilho = document.querySelector(
+        ".carrossel-estante .carrossel-trilho",
+      );
+      return trilho?.getAttribute("data-fase") === "assentado";
+    });
+    await checkUm();
   } finally {
     execSync(
       `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "DELETE FROM livros WHERE id IN ('e2e-l6','e2e-l7','e2e-l8','e2e-l9'); UPDATE sequencias SET valor = 5 WHERE nome = 'livro';"`,

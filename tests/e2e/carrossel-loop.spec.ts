@@ -33,7 +33,8 @@ async function amostrarVolta(
   sinal: "diminui" | "aumenta",
 ): Promise<void> {
   const passo = await page.locator(seletor).evaluate((el) => {
-    const w = el.clientWidth;
+    const palco = el.parentElement as HTMLElement | null;
+    const w = palco?.clientWidth ?? el.clientWidth;
     const gap = el.closest(".carrossel-pagina") !== null ? 0 : 16;
     const vagas =
       el.closest(".carrossel-estante") !== null
