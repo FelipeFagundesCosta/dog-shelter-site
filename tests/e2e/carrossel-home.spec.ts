@@ -1082,3 +1082,246 @@ test("estante com oito livros mostra um inteiro em 390", async ({ page }) => {
     );
   }
 });
+
+const viewportsSetasLado = [
+  { width: 1440, height: 900 },
+  { width: 1024, height: 900 },
+  { width: 768, height: 1024 },
+] as const;
+
+const regioesSetasLado = [
+  ".carrossel-estante",
+  ".carrossel-caes",
+  ".carrossel-destaque",
+] as const;
+
+test("setas laterais inteiras sem recorte em 1440, 1024 e 768", async ({
+  page,
+}) => {
+  for (const vp of viewportsSetasLado) {
+    await page.setViewportSize(vp);
+    await page.goto("/");
+    await page.waitForFunction(() => {
+      const secoes = document.querySelectorAll("[data-carrossel]");
+      return [...secoes].every(
+        (s) => s.getAttribute("data-carrossel-pronto") === "1",
+      );
+    });
+    await page.waitForFunction(() => document.fonts.ready);
+
+    const errosTotais: string[] = [];
+
+    for (const sel of regioesSetasLado) {
+      const env = page.locator(`${sel} .carrossel-palco-env`);
+      if ((await env.count()) === 0) {
+        continue;
+      }
+      await env.scrollIntoViewIfNeeded();
+
+      const falhas = await page.evaluate(
+        ({ regiaoSel, largura }: { regiaoSel: string; largura: number }) => {
+          const erros: string[] = [];
+          const regiao = document.querySelector(regiaoSel);
+          if (!regiao) {
+            return erros;
+          }
+
+          function ancestraisComOverflowOculto(el: Element): Element[] {
+            const list: Element[] = [];
+            let atual: Element | null = el.parentElement;
+            while (atual) {
+              const cs = getComputedStyle(atual);
+              if (
+                cs.overflow === "hidden" ||
+                cs.overflowX === "hidden" ||
+                cs.overflowX === "clip"
+              ) {
+                list.push(atual);
+              }
+              atual = atual.parentElement;
+            }
+            return list;
+          }
+
+          function setaDentroRecorte(btn: HTMLElement): string | null {
+            const r = btn.getBoundingClientRect();
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            if (
+              r.left < -0.5 ||
+              r.top < -0.5 ||
+              r.right > vw + 0.5 ||
+              r.bottom > vh + 0.5
+            ) {
+              return `viewport:${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.right)},${Math.round(r.bottom)}`;
+            }
+            for (const anc of ancestraisComOverflowOculto(btn)) {
+              const ar = anc.getBoundingClientRect();
+              if (r.left < ar.left - 0.5 || r.right > ar.right + 0.5) {
+                const hitEsq = r.left + 3;
+                const hitDir = r.right - 3;
+                const cy = r.top + r.height / 2;
+                const hitE = document.elementFromPoint(hitEsq, cy);
+                const hitD = document.elementFromPoint(hitDir, cy);
+                const contem = (h: Element | null) =>
+                  h !== null && (btn === h || btn.contains(h));
+                if (!contem(hitE) || !contem(hitD)) {
+                  return `overflow-ancestral:${anc.className || anc.tagName}`;
+                }
+              }
+            }
+            return null;
+          }
+
+          function bordaExternaClicavel(btn: HTMLElement): string | null {
+            const r = btn.getBoundingClientRect();
+            const cy = r.top + r.height / 2;
+            const isAnterior = btn.hasAttribute("data-carrossel-anterior");
+            const px = isAnterior ? r.left + 3 : r.right - 3;
+            const hit = document.elementFromPoint(px, cy);
+            if (!hit || (hit !== btn && !btn.contains(hit))) {
+              const nome = hit?.nodeName?.toLowerCase() ?? "null";
+              const cls =
+                hit instanceof HTMLElement ? hit.className.slice(0, 40) : "";
+              return `elementFromPoint:${nome}.${cls}`;
+            }
+            return null;
+          }
+
+          const setas = [
+            ...regiao.querySelectorAll<HTMLElement>(".carrossel-seta"),
+          ].filter(
+            (b) =>
+              b.hasAttribute("data-carrossel-anterior") ||
+              b.hasAttribute("data-carrossel-proximo"),
+          );
+          if (setas.length === 0) {
+            return erros;
+          }
+          const palco = regiao.querySelector(".carrossel-palco");
+          const envEl = regiao.querySelector(".carrossel-palco-env");
+          if (palco && [...setas].some((s) => palco.contains(s))) {
+            erros.push(`${regiaoSel}@${largura}:seta-dentro-palco`);
+          }
+          if (envEl) {
+            for (const s of setas) {
+              if (!envEl.contains(s)) {
+                erros.push(`${regiaoSel}@${largura}:seta-fora-env`);
+              }
+            }
+          }
+          for (const s of setas) {
+            const cs = getComputedStyle(s);
+            if (cs.position === "static") {
+              erros.push(`${regiaoSel}@${largura}:seta-estatica-lado`);
+            }
+          }
+          for (const s of setas) {
+            const rec = setaDentroRecorte(s);
+            if (rec) {
+              erros.push(
+                `${regiaoSel}@${s.getAttribute("aria-label")}@${largura}:${rec}`,
+              );
+            }
+            const borda = bordaExternaClicavel(s);
+            if (borda) {
+              erros.push(
+                `${regiaoSel}@${s.getAttribute("aria-label")}@${largura}:${borda}`,
+              );
+            }
+          }
+          return erros;
+        },
+        { regiaoSel: sel, largura: vp.width },
+      );
+
+      errosTotais.push(...falhas);
+    }
+
+    expect(errosTotais, errosTotais.join("; ")).toEqual([]);
+  }
+});
+
+test("setas laterais sobrevivem resize 1440 → 768 → 390 → 1440", async ({
+  page,
+}) => {
+  const sequencia = [
+    { width: 1440, height: 900 },
+    { width: 768, height: 1024 },
+    { width: 390, height: 844 },
+    { width: 1440, height: 900 },
+  ] as const;
+
+  await page.setViewportSize(sequencia[0]);
+  await page.goto("/");
+  await page.waitForFunction(() => {
+    const secoes = document.querySelectorAll("[data-carrossel]");
+    return [...secoes].every(
+      (s) => s.getAttribute("data-carrossel-pronto") === "1",
+    );
+  });
+
+  for (const vp of sequencia.slice(1)) {
+    await page.setViewportSize(vp);
+    await page.waitForFunction(() => {
+      const secoes = document.querySelectorAll("[data-carrossel]");
+      return [...secoes].every(
+        (s) => s.getAttribute("data-carrossel-pronto") === "1",
+      );
+    });
+  }
+
+  await page.waitForFunction(() => document.fonts.ready);
+
+  await page
+    .locator(".carrossel-estante .carrossel-palco-env")
+    .scrollIntoViewIfNeeded();
+
+  const okLado = await page.evaluate(() => {
+    const estante = document.querySelector(".carrossel-estante");
+    if (!estante) {
+      return false;
+    }
+    const setas = [...estante.querySelectorAll<HTMLElement>(".carrossel-seta")];
+    if (setas.length !== 2) {
+      return false;
+    }
+    for (const s of setas) {
+      const r = s.getBoundingClientRect();
+      if (r.width < 44 || r.height < 44) {
+        return false;
+      }
+      const cy = r.top + r.height / 2;
+      const px = s.hasAttribute("data-carrossel-anterior")
+        ? r.left + 3
+        : r.right - 3;
+      const hit = document.elementFromPoint(px, cy);
+      if (!hit || (hit !== s && !s.contains(hit))) {
+        return false;
+      }
+    }
+    return !estante.querySelector(
+      "[data-carrossel-controles]:not([hidden]) .carrossel-seta",
+    );
+  });
+  expect(okLado).toBe(true);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForFunction(() => {
+    const sec = document.querySelector(".carrossel-estante");
+    return sec?.getAttribute("data-carrossel-pronto") === "1";
+  });
+  const controlesOk = await page.evaluate(() => {
+    const regiao = document.querySelector(".carrossel-estante");
+    if (!regiao) {
+      return false;
+    }
+    const controles = regiao.querySelector("[data-carrossel-controles]");
+    if (!controles || controles.hasAttribute("hidden")) {
+      return false;
+    }
+    const setas = [...controles.querySelectorAll(".carrossel-seta")];
+    return setas.length === 2;
+  });
+  expect(controlesOk).toBe(true);
+});
