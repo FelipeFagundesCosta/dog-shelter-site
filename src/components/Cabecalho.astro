@@ -33,7 +33,6 @@ function instagramHref(url: string): string {
     <span class="texto-curto">Todo livro vendido vira cuidado animal.</span>
     <span class="texto-longo">Todo livro vendido vira cuidado para um animal comunitário.</span>
     <div class="faixa-topo-extra">
-      <a href="/doar">Doe via PIX</a>
       {
         settings.instagram_url && (
           <a
@@ -76,9 +75,12 @@ function instagramHref(url: string): string {
         ))
       }
       <a class="nav-pix-mobile" href="/doar">Doe via PIX</a>
-      <a class="btn btn-prim nav-cta" href="/doar-livros">
-        Quero doar livros <Icone nome="heart" tamanho={18} cor="var(--branco)" />
-      </a>
+      <span class="nav-acoes">
+        <a class="btn btn-prim nav-cta nav-pix" href="/doar">Doe via PIX</a>
+        <a class="btn btn-prim nav-cta" href="/doar-livros">
+          Quero doar livros <Icone nome="heart" tamanho={18} cor="var(--branco)" />
+        </a>
+      </span>
     </nav>
   </div>
   <hr class="fio" />
