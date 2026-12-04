@@ -49,10 +49,10 @@ if (Astro.request.method === "POST") {
       db
         .prepare(
           `UPDATE site_settings SET
-           whatsapp_e164=?2, instagram_url=?3, email_publico=?4, endereco=?5, horario=?6,
-           pix_tipo=?7, pix_chave=?8, pix_nome=?9, pix_cidade=?10,
-           doacao_passos=?11, doacao_aceitos=?12, doacao_recusados=?13, doacao_entrega=?14,
-           atualizado_em=?15 WHERE id=1`,
+           whatsapp_e164=?1, instagram_url=?2, email_publico=?3, endereco=?4, horario=?5,
+           pix_tipo=?6, pix_chave=?7, pix_nome=?8, pix_cidade=?9,
+           doacao_passos=?10, doacao_aceitos=?11, doacao_recusados=?12, doacao_entrega=?13,
+           atualizado_em=?14 WHERE id=1`,
         )
         .bind(
           form.get("whatsapp_e164")?.toString().replace(/\D/g, "") || null,
