@@ -1,0 +1,102 @@
+const C={cream:'#F9E9C8',paper:'#FBF3E2',shadow:'#F2DCB5',navy:'#0F2A48',deep:'#0B2046',panel:'#16335C',blue:'#284C7A',orange:'#D35013',peach:'#F8CE99',gold:'#EAA526',bone:'#F7F7F2',white:'#FFFFFF'};
+const H={logo:'85d6d2c6f2de24c86cb82e9419a08e9ee35a0169',dog:'a171dba27c539decca33829c9b29ba532c26ffec',post:'d464dfb023ad7ed3b6434ea3e7321edf7d7ed55a'};
+const P=h=>[figma.util.solidPaint(h)];
+function T(chars,o={}){const p={characters:chars,name:o.name||chars.slice(0,28),fontName:{family:o.f||'Alegreya',style:o.s||'Regular'},fontSize:o.size||16,fills:P(o.c||C.navy),textAlignHorizontal:o.align||'LEFT'};
+ if(o.lh)p.lineHeight={value:o.lh,unit:'PERCENT'}; if(o.ls!=null)p.letterSpacing={value:o.ls,unit:'PERCENT'}; if(o.upper)p.textCase='UPPER'; if(o.u)p.textDecoration='UNDERLINE';
+ if(o.fill){p.layoutSizingHorizontal='FILL';p.textAutoResize='HEIGHT';} else if(o.w){p.width=o.w;p.textAutoResize='HEIGHT';}
+ return $fig.text(p);}
+function AL(o,ch){const {d,gap,p,bg,r,st,sw,fillW,fillH,w,h,align,justify,comp,...rest}=o||{};const pp=Array.isArray(p)?p:[p??0,p??0];
+ const pr={layoutMode:d==='H'?'HORIZONTAL':'VERTICAL',itemSpacing:gap??0,paddingTop:pp[0],paddingRight:pp[1],paddingBottom:pp[2]??pp[0],paddingLeft:pp[3]??pp[1],fills:bg?(Array.isArray(bg)?bg:P(bg)):[],...rest};
+ if(align)pr.counterAxisAlignItems=align; if(justify)pr.primaryAxisAlignItems=justify;
+ if(r!=null)pr.cornerRadius=r; if(st){pr.strokes=P(st);pr.strokeWeight=sw||1.5;pr.strokeAlign='INSIDE';}
+ if(w!=null)pr.width=w; if(h!=null)pr.height=h; if(fillW)pr.layoutSizingHorizontal='FILL'; if(fillH)pr.layoutSizingVertical='FILL';
+ return o&&o.comp?$fig.component(pr,ch||[]):$fig.autoLayout(pr,ch||[]);}
+const ICONS={
+ mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+ pin:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+ insta:'<rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>',
+ chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+ book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+ heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+ mega:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+ arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+ search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+ box:'<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+ menu:'<line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>',
+ bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+ pill:'<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
+ food:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 3 2h3Zm0 0v7"/>',
+ scissors:'<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>',
+ filter:'<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+ truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+ sparkle:'<path d="M12 3v3"/><path d="M12 18v3"/><path d="M3 12h3"/><path d="M18 12h3"/><path d="m5.6 5.6 2.1 2.1"/><path d="m16.3 16.3 2.1 2.1"/><path d="m5.6 18.4 2.1-2.1"/><path d="m16.3 7.7 2.1-2.1"/>',
+};
+const PAW='<ellipse cx="12" cy="16.2" rx="4.8" ry="4"/><ellipse cx="4.6" cy="10.2" rx="2.1" ry="2.7"/><ellipse cx="9" cy="5.6" rx="2.1" ry="2.8"/><ellipse cx="15" cy="5.6" rx="2.1" ry="2.8"/><ellipse cx="19.4" cy="10.2" rx="2.1" ry="2.7"/>';
+function I(n,c,s=24,sw=2){ if(n==='paw') return $fig.svg(`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${c}" xmlns="http://www.w3.org/2000/svg">${PAW}</svg>`,{name:'icon/paw'});
+ return $fig.svg(`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">${ICONS[n]}</svg>`,{name:'icon/'+n});}
+const IMG=(hash,w,h,r=0,name='img',mode='FILL')=>$fig.rectangle({name,width:w,height:h,cornerRadius:r,fills:[{type:'IMAGE',imageHash:hash,scaleMode:mode}]});
+const RECT=(w,h,c,r=0,name='rect')=>$fig.rectangle({name,width:w,height:h,cornerRadius:r,fills:P(c)});
+
+const BOOKS=[['Dom Casmurro','Machado de Assis','Bom estado','R$ 18,00',C.blue],['Capitães da Areia','Jorge Amado','Ótimo estado','R$ 22,00',C.orange],['A Hora da Estrela','Clarice Lispector','Marcas de uso','R$ 15,00','#5E7A5A'],['O Pequeno Príncipe','Antoine de Saint-Exupéry','Ótimo estado','R$ 20,00',C.gold],['Vidas Secas','Graciliano Ramos','Bom estado','R$ 16,00','#8C3B2E'],['Cem Anos de Solidão','Gabriel García Márquez','Bom estado','R$ 30,00',C.panel],['1984','George Orwell','Ótimo estado','R$ 28,00','#2E2E2E'],['Ensaio sobre a Cegueira','José Saramago','Bom estado','R$ 26,00','#B8460F'],['Dom Quixote','Miguel de Cervantes','Ótimo estado','R$ 35,00',C.blue]];
+const DOGS=[['Caramelo','Vivia na praça da matriz com uma pata machucada. Fez cirurgia, foi castrado e hoje é o mascote da feira.','Cirurgia + castração','R$ 620'],['Pipoca','Chegou com sarna e muito magra. Seis semanas de banho medicamentoso e ração reforçada depois, está irreconhecível.','Medicação + ração','R$ 340'],['Tião','Senhorzinho da rodoviária, cuidado por três vizinhas. A gente garante a ração e o vermífugo todo mês.','Ração mensal','R$ 95/mês']];
+const STATS=[['412','livros vendidos'],['R$ 3.480','arrecadados'],['37','animais atendidos'],['18','castrações pagas']];
+const STEPS=[['Separe','Escolha livros em boas condições: sem mofo, sem páginas faltando, sem rasgos grandes.','book'],['Chame a gente','Mande uma foto da pilha no WhatsApp ou no direct do Instagram. Respondemos em até 1 dia.','chat'],['Entregue','Traga no ponto de coleta no horário de atendimento ou combine uma retirada para 10+ livros.','box']];
+const ACCEPT=['Literatura, romances e poesia','Infantis e juvenis','HQs, mangás e gibis','Didáticos de até 5 anos','Não-ficção e biografias'];
+const REJECT=['Livros com mofo ou cupim','Enciclopédias e revistas antigas','Apostilas e livros rabiscados'];
+const SPLIT=[['food','Alimentação','45%',0.45],['scissors','Castração','30%',0.30],['pill','Medicação & cuidados básicos','25%',0.25]];
+const CONTACT=[['chat','WhatsApp','(00) 90000-0000'],['insta','Instagram','@caoquixote.sebo'],['mail','E-mail','contato@caoquixote.org'],['pin','Ponto de coleta','Rua Exemplo, 123 — Bairro, Cidade/UF'],['clock','Horário','Sábados, 9h às 13h']];
+const EX='exemplo';
+const tag=(label,bg,c,name)=>AL({d:'H',p:[5,11],r:999,bg,align:'CENTER',name:name||'Tag'},[T(label,{f:'Nunito',s:'ExtraBold',size:12,c,upper:true,ls:4,name:'Rótulo'})]);
+const hl=(t,size,o={})=>AL({d:'H',p:[0,6],bg:C.peach,r:3,name:'Marca-texto'},[T(t,{s:'Bold',size,c:o.c||C.orange,...o})]);
+const btn=(label,kind,icon='arrow',o={})=>{const f=kind==='prim'?C.orange:kind==='navy'?C.navy:null;return AL({d:'H',gap:10,p:o.p||[15,26],r:999,align:'CENTER',justify:'CENTER',bg:f,st:f?null:C.navy,sw:2,fillW:o.fill,name:'Botão · '+label},[T(label,{f:'Nunito',s:'ExtraBold',size:o.size||16,c:f?C.white:C.navy}),I(icon,f?C.white:C.navy,18)]);};
+const rule=(c=C.navy,h=2)=>RECT(10,h,c,0,'Fio').set({layoutSizingHorizontal:'FILL'});
+const kicker=(t,c=C.orange)=>AL({d:'H',gap:8,align:'CENTER'},[I('paw',c,16),T(t,{f:'Nunito',s:'ExtraBold',size:13,upper:true,ls:10,c})]);
+const pg=await figma.getNodeByIdAsync('4:2'); await figma.setCurrentPageAsync(pg);
+await figma.loadFontAsync({family:'Nunito',style:'ExtraBold'});
+const BookA='4:5', DogA='4:22';
+const RowA=AL({comp:true,name:'A / Livro linha (mobile)',w:350,d:'H',gap:14,p:12,r:14,bg:C.paper,st:C.navy,align:'CENTER'},[
+ AL({name:'Capa',w:72,h:104,r:6,bg:C.blue,p:8,justify:'MAX'},[T('T',{f:'Lilita One',size:12,c:C.cream,fill:true,lh:95,upper:true}).textProp('Capa título')]),
+ AL({fillW:true,gap:4},[T('Título',{s:'Bold',size:17,fill:true,lh:115}).textProp('Título'),T('Autor',{size:14,c:C.blue,fill:true}).textProp('Autor'),AL({d:'H',fillW:true,justify:'SPACE_BETWEEN',align:'CENTER'},[T('R$ 0',{f:'Lilita One',size:20,c:C.orange}).textProp('Preço'),AL({p:8,r:999,bg:C.navy},[I('chat',C.white,16)])])])]);
+$fig.get(pg.children.find(n=>n.name==='Componentes · Opção A').id).append(RowA);
+// MOBILE
+const m=AL({name:'A · Mobile · Home',w:390,bg:C.cream,x:1560,y:240},[
+ AL({d:'H',fillW:true,p:[8,20],bg:C.navy,justify:'CENTER'},[T('Todo livro vendido vira cuidado animal.',{f:'Nunito',s:'Bold',size:12,c:C.cream})]),
+ AL({d:'H',fillW:true,p:[14,20],justify:'SPACE_BETWEEN',align:'CENTER',name:'Nav'},[AL({d:'H',gap:10,align:'CENTER'},[IMG(H.logo,44,44,22,'Logo'),AL({},[T('CÃO QUIXOTE',{f:'Lilita One',size:20}),T('SEBO SOLIDÁRIO',{f:'Nunito',s:'ExtraBold',size:9,ls:16,c:C.orange})])]),AL({p:10,r:12,st:C.navy,sw:1.5},[I('menu',C.navy,22)])]),
+ rule(),
+ AL({fillW:true,p:[28,20,36],gap:20,name:'Hero'},[
+  T('SEUS LIVROS PARADOS PODEM SER MAIS ÚTEIS DO QUE VOCÊ IMAGINA!',{f:'Lilita One',size:38,lh:100,align:'CENTER',fill:true}),
+  AL({fillW:true,h:380,r:6,bg:C.panel,align:'CENTER',justify:'CENTER',p:16},[IMG(H.dog,270,344,4,'Cão leitor')]),
+  T('Aqui você doa, a gente vende e algum animal comunitário se beneficia!',{s:'Bold',size:24,lh:118,fill:true}),
+  AL({d:'H',gap:6},[hl('alimentação',18),hl('castração',18)]),AL({d:'H',gap:6},[hl('medicação & cuidados',18)]),
+  btn('Ver a estante','prim','book',{fill:true}),btn('Como doar','ghost','arrow',{fill:true})]),
+ AL({fillW:true,p:[0,20,36],gap:12,name:'Impacto'},[AL({d:'H',fillW:true,gap:12},STATS.slice(0,2).map(([n,l])=>AL({fillW:true,p:16,r:14,st:C.navy,bg:C.paper},[T(n,{f:'Lilita One',size:30,c:C.orange}),T(l,{s:'Bold',size:15})]))),AL({d:'H',fillW:true,gap:12},STATS.slice(2).map(([n,l])=>AL({fillW:true,p:16,r:14,st:C.navy,bg:C.paper},[T(n,{f:'Lilita One',size:30,c:C.orange}),T(l,{s:'Bold',size:15})]))),T('Números de exemplo',{f:'Nunito',size:11,c:C.blue})]),
+ AL({fillW:true,p:[36,20],gap:16,bg:C.shadow,name:'Na estante'},[kicker('Livros disponíveis'),T('NA ESTANTE AGORA',{f:'Lilita One',size:34}),...BOOKS.slice(0,3).map((b,i)=>$fig.instance(RowA,{name:'Livro '+i,layoutSizingHorizontal:'FILL',props:{'Capa título':b[0],'Título':b[0],'Autor':b[1]+' · '+b[2],'Preço':b[3]}})),btn('Ver estante completa','navy','arrow',{fill:true})]),
+ AL({fillW:true,p:[40,20],gap:16,name:'Como doar'},[kicker('Doe livros'),T('COMO DOAR',{f:'Lilita One',size:34}),...STEPS.map(([t,d,ic],i)=>AL({d:'H',fillW:true,gap:14,p:16,r:16,st:C.navy,bg:C.paper},[T(String(i+1).padStart(2,'0'),{f:'Lilita One',size:34,c:C.orange}),AL({fillW:true,gap:4},[T(t,{f:'Lilita One',size:20,upper:true}),T(d,{size:15,lh:140,fill:true})])])),
+  AL({fillW:true,p:18,gap:8,r:16,bg:C.navy},[T('A GENTE ACEITA',{f:'Lilita One',size:18,c:C.peach}),T('Literatura, infantis, HQs, didáticos recentes e não-ficção. Sem mofo, sem páginas faltando.',{size:15,c:C.cream,fill:true,lh:140})])]),
+ AL({fillW:true,p:[40,20],gap:16,bg:C.panel,name:'Cães'},[kicker('Quem a gente ajuda',C.peach),T('CÃES AJUDADOS',{f:'Lilita One',size:34,c:C.cream}),$fig.instance(DogA,{name:'Cão 0',layoutSizingHorizontal:'FILL',props:{'Nome':DOGS[0][0],'História':DOGS[0][1],'Custeio':DOGS[0][2],'Valor':DOGS[0][3]}}),AL({d:'H',gap:8,justify:'CENTER',fillW:true},[RECT(24,8,C.peach,99,'dot'),RECT(8,8,C.blue,99,'dot'),RECT(8,8,C.blue,99,'dot')])]),
+ AL({fillW:true,p:[40,20],gap:14,name:'Transparência'},[kicker('Transparência'),T('PARA ONDE VAI CADA REAL',{f:'Lilita One',size:30,fill:true,lh:105}),T('R$ 3.480 · exemplo',{f:'Lilita One',size:40,c:C.orange}),...SPLIT.map(([ic,l,v,f])=>AL({fillW:true,gap:6},[AL({d:'H',fillW:true,gap:8,align:'CENTER'},[I(ic,C.navy,18),T(l,{s:'Bold',size:15,fill:true}),T(v,{f:'Lilita One',size:18,c:C.orange})]),AL({d:'H',fillW:true,h:10,r:999,bg:C.shadow},[RECT(Math.round(f*350),10,C.orange,999,'Barra')])]))]),
+ AL({fillW:true,p:[0,20,40]},[AL({fillW:true,p:20,gap:12,r:20,st:C.navy,sw:2.5,align:'CENTER'},[I('mega',C.navy,40),T('Dá uma olhada aí na estante e, se tiver livro em boas condições,',{s:'Bold',size:17,align:'CENTER',fill:true}),hl('nos chama e traz pra gente!',22,{f:'Lilita One',s:'Regular'}),btn('Chamar no WhatsApp','prim','chat',{fill:true})])]),
+ AL({fillW:true,p:[36,20],gap:14,bg:C.navy,name:'Contato'},[T('CONTATO',{f:'Lilita One',size:24,c:C.peach}),...CONTACT.map(([ic,l,v])=>AL({d:'H',gap:12,align:'CENTER',fillW:true},[AL({p:9,r:999,bg:C.panel},[I(ic,C.peach,18)]),AL({gap:1,fillW:true},[T(l,{f:'Nunito',s:'ExtraBold',size:11,ls:8,upper:true,c:C.peach}),T(v+' · exemplo',{size:15,c:C.cream,fill:true})])])),rule(C.blue,1),T('© 2026 Cão Quixote · Sebo solidário',{f:'Nunito',size:12,c:C.peach})])]);
+// CATALOG desktop
+const filt=(title,items)=>AL({fillW:true,gap:10},[T(title,{f:'Nunito',s:'ExtraBold',size:13,ls:8,upper:true,c:C.orange}),...items.map((t,i)=>AL({d:'H',gap:10,align:'CENTER'},[AL({w:20,h:20,r:5,st:C.navy,sw:1.5,bg:i===0?C.navy:null,align:'CENTER',justify:'CENTER'},i===0?[I('check',C.white,14,3)]:[]),T(t,{size:17})]))]);
+const cat=AL({name:'A · Desktop · A estante (catálogo)',w:1440,bg:C.cream,x:2050,y:240},[
+ AL({d:'H',fillW:true,p:[20,96],justify:'SPACE_BETWEEN',align:'CENTER',name:'Navegação'},[AL({d:'H',gap:14,align:'CENTER'},[IMG(H.logo,64,64,32,'Logo'),AL({},[T('CÃO QUIXOTE',{f:'Lilita One',size:26}),T('SEBO SOLIDÁRIO',{f:'Nunito',s:'ExtraBold',size:11,ls:18,c:C.orange})])]),AL({d:'H',gap:32,align:'CENTER'},['A estante','Como doar','Cães ajudados','Transparência','Contato'].map((l,i)=>i===0?hl(l,16,{f:'Nunito',s:'ExtraBold',c:C.navy}):T(l,{f:'Nunito',s:'Bold',size:16}))),btn('Quero doar livros','prim','heart')]),
+ rule(C.navy,2),
+ AL({fillW:true,p:[48,96,32],gap:20,name:'Cabeçalho estante'},[kicker('Livros disponíveis para compra'),AL({d:'H',fillW:true,justify:'SPACE_BETWEEN',align:'MAX'},[T('A ESTANTE',{f:'Lilita One',size:88,lh:95}),AL({d:'H',w:520,p:[16,20],gap:12,r:999,st:C.navy,sw:2,bg:C.paper,align:'CENTER'},[I('search',C.navy,22),T('Buscar por título, autor ou gênero',{f:'Nunito',size:16,c:C.blue})])]),
+  T('Cada compra paga ração, castração e remédio para animais comunitários. 128 títulos na estante (exemplo).',{size:20,c:C.blue})]),
+ AL({d:'H',fillW:true,p:[0,96,64],gap:48,name:'Conteúdo'},[
+  AL({w:260,gap:28,p:24,r:20,st:C.navy,bg:C.paper,name:'Filtros'},[AL({d:'H',gap:8,align:'CENTER'},[I('filter',C.navy,18),T('Filtrar',{f:'Lilita One',size:24})]),filt('Gênero',['Todos','Literatura brasileira','Clássicos','Infantil e juvenil','HQs e mangás']),filt('Estado',['Qualquer','Ótimo','Bom','Marcas de uso']),filt('Preço',['Até R$ 15','R$ 15–30','Acima de R$ 30'])]),
+  AL({fillW:true,gap:32},[
+   AL({d:'H',fillW:true,justify:'SPACE_BETWEEN',align:'CENTER'},[AL({d:'H',gap:8},[tag('Todos',C.navy,C.white),tag('Novidades',C.paper,C.navy),tag('Até R$ 20',C.paper,C.navy),tag('Clássicos',C.paper,C.navy)]),T('Ordenar: mais recentes ▾',{f:'Nunito',s:'Bold',size:15})]),
+   ...[0,1,2].map(r=>AL({d:'H',fillW:true,gap:31,name:'Linha '+r},BOOKS.slice(r*3,r*3+3).map((b,j)=>$fig.instance(BookA,{name:'Livro '+(r*3+j),props:{'Capa título':b[0],'Capa autor':b[1],'Título':b[0],'Autor':b[1],'Preço':b[3]}})))),
+   AL({d:'H',gap:10,align:'CENTER',justify:'CENTER',fillW:true},['1','2','3','…','11'].map((n,i)=>AL({w:44,h:44,r:999,bg:i===0?C.navy:null,st:i===0?null:C.navy,align:'CENTER',justify:'CENTER'},[T(n,{f:'Nunito',s:'ExtraBold',size:16,c:i===0?C.white:C.navy})])))])]),
+ AL({fillW:true,p:[0,96,80]},[AL({d:'H',fillW:true,p:36,gap:32,r:24,bg:C.navy,align:'CENTER'},[AL({w:300,gap:8},[T('COMO COMPRAR',{f:'Lilita One',size:32,c:C.peach}),T('Sem carrinho, sem complicação.',{size:18,c:C.cream})]),...[['chat','1. Reserve','Clique em “Reservar” e fale com a gente no WhatsApp.'],['pin','2. Retire','Busque no ponto de coleta aos sábados ou combine entrega.'],['heart','3. Pague','Pix ou dinheiro. 100% do valor vai para a causa animal.']].map(([ic,t,d])=>AL({fillW:true,gap:8},[AL({d:'H',gap:10,align:'CENTER'},[I(ic,C.peach,22),T(t,{f:'Lilita One',size:22,c:C.cream})]),T(d,{size:16,c:C.bone,fill:true,lh:140})]))])]),
+ AL({d:'H',fillW:true,p:[28,96],bg:C.navy,justify:'SPACE_BETWEEN'},[T('© 2026 Cão Quixote · Sebo solidário',{f:'Nunito',size:13,c:C.peach}),T('WhatsApp (00) 90000-0000 · @caoquixote.sebo · exemplo',{f:'Nunito',size:13,c:C.peach})])]);
+await $fig.done();
+const fix=(root)=>root.query('INSTANCE').toArray().filter(n=>/^Livro \d/.test(n.name)).forEach(n=>{const i=+n.name.split(' ')[1];n.children[0].fills=P(BOOKS[i][4]);if(n.children[1]&&n.children[1].children&&n.children[1].children[0].type==='FRAME'){const t=n.children[1].children[0].children[0];if(t.type==='TEXT')t.characters=BOOKS[i][2];}});
+fix(m.node);fix(cat.node);
+m.screenshot({scale:0.5});cat.screenshot({scale:0.35});
+return {mobile:m.node.id,cat:cat.node.id,row:RowA.node.id};

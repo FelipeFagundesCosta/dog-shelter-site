@@ -1,0 +1,8 @@
+# Copie para .dev.vars (não commitar).
+# ACCESS_TEAM_DOMAIN: hostname do time no Access (ex.: seu-time.cloudflareaccess.com), sem https://
+# ACCESS_AUD: tag AUD da aplicação no Access (comparação exata).
+# ACCESS_DEV_BYPASS_EMAIL: e-mail tratado como identidade no dev local (ex.: dev-admin@test.local).
+# O bypass só vale com AMBIENTE=local; em preview e produção o Felipe define as variáveis no painel.
+ACCESS_TEAM_DOMAIN=
+ACCESS_AUD=
+ACCESS_DEV_BYPASS_EMAIL=dev-admin@test.local

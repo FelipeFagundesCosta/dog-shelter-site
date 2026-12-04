@@ -1,0 +1,50 @@
+---
+import Publico from "../../layouts/Publico.astro";
+import CaoCard from "../../components/CaoCard.astro";
+import EstadoVazio from "../../components/EstadoVazio.astro";
+import Icone from "../../components/Icone.astro";
+import { urlPublica } from "../../lib/midia";
+
+const db = Astro.locals.runtime.env.DB;
+const base = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
+const caes = await db
+  .prepare(
+    "SELECT slug, nome, historia, custeado, foto_chave, disponivel_para_adocao FROM caes WHERE publicado = 1 ORDER BY ordem ASC, nome ASC",
+  )
+  .all<{
+    slug: string;
+    nome: string;
+    historia: string;
+    custeado: string;
+    foto_chave: string | null;
+    disponivel_para_adocao: number;
+  }>();
+const lista = caes.results ?? [];
+---
+
+<Publico cheia title="Cães — Cão Quixote" description="Cães ajudados pelo sebo solidário.">
+  <section class="secao-painel" style="min-height: 50vh; padding-block: 48px">
+    <div class="miolo">
+      <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--pessego)" /> Histórias reais</p>
+      <h1>Cães ajudados</h1>
+      {
+        lista.length === 0 ? (
+          <EstadoVazio mensagem="Ainda não há cães publicados." />
+        ) : (
+          <div class="grade-caes">
+            {lista.map((c) => (
+              <CaoCard
+                slug={c.slug}
+                nome={c.nome}
+                historia={c.historia}
+                custeado={c.custeado}
+                fotoUrl={c.foto_chave ? urlPublica(base, c.foto_chave) : null}
+                disponivel_para_adocao={c.disponivel_para_adocao}
+              />
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+</Publico>

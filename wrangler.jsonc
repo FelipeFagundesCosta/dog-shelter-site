@@ -1,0 +1,75 @@
+{
+  "name": "cao-quixote",
+  "main": "./dist/_worker.js/index.js",
+  "compatibility_date": "2026-11-20",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cao-quixote-db",
+      "database_id": "00000000-0000-0000-0000-000000000001",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "SESSION",
+      "id": "00000000-0000-0000-0000-000000000003",
+    },
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MIDIA",
+      "bucket_name": "cao-quixote-midia",
+    },
+  ],
+  "vars": {
+    "AMBIENTE": "local",
+    "R2_PUBLIC_BASE_URL": "http://127.0.0.1:4321/r2",
+  },
+  "env": {
+    "preview": {
+      "vars": {
+        "AMBIENTE": "preview",
+        "R2_PUBLIC_BASE_URL": "https://pub-preview.r2.dev",
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "cao-quixote-db-preview",
+          "database_id": "00000000-0000-0000-0000-000000000002",
+          "migrations_dir": "migrations",
+        },
+      ],
+      "r2_buckets": [
+        {
+          "binding": "MIDIA",
+          "bucket_name": "cao-quixote-midia-preview",
+        },
+      ],
+    },
+    "production": {
+      "vars": {
+        "AMBIENTE": "producao",
+        "R2_PUBLIC_BASE_URL": "https://midia.caoquixote.org.br",
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "cao-quixote-db-production",
+          "database_id": "00000000-0000-0000-0000-000000000001",
+          "migrations_dir": "migrations",
+        },
+      ],
+      "r2_buckets": [
+        {
+          "binding": "MIDIA",
+          "bucket_name": "cao-quixote-midia-production",
+        },
+      ],
+    },
+  },
+}

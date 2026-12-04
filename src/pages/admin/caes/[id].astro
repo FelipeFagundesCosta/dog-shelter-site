@@ -1,0 +1,100 @@
+---
+import Admin from "../../../layouts/Admin.astro";
+import { csrfDoForm } from "../../../lib/admin/csrf-post";
+import { atualizarCao } from "../../../lib/caes";
+import { urlPublica, validarImagem, gravarMidia } from "../../../lib/midia";
+
+const id = Astro.params.id ?? "";
+const db = Astro.locals.runtime.env.DB;
+const cao = await db.prepare("SELECT * FROM caes WHERE id = ?1").bind(id).first<Record<string, unknown>>();
+if (!cao) return Astro.rewrite(new URL("/404", Astro.url));
+const csrf = Astro.locals.csrf!;
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const bloqueio = await csrfDoForm(
+    { locals: Astro.locals, request: Astro.request, cookies: Astro.cookies } as never,
+    form,
+  );
+  if (bloqueio) return bloqueio;
+  let foto = (cao.foto_chave as string | null) ?? null;
+  const arquivo = form.get("foto");
+  if (arquivo instanceof File && arquivo.size > 0) {
+    const bytes = new Uint8Array(await arquivo.arrayBuffer());
+    if (validarImagem(bytes)) {
+      foto = `caes/${crypto.randomUUID()}`;
+      await gravarMidia(Astro.locals.runtime.env.MIDIA, foto, bytes, arquivo.type);
+    }
+  }
+  await atualizarCao(
+    db,
+    id,
+    {
+      nome: form.get("nome")?.toString().trim() ?? "",
+      historia: form.get("historia")?.toString().trim() ?? "",
+      custeado: form.get("custeado")?.toString().trim() ?? "",
+      ordem: Number(form.get("ordem") ?? 0),
+      publicado: form.get("publicado") === "1" ? 1 : 0,
+      disponivel_para_adocao:
+        form.get("disponivel_para_adocao") === "1" ? 1 : 0,
+      foto_chave: foto,
+    },
+    Astro.locals.admin!.id,
+    Astro.locals.admin!.email,
+  );
+  return Astro.redirect(`/admin/caes/${id}`, 303);
+}
+
+const basePublica = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
+const fotoChave = cao.foto_chave as string | null;
+const mostrarPrevia =
+  typeof basePublica === "string" &&
+  basePublica.length > 0 &&
+  typeof fotoChave === "string" &&
+  fotoChave.length > 0;
+const urlFoto = mostrarPrevia ? urlPublica(basePublica, fotoChave) : "";
+---
+
+<Admin title="Editar cão">
+  <h1>Editar {cao.nome}</h1>
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value={csrf} />
+    <label for="nome">Nome</label>
+    <input class="campo" id="nome" name="nome" value={cao.nome as string} required />
+    <label for="historia">História</label>
+    <textarea class="campo" id="historia" name="historia" rows="6" required>{cao.historia}</textarea>
+    <label for="custeado">Custeado</label>
+    <textarea class="campo" id="custeado" name="custeado" rows="3" required>{cao.custeado}</textarea>
+    <label for="ordem">Ordem</label>
+    <input class="campo" id="ordem" name="ordem" type="number" value={String(cao.ordem)} />
+    <label><input class="caixa-marcar" name="publicado" type="checkbox" value="1" checked={cao.publicado === 1} /> Publicado</label>
+    <label
+      ><input
+        class="caixa-marcar"
+        name="disponivel_para_adocao"
+        type="checkbox"
+        value="1"
+        checked={cao.disponivel_para_adocao === 1}
+      /> Disponível para adoção</label
+    >
+    <label for="foto">Nova foto</label>
+    {
+      mostrarPrevia && (
+        <img
+          class="arquivo-previa"
+          src={urlFoto}
+          alt={`Foto atual de ${cao.nome}`}
+          width="72"
+          height="96"
+        />
+      )
+    }
+    <div class="arquivo">
+      <input class="campo" id="foto" name="foto" type="file" accept="image/*" />
+      <label class="btn btn-marinho arquivo-acao" for="foto">Escolher arquivo</label>
+      <span class="arquivo-nome" aria-live="polite"></span>
+    </div>
+    <button type="submit" class="btn btn-prim">Salvar</button>
+  </form>
+  <p><a class="btn btn-perigo" href={`/admin/caes/${id}/excluir`}>Excluir</a></p>
+</Admin>

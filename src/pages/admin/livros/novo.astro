@@ -1,0 +1,129 @@
+---
+import Admin from "../../../layouts/Admin.astro";
+import { csrfDoForm } from "../../../lib/admin/csrf-post";
+import { criarLivro, precoValido } from "../../../lib/livros";
+import { validarImagem, gravarMidia } from "../../../lib/midia";
+import { reaisParaCentavos } from "../../../lib/text";
+
+let erros: string[] = [];
+const csrf = Astro.locals.csrf!;
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const bloqueio = await csrfDoForm(
+    { locals: Astro.locals, request: Astro.request, cookies: Astro.cookies } as never,
+    form,
+  );
+  if (bloqueio) return bloqueio;
+
+  const titulo = form.get("titulo")?.toString().trim() ?? "";
+  const autor = form.get("autor")?.toString().trim() ?? "";
+  const genero = form.get("genero")?.toString().trim() ?? "";
+  const conservacao = form.get("conservacao")?.toString() ?? "bom";
+  const preco = reaisParaCentavos(form.get("preco")?.toString() ?? "");
+  const status = form.get("status")?.toString() ?? "disponivel";
+  const publicado = form.get("publicado") === "1" ? 1 : 0;
+  let capa_chave: string | null = null;
+
+  if (!titulo || !autor || !genero) erros.push("Preencha título, autor e gênero.");
+  if (preco == null || !precoValido(preco)) erros.push("Preço entre R$ 1,00 e R$ 9.999,99.");
+
+  const arquivo = form.get("capa");
+  if (arquivo instanceof File && arquivo.size > 0) {
+    const bytes = new Uint8Array(await arquivo.arrayBuffer());
+    if (!validarImagem(bytes)) {
+      erros.push("Capa inválida (JPEG, PNG ou WebP, até 5 MB).");
+    } else {
+      capa_chave = `capas/${crypto.randomUUID()}`;
+      const tipo = arquivo.type || "image/png";
+      await gravarMidia(Astro.locals.runtime.env.MIDIA, capa_chave, bytes, tipo);
+    }
+  }
+
+  if (erros.length === 0 && preco != null) {
+    await criarLivro(
+      Astro.locals.runtime.env.DB,
+      { titulo, autor, genero, conservacao, preco_centavos: preco, status, publicado, capa_chave },
+      Astro.locals.admin!.id,
+      Astro.locals.admin!.email,
+    );
+    return Astro.redirect("/admin/livros", 303);
+  }
+  Astro.response.status = 400;
+}
+---
+
+<Admin title="Novo livro">
+  <h1>Novo livro</h1>
+  {
+    erros.length > 0 && (
+      <div class="erros" tabindex="-1">
+        <ul>
+          {erros.map((e) => (
+            <li>{e}</li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value={csrf} />
+    <label for="titulo">Título</label>
+    <input class="campo" id="titulo" name="titulo" required maxlength="160" />
+    <label for="autor">Autor</label>
+    <input class="campo" id="autor" name="autor" required maxlength="160" />
+    <label for="genero">Gênero</label>
+    <input class="campo" id="genero" name="genero" required maxlength="40" />
+    <label for="conservacao">Conservação</label>
+    <select class="campo" id="conservacao" name="conservacao">
+      <option value="otimo">Ótimo</option>
+      <option value="bom" selected>
+        Bom
+      </option>
+      <option value="regular">Regular</option>
+      <option value="gasto">Gasto</option>
+    </select>
+    <label for="preco">Preço (R$)</label>
+    <input class="campo" id="preco" name="preco" required inputmode="decimal" />
+    <label for="status">Status</label>
+    <select class="campo" id="status" name="status">
+      <option value="disponivel">Disponível</option>
+      <option value="reservado">Reservado</option>
+      <option value="vendido">Vendido</option>
+    </select>
+    <label for="publicado">
+      <input class="caixa-marcar" id="publicado" name="publicado" type="checkbox" value="1" checked /> Publicado
+    </label>
+    <label for="capa">Capa</label>
+    <div class="arquivo">
+      <input class="campo" id="capa" name="capa" type="file" accept="image/jpeg,image/png,image/webp" />
+      <label class="btn btn-marinho arquivo-acao" for="capa">Escolher arquivo</label>
+      <span class="arquivo-nome" aria-live="polite"></span>
+    </div>
+    <button type="submit" class="btn btn-prim">Salvar</button>
+  </form>
+</Admin>
+
+<style>
+  form label {
+    display: block;
+    margin-top: 1rem;
+  }
+  form label:has(> input.caixa-marcar) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+  }
+  input:not([type="checkbox"]):not([type="file"]),
+  select {
+    width: 100%;
+    max-width: 28rem;
+  }
+  form label.arquivo-acao {
+    display: inline-flex;
+    width: auto;
+    max-width: none;
+    margin-top: 0;
+  }
+</style>

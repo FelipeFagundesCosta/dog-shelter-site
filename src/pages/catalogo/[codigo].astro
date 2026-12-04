@@ -1,0 +1,120 @@
+---
+import Publico from "../../layouts/Publico.astro";
+import { buscarPorCodigo } from "../../lib/catalogo";
+import { lerSettings } from "../../lib/settings";
+import { urlReserva } from "../../lib/whatsapp";
+import { centavosParaReais, CONSERVACAO_LABEL } from "../../lib/text";
+import { urlPublica } from "../../lib/midia";
+import { classeCapa } from "../../lib/capa";
+import Icone from "../../components/Icone.astro";
+import ComoComprar from "../../components/ComoComprar.astro";
+
+const codigo = Astro.params.codigo ?? "";
+const db = Astro.locals.runtime.env.DB;
+const livro = await buscarPorCodigo(db, codigo);
+
+if (!livro || livro.publicado !== 1) {
+  return Astro.rewrite(new URL("/404", Astro.url));
+}
+
+const settings = await lerSettings(db);
+const baseR2 = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
+const capaUrl = livro.capa_chave ? urlPublica(baseR2, livro.capa_chave) : null;
+const podeReservar = livro.status === "disponivel" && settings.whatsapp_e164 != null;
+const waUrl = podeReservar
+  ? urlReserva(settings.whatsapp_e164!, livro.titulo, livro.autor, livro.codigo)
+  : null;
+const classePoster = classeCapa(livro.codigo);
+const tagClass =
+  livro.conservacao === "otimo"
+    ? "tag tag-otimo"
+    : livro.conservacao === "bom"
+      ? "tag tag-bom"
+      : "tag tag-marcas";
+---
+
+<Publico
+  cheia
+  title={`${livro.titulo} — Catálogo Cão Quixote`}
+  description={`${livro.titulo}, de ${livro.autor}. ${centavosParaReais(livro.preco_centavos)}.`}
+>
+  <div class="miolo ficha-livro">
+    <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--laranja)" /> {livro.genero}</p>
+    <div class="ficha-grade">
+      <div>
+        {
+          capaUrl ? (
+            <img
+              src={capaUrl}
+              alt={`Capa do livro ${livro.titulo}`}
+              width="360"
+              height="486"
+              loading="lazy"
+              class="ficha-capa"
+            />
+          ) : (
+            <div class:list={["capa-poster", "ficha-capa", classePoster]}>
+              <span class="capa-titulo">{livro.titulo}</span>
+              <span class="capa-autor">{livro.autor}</span>
+            </div>
+          )
+        }
+      </div>
+      <div>
+        <h1>{livro.titulo}</h1>
+        <p class="autor-ficha">{livro.autor}</p>
+        <p><span class={tagClass}>{CONSERVACAO_LABEL[livro.conservacao] ?? livro.conservacao}</span></p>
+        <p class="preco-ficha">{centavosParaReais(livro.preco_centavos)}</p>
+        {
+          podeReservar && waUrl ? (
+            <a class="btn btn-prim" href={waUrl} target="_blank" rel="noopener noreferrer">
+              Reservar no WhatsApp (sai do site)
+            </a>
+          ) : null
+        }
+        <ComoComprar endereco={settings.endereco} />
+        <p><a href="/catalogo">Voltar à estante</a></p>
+      </div>
+    </div>
+  </div>
+</Publico>
+
+<style>
+  .ficha-grade {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: start;
+    padding: 2rem 0;
+  }
+  .ficha-capa {
+    width: 100%;
+    max-width: 360px;
+    aspect-ratio: 1 / 1.35;
+    border-radius: 16px;
+    border: 1.5px solid var(--marinho);
+    box-sizing: border-box;
+  }
+  .capa-poster.ficha-capa {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20px;
+  }
+  img.ficha-capa {
+    display: block;
+    object-fit: cover;
+    padding: 0;
+  }
+  .preco-ficha {
+    font-family: var(--fonte-titulo);
+    font-size: 3.25rem;
+    color: var(--laranja);
+    margin: 0.5rem 0 1rem;
+  }
+  @media (max-width: 767px) {
+    .ficha-grade {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

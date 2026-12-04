@@ -1,0 +1,49 @@
+---
+import Admin from "../../layouts/Admin.astro";
+import { dataBr } from "../../lib/text";
+
+const limite = new Date();
+limite.setMonth(limite.getMonth() - 24);
+const desde = limite.toISOString().replace(/\.\d{3}Z$/, "Z");
+
+const rows = await Astro.locals.runtime.env.DB.prepare(
+  `SELECT admin_email, acao, entidade, resumo, criado_em
+   FROM auditoria WHERE criado_em >= ?1 ORDER BY criado_em DESC LIMIT 500`,
+)
+  .bind(desde)
+  .all<{
+    admin_email: string;
+    acao: string;
+    entidade: string;
+    resumo: string;
+    criado_em: string;
+  }>();
+---
+
+<Admin title="Histórico">
+  <h1>Histórico (24 meses)</h1>
+  <div class="tabela-rolar">
+    <table class="tabela">
+    <thead>
+      <tr>
+        <th>Quando</th>
+        <th>Quem</th>
+        <th>Ação</th>
+        <th>Resumo</th>
+      </tr>
+    </thead>
+    <tbody>
+      {(rows.results ?? []).map((r) => (
+        <tr>
+          <td>{dataBr(r.criado_em)}</td>
+          <td>{r.admin_email}</td>
+          <td>
+            {r.acao} ({r.entidade})
+          </td>
+          <td>{r.resumo}</td>
+        </tr>
+      ))}
+    </tbody>
+    </table>
+  </div>
+</Admin>

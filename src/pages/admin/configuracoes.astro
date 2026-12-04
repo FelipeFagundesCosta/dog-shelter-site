@@ -1,0 +1,130 @@
+---
+import Admin from "../../layouts/Admin.astro";
+import { csrfDoForm } from "../../lib/admin/csrf-post";
+import { lerSettings } from "../../lib/settings";
+import { agoraIso } from "../../lib/db";
+import { stmtAuditoria } from "../../lib/auditoria";
+import { removerAcentoAscii, removerAcentoCidade } from "../../lib/pix";
+
+const db = Astro.locals.runtime.env.DB;
+const csrf = Astro.locals.csrf!;
+const s = await lerSettings(db);
+let erros: string[] = [];
+
+function pixCoerente(tipo: string, chave: string): boolean {
+  if (tipo === "email") return chave.includes("@");
+  if (tipo === "cpf") return /^\d{11}$/.test(chave.replace(/\D/g, ""));
+  if (tipo === "telefone") {
+    const d = chave.replace(/\D/g, "");
+    return d.length >= 10 && d.length <= 13;
+  }
+  if (tipo === "aleatoria") return /^[0-9a-f-]{36}$/i.test(chave);
+  return false;
+}
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const bloqueio = await csrfDoForm(
+    { locals: Astro.locals, request: Astro.request, cookies: Astro.cookies } as never,
+    form,
+  );
+  if (bloqueio) return bloqueio;
+
+  const pix_tipo = form.get("pix_tipo")?.toString() || null;
+  const pix_chave = form.get("pix_chave")?.toString().trim() || null;
+  const pix_nome = form.get("pix_nome")?.toString().trim() || null;
+  const pix_cidade = form.get("pix_cidade")?.toString().trim() || null;
+  const pixPreenchido = pix_tipo && pix_chave && pix_nome && pix_cidade;
+  const pixVazio = !pix_tipo && !pix_chave && !pix_nome && !pix_cidade;
+  if (!pixPreenchido && !pixVazio) erros.push("PIX: preencha todos os campos ou deixe todos vazios.");
+  if (pixPreenchido && pix_tipo && pix_chave && !pixCoerente(pix_tipo, pix_chave)) {
+    erros.push("Chave PIX incoerente com o tipo.");
+  }
+  if (pix_nome && removerAcentoAscii(pix_nome).length > 25) erros.push("Nome PIX longo demais.");
+  if (pix_cidade && removerAcentoCidade(pix_cidade).length > 15) erros.push("Cidade PIX longa demais.");
+
+  if (erros.length === 0) {
+    const agora = agoraIso();
+    await db.batch([
+      db
+        .prepare(
+          `UPDATE site_settings SET
+           whatsapp_e164=?2, instagram_url=?3, email_publico=?4, endereco=?5, horario=?6,
+           pix_tipo=?7, pix_chave=?8, pix_nome=?9, pix_cidade=?10,
+           doacao_passos=?11, doacao_aceitos=?12, doacao_recusados=?13, doacao_entrega=?14,
+           atualizado_em=?15 WHERE id=1`,
+        )
+        .bind(
+          form.get("whatsapp_e164")?.toString().replace(/\D/g, "") || null,
+          form.get("instagram_url")?.toString().trim() || null,
+          form.get("email_publico")?.toString().trim() || null,
+          form.get("endereco")?.toString().trim() || null,
+          form.get("horario")?.toString().trim() || null,
+          pixVazio ? null : pix_tipo,
+          pixVazio ? null : pix_chave,
+          pixVazio ? null : pix_nome,
+          pixVazio ? null : pix_cidade,
+          form.get("doacao_passos")?.toString().trim() || null,
+          form.get("doacao_aceitos")?.toString().trim() || null,
+          form.get("doacao_recusados")?.toString().trim() || null,
+          form.get("doacao_entrega")?.toString().trim() || null,
+          agora,
+        ),
+      stmtAuditoria(
+        db,
+        Astro.locals.admin!.id,
+        Astro.locals.admin!.email,
+        "editar",
+        "settings",
+        "1",
+        "Configurações atualizadas",
+      ),
+    ]);
+    return Astro.redirect("/admin/configuracoes", 303);
+  }
+  Astro.response.status = 400;
+}
+---
+
+<Admin title="Configurações">
+  <h1>Configurações</h1>
+  <form method="post" class="config-secoes">
+    <input type="hidden" name="csrf" value={csrf} />
+    <h2>Contato</h2>
+    <label for="whatsapp_e164">WhatsApp (só dígitos)</label>
+    <input class="campo" id="whatsapp_e164" name="whatsapp_e164" value={s.whatsapp_e164 ?? ""} />
+    <label for="instagram_url">Instagram URL</label>
+    <input class="campo" id="instagram_url" name="instagram_url" value={s.instagram_url ?? ""} />
+    <label for="email_publico">E-mail público</label>
+    <input class="campo" id="email_publico" name="email_publico" type="email" value={s.email_publico ?? ""} />
+    <label for="endereco">Endereço</label>
+    <textarea class="campo" id="endereco" name="endereco" rows="2">{s.endereco ?? ""}</textarea>
+    <label for="horario">Horário</label>
+    <textarea class="campo" id="horario" name="horario" rows="2">{s.horario ?? ""}</textarea>
+    <h2>PIX</h2>
+    <label for="pix_tipo">Tipo</label>
+    <select class="campo" id="pix_tipo" name="pix_tipo">
+      <option value="">—</option>
+      <option value="email" selected={s.pix_tipo === "email"}>E-mail</option>
+      <option value="cpf" selected={s.pix_tipo === "cpf"}>CPF</option>
+      <option value="telefone" selected={s.pix_tipo === "telefone"}>Telefone</option>
+      <option value="aleatoria" selected={s.pix_tipo === "aleatoria"}>Aleatória</option>
+    </select>
+    <label for="pix_chave">Chave</label>
+    <input class="campo" id="pix_chave" name="pix_chave" value={s.pix_chave ?? ""} />
+    <label for="pix_nome">Nome recebedor</label>
+    <input class="campo" id="pix_nome" name="pix_nome" value={s.pix_nome ?? ""} />
+    <label for="pix_cidade">Cidade</label>
+    <input class="campo" id="pix_cidade" name="pix_cidade" value={s.pix_cidade ?? ""} />
+    <h2>Doação de livros</h2>
+    <label for="doacao_passos">Passos</label>
+    <textarea class="campo" id="doacao_passos" name="doacao_passos" rows="3">{s.doacao_passos ?? ""}</textarea>
+    <label for="doacao_aceitos">Aceitos</label>
+    <textarea class="campo" id="doacao_aceitos" name="doacao_aceitos" rows="3">{s.doacao_aceitos ?? ""}</textarea>
+    <label for="doacao_recusados">Recusados</label>
+    <textarea class="campo" id="doacao_recusados" name="doacao_recusados" rows="3">{s.doacao_recusados ?? ""}</textarea>
+    <label for="doacao_entrega">Entrega</label>
+    <textarea class="campo" id="doacao_entrega" name="doacao_entrega" rows="3">{s.doacao_entrega ?? ""}</textarea>
+    <button type="submit" class="btn btn-prim">Salvar</button>
+  </form>
+</Admin>

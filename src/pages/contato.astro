@@ -1,0 +1,120 @@
+---
+import Publico from "../layouts/Publico.astro";
+import Icone from "../components/Icone.astro";
+import { lerSettings } from "../lib/settings";
+
+const s = await lerSettings(Astro.locals.runtime.env.DB);
+
+function val(v: string | null): string {
+  return v ?? "Ainda não informado";
+}
+
+function hrefInstagram(valor: string): string {
+  if (valor.startsWith("@")) return `https://instagram.com/${valor.slice(1)}`;
+  return valor;
+}
+---
+
+<Publico cheia title="Contato — Cão Quixote" description="Fale com a equipe do Cão Quixote.">
+  <div class="miolo contato-miolo">
+    <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--laranja)" /> Fale conosco</p>
+    <h1>Contato</h1>
+    <div class="contato-cards">
+      <div class="cartao item-contato">
+        <div class="icone-circulo"><Icone nome="chat" tamanho={20} cor="var(--pessego)" /></div>
+        <div>
+          <p class="rotulo">WhatsApp</p>
+          <p class="valor">
+            {
+              s.whatsapp_e164 ? (
+                <a href={`https://wa.me/${s.whatsapp_e164}`} target="_blank" rel="noopener noreferrer">
+                  {s.whatsapp_e164} (sai do site)
+                </a>
+              ) : (
+                val(null)
+              )
+            }
+          </p>
+        </div>
+      </div>
+      <div class="cartao item-contato">
+        <div class="icone-circulo"><Icone nome="insta" tamanho={20} cor="var(--pessego)" /></div>
+        <div>
+          <p class="rotulo">Instagram</p>
+          <p class="valor">
+            {
+              s.instagram_url ? (
+                <a href={hrefInstagram(s.instagram_url)} target="_blank" rel="noopener noreferrer">
+                  {s.instagram_url} (sai do site)
+                </a>
+              ) : (
+                val(null)
+              )
+            }
+          </p>
+        </div>
+      </div>
+      <div class="cartao item-contato">
+        <div class="icone-circulo"><Icone nome="mail" tamanho={20} cor="var(--pessego)" /></div>
+        <div>
+          <p class="rotulo">E-mail</p>
+          <p class="valor">
+            {s.email_publico ? <a href={`mailto:${s.email_publico}`}>{s.email_publico}</a> : val(null)}
+          </p>
+        </div>
+      </div>
+      <div class="cartao item-contato">
+        <div class="icone-circulo"><Icone nome="pin" tamanho={20} cor="var(--pessego)" /></div>
+        <div>
+          <p class="rotulo">Endereço</p>
+          <p class="valor">{val(s.endereco)}</p>
+        </div>
+      </div>
+      <div class="cartao item-contato">
+        <div class="icone-circulo"><Icone nome="clock" tamanho={20} cor="var(--pessego)" /></div>
+        <div>
+          <p class="rotulo">Horário</p>
+          <p class="valor">{val(s.horario)}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</Publico>
+
+<style>
+  .contato-cards {
+    display: grid;
+    gap: 1rem;
+    max-width: 640px;
+  }
+  .contato-cards .item-contato {
+    display: flex;
+    gap: 12px;
+    border: none;
+  }
+  .contato-cards .rotulo {
+    font-family: var(--fonte-ui);
+    font-weight: 800;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--marinho);
+    margin: 0 0 4px;
+  }
+  .contato-cards .valor {
+    margin: 0;
+    color: var(--marinho);
+  }
+  .contato-cards .valor a {
+    color: var(--marinho);
+  }
+  .icone-circulo {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--painel);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+</style>

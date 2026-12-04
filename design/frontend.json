@@ -1,0 +1,96 @@
+{
+  "baseUrl": "http://localhost:4321",
+  "subir": "npm run dev:local",
+  "viewports": {
+    "desktop": [1440, 900],
+    "tablet": [768, 1024],
+    "mobile": [390, 844]
+  },
+  "tokens": {
+    "cores": {
+      "creme": "#F9E9C8",
+      "creme-claro": "#FBF3E2",
+      "papel": "#F2DCB5",
+      "marinho": "#0F2A48",
+      "painel": "#16335C",
+      "boina": "#284C7A",
+      "laranja": "#D35013",
+      "laranja-escuro": "#B8460F",
+      "laranja-tinta": "#A13C0D",
+      "pessego": "#F8CE99",
+      "dourado": "#EAA526",
+      "osso": "#F7F7F2",
+      "branco": "#FFFFFF",
+      "marinho-fundo": "#0B2046"
+    },
+    "coresExtras": ["#5E7A5A", "#8C3B2E", "#2E2E2E"],
+    "fontes": ["Lilita One", "Alegreya", "Nunito"]
+  },
+  "menuMobile": {
+    "path": "/",
+    "cabecalho": "header",
+    "botao": "header button[aria-controls]",
+    "links": "header nav a",
+    "alturaMaxCabecalho": 140
+  },
+  "admin": {},
+  "rotas": [
+    {
+      "nome": "home",
+      "path": "/",
+      "referencias": {
+        "desktop": "referencias/A-desktop-home.png",
+        "mobile": "referencias/A-mobile-home.png",
+        "op3Desktop": "referencias/op3-home-desktop.png",
+        "op3Mobile": "referencias/op3-home-mobile.png"
+      }
+    },
+    {
+      "nome": "catalogo",
+      "path": "/catalogo",
+      "referencias": { "desktop": "referencias/A-desktop-catalogo.png" }
+    },
+    { "nome": "catalogo-busca", "path": "/catalogo?q=quixote" },
+    {
+      "nome": "livro",
+      "path": "/catalogo",
+      "seguir": "main a[href^='/catalogo/']"
+    },
+    { "nome": "caes", "path": "/caes" },
+    { "nome": "adocao", "path": "/adocao" },
+    { "nome": "cao", "path": "/caes", "seguir": "main a[href^='/caes/']" },
+    { "nome": "doar-livros", "path": "/doar-livros" },
+    { "nome": "doar-pix", "path": "/doar" },
+    { "nome": "contato", "path": "/contato" },
+    { "nome": "transparencia", "path": "/transparencia" },
+    { "nome": "privacidade", "path": "/privacidade" },
+    { "nome": "404", "path": "/pagina-que-nao-existe" },
+    { "nome": "admin-painel", "path": "/admin" },
+    { "nome": "admin-livros", "path": "/admin/livros" },
+    { "nome": "admin-livro-novo", "path": "/admin/livros/novo" },
+    { "nome": "admin-caes", "path": "/admin/caes" },
+    {
+      "nome": "admin-transparencia",
+      "path": "/admin/transparencia"
+    },
+    { "nome": "admin-equipe", "path": "/admin/equipe" },
+    {
+      "nome": "admin-configuracoes",
+      "path": "/admin/configuracoes"
+    },
+    { "nome": "admin-historico", "path": "/admin/historico" }
+  ],
+  "refinoCarrossel": {
+    "viewportsPx": [390, 768, 1024, 1440],
+    "cartoesCaes": { "ate767": 1, "de768a1199": 2, "de1200": 3 },
+    "cartoesEstante": { "ate767": 1, "de768a1023": 2, "de1024": 3 },
+    "passo": 1,
+    "setas": ["Anterior", "Próximo"],
+    "semBotoes": ["Pausar movimentação", "Continuar movimentação"],
+    "alvoSetaMinPx": 44,
+    "setasMobileAbaixo768": true,
+    "grito390MinPx": 24,
+    "intervaloDestaqueMs": 9000,
+    "intervaloFaixaMs": 7500
+  }
+}

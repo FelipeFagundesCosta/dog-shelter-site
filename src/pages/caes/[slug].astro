@@ -1,0 +1,82 @@
+---
+import Publico from "../../layouts/Publico.astro";
+import Icone from "../../components/Icone.astro";
+import { urlPublica } from "../../lib/midia";
+
+const slug = Astro.params.slug ?? "";
+const db = Astro.locals.runtime.env.DB;
+const cao = await db
+  .prepare(
+    "SELECT nome, historia, custeado, foto_chave, publicado, disponivel_para_adocao FROM caes WHERE slug = ?1",
+  )
+  .bind(slug)
+  .first<{
+    nome: string;
+    historia: string;
+    custeado: string;
+    foto_chave: string | null;
+    publicado: number;
+    disponivel_para_adocao: number;
+  }>();
+
+if (!cao || cao.publicado !== 1) {
+  return Astro.rewrite(new URL("/404", Astro.url));
+}
+
+const base = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
+const foto = cao.foto_chave ? urlPublica(base, cao.foto_chave) : null;
+---
+
+<Publico cheia title={`${cao.nome} — Cão Quixote`} description={cao.historia.slice(0, 120)}>
+  <div class="miolo detalhe-cao">
+    <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--laranja)" /> Cão ajudado</p>
+    {
+      foto ? (
+        <img
+          src={foto}
+          alt={`Foto de ${cao.nome}`}
+          width="480"
+          height="360"
+          loading="lazy"
+          class="foto-cao"
+        />
+      ) : (
+        <div class="foto-placeholder">
+          <Icone nome="paw" tamanho={44} cor="var(--boina)" />
+          foto do cão
+        </div>
+      )
+    }
+    {
+      cao.disponivel_para_adocao === 1 && (
+        <span class="tag tag-adocao">Disponível para adoção</span>
+      )
+    }
+    <h1>{cao.nome}</h1>
+    <p class="texto">{cao.historia}</p>
+    <div class="cartao">
+      <p class="custeio-rotulo">O sebo custeou</p>
+      <p>{cao.custeado}</p>
+    </div>
+    <p class="acoes">
+      <a class="btn btn-prim" href="/doar">Ajude com PIX</a>{" "}
+      <a class="btn btn-fantasma" href="/doar-livros">Doe livros</a>
+    </p>
+    <p><a href="/caes">Voltar à lista</a></p>
+  </div>
+</Publico>
+
+<style>
+  .texto {
+    white-space: pre-line;
+  }
+  .custeio-rotulo {
+    font-family: var(--fonte-ui);
+    font-weight: 800;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--boina);
+    margin: 0 0 4px;
+  }
+</style>

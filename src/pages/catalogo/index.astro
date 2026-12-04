@@ -1,0 +1,233 @@
+---
+import Publico from "../../layouts/Publico.astro";
+import LivroCard from "../../components/LivroCard.astro";
+import EstadoVazio from "../../components/EstadoVazio.astro";
+import Icone from "../../components/Icone.astro";
+import ComoComprar from "../../components/ComoComprar.astro";
+import {
+  parseFiltros,
+  listarLivros,
+  listarGeneros,
+  hrefPaginacao,
+  ITENS_POR_PAGINA,
+} from "../../lib/catalogo";
+import { urlPublica } from "../../lib/midia";
+import { lerSettings } from "../../lib/settings";
+import { urlReserva } from "../../lib/whatsapp";
+import { CONSERVACAO_LABEL } from "../../lib/text";
+
+const db = Astro.locals.runtime.env.DB;
+const baseR2 = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
+const params = Astro.url.searchParams;
+const filtros = parseFiltros(params);
+const { livros, total } = await listarLivros(db, filtros);
+const generos = await listarGeneros(db);
+const settings = await lerSettings(db);
+const totalPaginas = Math.max(1, Math.ceil(total / ITENS_POR_PAGINA));
+
+function linkComPreco(min: number | null, max: number | null): string {
+  const next = new URLSearchParams(params);
+  if (min == null) next.delete("preco_min");
+  else next.set("preco_min", String(min));
+  if (max == null) next.delete("preco_max");
+  else next.set("preco_max", String(max));
+  next.delete("pagina");
+  const q = next.toString();
+  return q ? `?${q}` : "/catalogo";
+}
+
+const faixa15 = filtros.precoMin == null && filtros.precoMax === 1500;
+const faixa1530 = filtros.precoMin === 1500 && filtros.precoMax === 3000;
+const faixa30 = filtros.precoMin === 3000 && filtros.precoMax == null;
+
+const temClassicos = generos.some((g) => g.genero_norm === "classicos");
+const todosAtivo =
+  !filtros.q &&
+  filtros.genero === "todos" &&
+  filtros.conservacao === "todas" &&
+  filtros.disponibilidade === "disponivel" &&
+  filtros.precoMin == null &&
+  filtros.precoMax == null &&
+  filtros.ordem === "recentes" &&
+  filtros.pagina === 1;
+---
+
+<Publico
+  cheia
+  rodapeCompacto
+  title="A estante — Cão Quixote"
+  description="Livros usados do sebo solidário."
+>
+  <div class="pagina-estante miolo estante-cabecalho">
+    <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--laranja)" /> Livros disponíveis para compra</p>
+    <div class="estante-topo">
+      <h1>A estante</h1>
+      <form class="busca-pilula" method="get" action="/catalogo">
+        <Icone nome="search" tamanho={22} cor="var(--marinho)" />
+        <input
+          name="q"
+          type="search"
+          maxlength="40"
+          value={filtros.q}
+          placeholder="Buscar por título, autor ou gênero"
+          aria-label="Buscar"
+        />
+        {filtros.ordem !== "recentes" && <input type="hidden" name="ordem" value={filtros.ordem} />}
+        {filtros.precoMin != null && <input type="hidden" name="preco_min" value={filtros.precoMin / 100} />}
+        {filtros.precoMax != null && <input type="hidden" name="preco_max" value={filtros.precoMax / 100} />}
+      </form>
+    </div>
+    <p class="estante-contagem">{total} título{total === 1 ? "" : "s"} encontrado{total === 1 ? "" : "s"}</p>
+  </div>
+
+  <div class="miolo estante-corpo pagina-estante">
+    <details class="filtros">
+      <summary><Icone nome="filter" tamanho={20} /> Filtrar</summary>
+      <form id="form-filtros" method="get" action="/catalogo">
+        {filtros.q && <input type="hidden" name="q" value={filtros.q} />}
+        {filtros.precoMin != null && <input type="hidden" name="preco_min" value={filtros.precoMin / 100} />}
+        {filtros.precoMax != null && <input type="hidden" name="preco_max" value={filtros.precoMax / 100} />}
+
+        <div class="grupo-filtro">
+          <p class="rotulo-filtro">Gênero</p>
+          <label class="opcao">
+            <input class="escolha" type="radio" name="genero" value="todos" checked={filtros.genero === "todos"} />
+            Todos
+          </label>
+          {generos.map((g) => (
+            <label class="opcao">
+              <input
+                class="escolha"
+                type="radio"
+                name="genero"
+                value={g.genero_norm}
+                checked={filtros.genero === g.genero_norm}
+              />
+              {g.genero}
+            </label>
+          ))}
+        </div>
+
+        <div class="grupo-filtro">
+          <p class="rotulo-filtro">Estado</p>
+          {(["todas", "otimo", "bom", "regular", "gasto"] as const).map((v) => (
+            <label class="opcao">
+              <input class="escolha" type="radio" name="conservacao" value={v} checked={filtros.conservacao === v} />
+              {v === "todas" ? "Qualquer" : (CONSERVACAO_LABEL[v] ?? v)}
+            </label>
+          ))}
+        </div>
+
+        <div class="grupo-filtro">
+          <p class="rotulo-filtro">Preço</p>
+          <div class="faixas-preco">
+            <a class:list={{ ativo: faixa15 }} href={linkComPreco(null, 15)}>Até R$ 15</a>
+            <a class:list={{ ativo: faixa1530 }} href={linkComPreco(15, 30)}>R$ 15–30</a>
+            <a class:list={{ ativo: faixa30 }} href={linkComPreco(30, null)}>Acima de R$ 30</a>
+          </div>
+        </div>
+
+        <div class="grupo-filtro">
+          <p class="rotulo-filtro">Disponibilidade</p>
+          {(
+            [
+              ["disponivel", "Disponíveis"],
+              ["reservado", "Reservados"],
+              ["vendido", "Vendidos"],
+              ["todos", "Todos"],
+            ] as const
+          ).map(([v, label]) => (
+            <label class="opcao">
+              <input
+                class="escolha"
+                type="radio"
+                name="disponibilidade"
+                value={v}
+                checked={filtros.disponibilidade === v}
+              />
+              {label}
+            </label>
+          ))}
+        </div>
+
+        <p><button type="submit" class="btn btn-marinho">Aplicar</button></p>
+      </form>
+    </details>
+
+    <div>
+      <div class="atalhos-estante">
+        <a class:list={{ ativo: todosAtivo }} href="/catalogo">Todos</a>
+        <a class:list={{ ativo: filtros.ordem === "recentes" && !todosAtivo }} href="?ordem=recentes">Novidades</a>
+        <a href="?preco_max=20">Até R$ 20</a>
+        {temClassicos && <a href="?genero=classicos">Clássicos</a>}
+        <div class="ordem-wrap">
+          <label for="ordem">Ordenar:</label>
+          <select class="campo" id="ordem" name="ordem" form="form-filtros">
+            <option value="recentes" selected={filtros.ordem === "recentes"}>mais recentes</option>
+            <option value="preco_asc" selected={filtros.ordem === "preco_asc"}>menor preço</option>
+            <option value="preco_desc" selected={filtros.ordem === "preco_desc"}>maior preço</option>
+            <option value="titulo" selected={filtros.ordem === "titulo"}>título</option>
+          </select>
+        </div>
+      </div>
+
+      {
+        livros.length === 0 ? (
+          <>
+            <EstadoVazio mensagem="Nenhum livro encontrado" />
+            <p><a href="/catalogo">Limpar filtros</a></p>
+          </>
+        ) : (
+          <div class="grade-livros">
+            {livros.map((l) => (
+              <LivroCard
+                codigo={l.codigo}
+                titulo={l.titulo}
+                autor={l.autor}
+                conservacao={l.conservacao}
+                preco_centavos={l.preco_centavos}
+                status={l.status}
+                capaUrl={l.capa_chave ? urlPublica(baseR2, l.capa_chave) : null}
+                reservaHref={
+                  l.status === "disponivel" && settings.whatsapp_e164
+                    ? urlReserva(settings.whatsapp_e164, l.titulo, l.autor, l.codigo)
+                    : null
+                }
+                variante="card"
+              />
+            ))}
+          </div>
+        )
+      }
+
+      <nav class="paginacao-circulos" aria-label="Páginas">
+        {Array.from({ length: totalPaginas }, (_, i) => i + 1).map((p) =>
+          p === filtros.pagina ? (
+            <span class="atual" aria-current="page">
+              {p}
+            </span>
+          ) : (
+            <a href={hrefPaginacao(params, p)}>{p}</a>
+          ),
+        )}
+      </nav>
+
+    </div>
+  </div>
+  <div class="miolo">
+    <ComoComprar />
+  </div>
+  <script>
+    const painelFiltros = document.querySelector("details.filtros");
+  const sincFiltros = () => {
+    if (!painelFiltros) return;
+    if (window.matchMedia("(max-width: 1023px)").matches) {
+      painelFiltros.removeAttribute("open");
+    } else {
+      painelFiltros.setAttribute("open", "");
+    }
+  };
+  sincFiltros();
+  window.matchMedia("(max-width: 1023px)").addEventListener("change", sincFiltros);
+  </script>
+</Publico>

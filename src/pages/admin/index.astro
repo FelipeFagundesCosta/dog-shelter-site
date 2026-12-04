@@ -1,0 +1,38 @@
+---
+import Admin from "../../layouts/Admin.astro";
+import {
+  SQL_RESUMO_CAES,
+  SQL_RESUMO_LANCAMENTOS,
+  SQL_RESUMO_LIVROS,
+  numeroResumo,
+} from "../../lib/admin/resumo";
+
+const db = Astro.locals.runtime.env.DB;
+const [linhaLivros, linhaCaes, linhaLancamentos] = await Promise.all([
+  db.prepare(SQL_RESUMO_LIVROS).first<{ n: number }>(),
+  db.prepare(SQL_RESUMO_CAES).first<{ n: number }>(),
+  db.prepare(SQL_RESUMO_LANCAMENTOS).first<{ n: number }>(),
+]);
+const nLivros = numeroResumo(linhaLivros?.n);
+const nCaes = numeroResumo(linhaCaes?.n);
+const nLancamentos = numeroResumo(linhaLancamentos?.n);
+---
+
+<Admin title="Início">
+  <h1>Painel</h1>
+  <p class="resumo-ola">Resumo do que está cadastrado.</p>
+  <div class="resumo-grade">
+    <article class="resumo-cartao">
+      <p class="resumo-numero" data-resumo="livros">{nLivros}</p>
+      <p class="resumo-legenda">livros cadastrados</p>
+    </article>
+    <article class="resumo-cartao">
+      <p class="resumo-numero" data-resumo="caes">{nCaes}</p>
+      <p class="resumo-legenda">cães cadastrados</p>
+    </article>
+    <article class="resumo-cartao">
+      <p class="resumo-numero" data-resumo="lancamentos">{nLancamentos}</p>
+      <p class="resumo-legenda">lançamentos</p>
+    </article>
+  </div>
+</Admin>

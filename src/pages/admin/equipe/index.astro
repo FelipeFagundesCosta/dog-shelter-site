@@ -1,0 +1,144 @@
+---
+import Admin from "../../../layouts/Admin.astro";
+import { csrfDoForm } from "../../../lib/admin/csrf-post";
+import {
+  MSG_DUPLICADO,
+  MSG_EMAIL,
+  MSG_NOME,
+  desativarMembro,
+  reativarMembro,
+  validarEmailEquipe,
+  validarNome,
+} from "../../../lib/auth/equipe";
+import { agoraIso } from "../../../lib/db";
+import { stmtAuditoria } from "../../../lib/auditoria";
+
+const db = Astro.locals.runtime.env.DB;
+const admin = Astro.locals.admin!;
+const csrf = Astro.locals.csrf!;
+let aviso = "";
+
+const admins = await db
+  .prepare("SELECT id, nome, email, ativo FROM admins ORDER BY nome")
+  .all<{ id: string; nome: string; email: string; ativo: number }>();
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const bloqueio = await csrfDoForm(
+    { locals: Astro.locals, request: Astro.request, cookies: Astro.cookies } as never,
+    form,
+  );
+  if (bloqueio) return bloqueio;
+  const acao = form.get("acao")?.toString();
+  const alvo = form.get("id")?.toString() ?? "";
+
+  if (acao === "criar") {
+    const nome = form.get("nome")?.toString() ?? "";
+    const email = form.get("email")?.toString() ?? "";
+    if (!validarNome(nome)) {
+      aviso = MSG_NOME;
+      Astro.response.status = 400;
+    } else if (!validarEmailEquipe(email)) {
+      aviso = MSG_EMAIL;
+      Astro.response.status = 400;
+    } else {
+      const emailNorm = email.trim().toLowerCase();
+      const duplicado = await db
+        .prepare("SELECT id FROM admins WHERE email = ?1")
+        .bind(emailNorm)
+        .first();
+      if (duplicado) {
+        aviso = MSG_DUPLICADO;
+        Astro.response.status = 400;
+      } else {
+        const id = crypto.randomUUID();
+        const agora = agoraIso();
+        try {
+          await db.batch([
+            db
+              .prepare(
+                `INSERT INTO admins (id, nome, email, ativo, criado_em, atualizado_em)
+                 VALUES (?1,?2,?3,1,?4,?5)`,
+              )
+              .bind(id, nome.trim(), emailNorm, agora, agora),
+            stmtAuditoria(
+              db,
+              admin.id,
+              admin.email,
+              "equipe",
+              "admin",
+              id,
+              `Nova pessoa ${emailNorm}`,
+            ),
+          ]);
+          return Astro.redirect("/admin/equipe", 303);
+        } catch {
+          aviso = MSG_DUPLICADO;
+          Astro.response.status = 400;
+        }
+      }
+    }
+  }
+
+  if (acao === "desativar" && alvo) {
+    const r = await desativarMembro(db, alvo, admin.id, admin.email);
+    if (!r.ok) {
+      aviso = r.msg ?? "Erro";
+      Astro.response.status = 400;
+    } else return Astro.redirect("/admin/equipe", 303);
+  }
+
+  if (acao === "reativar" && alvo) {
+    const r = await reativarMembro(db, alvo, admin.id, admin.email);
+    if (!r.ok) {
+      aviso = r.msg ?? "Erro";
+      Astro.response.status = 400;
+    } else return Astro.redirect("/admin/equipe", 303);
+  }
+}
+---
+
+<Admin title="Equipe">
+  <h1>Equipe</h1>
+  {aviso && <div class="msg-erro">{aviso}</div>}
+  <div class="tabela-rolar">
+    <table class="tabela">
+      <thead>
+        <tr><th>Nome</th><th>E-mail</th><th>Ativo</th><th>Ações</th></tr>
+      </thead>
+      <tbody>
+        {(admins.results ?? []).map((a) => (
+          <tr>
+            <td>{a.nome}</td>
+            <td>{a.email}</td>
+            <td>{a.ativo ? "Sim" : "Não"}</td>
+            <td class="acoes-linha">
+              <form method="post">
+                <input type="hidden" name="csrf" value={csrf} />
+                <input type="hidden" name="id" value={a.id} />
+                {a.ativo ? (
+                  <button name="acao" value="desativar" type="submit" class="btn btn-perigo">Desativar</button>
+                ) : (
+                  <button name="acao" value="reativar" type="submit" class="btn btn-fantasma">Reativar</button>
+                )}
+              </form>
+              <a class="btn btn-perigo" href={`/admin/equipe/${a.id}/excluir`}>
+                Remover
+              </a>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <h2>Nova pessoa</h2>
+  <form method="post">
+    <input type="hidden" name="csrf" value={csrf} />
+    <input type="hidden" name="acao" value="criar" />
+    <label for="nome">Nome</label>
+    <input class="campo" id="nome" name="nome" required />
+    <label for="email">E-mail</label>
+    <input class="campo" id="email" name="email" type="email" required />
+    <button type="submit" class="btn btn-prim">Criar</button>
+  </form>
+</Admin>

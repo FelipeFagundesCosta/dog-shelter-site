@@ -1,0 +1,60 @@
+---
+import {
+  INTERVALO_DESTAQUE_MS,
+  INTERVALO_FAIXA_MS,
+} from "../lib/carrossel";
+
+interface Props {
+  rotulo: string;
+  rotulos: string[];
+  rotuloPontos: string;
+  modo: "pagina" | "faixa";
+  vagas: "um" | "estante" | "caes";
+  class?: string;
+}
+
+const { rotulo, rotulos, rotuloPontos, modo, vagas, class: className } =
+  Astro.props;
+const modoClasse = modo === "pagina" ? "carrossel-pagina" : "carrossel-faixa";
+const intervalo =
+  modo === "pagina" ? INTERVALO_DESTAQUE_MS : INTERVALO_FAIXA_MS;
+const rotulosJson = JSON.stringify(rotulos);
+---
+
+<section
+  class:list={["carrossel", modoClasse, className]}
+  data-carrossel
+  data-modo={modo}
+  data-vagas={vagas}
+  data-intervalo={intervalo}
+  data-rotulos={rotulosJson}
+  aria-roledescription="carousel"
+  aria-label={rotulo}
+>
+  <div class="carrossel-palco-env">
+    <div class="carrossel-palco">
+      <div
+        class="carrossel-trilho"
+        data-carrossel-trilho
+        data-fase="assentado"
+        tabindex="0"
+      >
+        <slot />
+      </div>
+    </div>
+  </div>
+  <div class="carrossel-controles" data-carrossel-controles hidden>
+    <div
+      class="carrossel-pontos"
+      data-carrossel-pontos
+      data-rotulo-pontos={rotuloPontos}
+      role="group"
+      hidden
+    >
+    </div>
+  </div>
+</section>
+
+<script>
+  import "../scripts/carrossel.ts";
+</script>

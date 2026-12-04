@@ -1,0 +1,36 @@
+---
+import Icone from "./Icone.astro";
+
+interface Props {
+  endereco?: string | null;
+}
+
+const { endereco } = Astro.props;
+
+const passos = [
+  { icone: "book" as const, titulo: "1. Escolha", texto: "Escolha o livro na estante" },
+  { icone: "chat" as const, titulo: "2. Reserve", texto: "Chame no WhatsApp para reservar" },
+  {
+    icone: "pin" as const,
+    titulo: "3. Retire",
+    texto: endereco
+      ? `Retire no ponto de coleta combinado: ${endereco}`
+      : "Retire no ponto de coleta combinado",
+  },
+];
+---
+
+<div class="como-comprar">
+  <h2>Como comprar</h2>
+  <div class="passos-grade">
+    {
+      passos.map((p) => (
+        <div class="passo-item">
+          <Icone nome={p.icone} tamanho={22} cor="var(--pessego)" />
+          <h3>{p.titulo}</h3>
+          <p>{p.texto}</p>
+        </div>
+      ))
+    }
+  </div>
+</div>

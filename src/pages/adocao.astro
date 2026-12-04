@@ -1,0 +1,57 @@
+---
+import Publico from "../layouts/Publico.astro";
+import CaoCard from "../components/CaoCard.astro";
+import EstadoVazio from "../components/EstadoVazio.astro";
+import Icone from "../components/Icone.astro";
+import { SQL_CAES_ADOCAO } from "../lib/impacto";
+import { urlPublica } from "../lib/midia";
+
+const db = Astro.locals.runtime.env.DB;
+const base = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
+const caes = await db.prepare(SQL_CAES_ADOCAO).all<{
+  slug: string;
+  nome: string;
+  historia: string;
+  custeado: string;
+  foto_chave: string | null;
+  disponivel_para_adocao: number;
+}>();
+const lista = caes.results ?? [];
+---
+
+<Publico
+  cheia
+  title="Adoção — Cão Quixote"
+  description="Animais disponíveis para adoção no sebo solidário Cão Quixote."
+>
+  <div class="miolo pagina-adocao">
+    <p class="kicker">
+      <Icone nome="paw" tamanho={18} cor="var(--laranja-tinta)" /> Adoção
+    </p>
+    <h1>Disponíveis para adoção</h1>
+    {
+      lista.length === 0 ? (
+        <EstadoVazio mensagem="Nenhum animal está disponível para adoção agora. Quando aparecer um, ele fica aqui." />
+      ) : (
+        <>
+          <div class="grade-caes">
+            {lista.map((c) => (
+              <CaoCard
+                slug={c.slug}
+                nome={c.nome}
+                historia={c.historia}
+                custeado={c.custeado}
+                fotoUrl={c.foto_chave ? urlPublica(base, c.foto_chave) : null}
+                disponivel_para_adocao={c.disponivel_para_adocao}
+              />
+            ))}
+          </div>
+          <p>Gostou de algum? Fala com o sebo.</p>
+        </>
+      )
+    }
+    <p>
+      <a class="btn btn-prim" href="/contato">Falar com o sebo</a>
+    </p>
+  </div>
+</Publico>

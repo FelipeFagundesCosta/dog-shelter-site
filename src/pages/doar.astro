@@ -1,0 +1,63 @@
+---
+import Publico from "../layouts/Publico.astro";
+import BarrasMes from "../components/BarrasMes.astro";
+import Icone from "../components/Icone.astro";
+import { lerSettings, pixCompleto } from "../lib/settings";
+import { montarPayload } from "../lib/pix";
+import { listarPorMes } from "../lib/transparencia";
+
+const s = await lerSettings(Astro.locals.runtime.env.DB);
+const ok = pixCompleto(s);
+const payload = ok
+  ? montarPayload({ chave: s.pix_chave!, nome: s.pix_nome!, cidade: s.pix_cidade! })
+  : "";
+const meses = await listarPorMes(Astro.locals.runtime.env.DB);
+const mes = meses[0] ?? null;
+---
+
+<Publico cheia title="Doar — Cão Quixote" description="Doação por PIX ao Cão Quixote.">
+  <div class="miolo secao-pad">
+    <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--laranja)" /> Apoie a causa</p>
+    <h1>Doar via PIX</h1>
+    {
+      !ok ? (
+        <p class="cartao">O PIX para doação ainda não está disponível.</p>
+      ) : (
+        <>
+          <p>Escaneie o QR ou copie a chave PIX. Não há valor fixo no código.</p>
+          <div class="cartao cartao-pix">
+            <img
+              class="qr-pix"
+              src="/doar/qr"
+              width="280"
+              height="280"
+              alt="QR Code PIX da doação"
+            />
+            <label for="chave-pix">Chave PIX</label>
+            <input id="chave-pix" class="campo" type="text" readonly value={s.pix_chave!} />
+            <label for="payload-pix">Copia e cola</label>
+            <input id="payload-pix" class="campo" type="text" readonly value={payload} />
+            <p>
+              <button type="button" class="btn btn-prim" id="copiar-chave">
+                <Icone nome="check" tamanho={18} cor="var(--branco)" class="icone-copiado" />
+                <span class="copiar-rotulo">Copiar código PIX</span>
+              </button>
+              <span id="copiar-anuncio" class="sr-only" aria-live="polite"></span>
+            </p>
+          </div>
+          <script>
+            import "../scripts/copiar.ts";
+          </script>
+        </>
+      )
+    }
+    {
+      mes && (
+        <div class="secao-painel painel-destaque">
+          <h2>Para onde vai cada real</h2>
+          <BarrasMes mes={mes} iconePainel />
+        </div>
+      )
+    }
+  </div>
+</Publico>

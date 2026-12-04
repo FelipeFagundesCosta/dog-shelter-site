@@ -1,0 +1,63 @@
+---
+import type { MesTransparencia } from "../lib/transparencia";
+import { CATEGORIA_LABEL } from "../lib/text";
+import { porcentagem } from "../lib/impacto";
+import Icone from "./Icone.astro";
+import { centavosParaReais } from "../lib/text";
+
+interface Props {
+  mes: MesTransparencia;
+  mostrarTotal?: boolean;
+  iconePainel?: boolean;
+}
+
+const { mes, mostrarTotal = true, iconePainel = false } = Astro.props;
+const corIcone = iconePainel ? "var(--pessego)" : "var(--marinho)";
+const ordem = ["alimentacao", "castracao", "medicamentos", "cuidados", "outros"];
+const icones: Record<string, "food" | "cross" | "scissors" | "pill" | "sparkle" | "box"> = {
+  alimentacao: "food",
+  castracao: "cross",
+  medicamentos: "pill",
+  cuidados: "sparkle",
+  outros: "box",
+};
+
+const somas = new Map<string, number>();
+for (const item of mes.itens) {
+  somas.set(item.categoria, (somas.get(item.categoria) ?? 0) + item.valor_centavos);
+}
+const total = mes.total_centavos;
+---
+
+<div class="barras-mes">
+  {
+    mostrarTotal && (
+      <p class="total-lilita" aria-label="Total do mês">
+        {centavosParaReais(total)}
+      </p>
+    )
+  }
+  {
+    ordem.map((cat) => {
+      const parte = somas.get(cat);
+      if (parte == null || parte === 0) return null;
+      const pct = porcentagem(parte, total);
+      return (
+        <div class="barra-item">
+          <div class="barra-topo">
+            <span class="barra-rotulo">
+              <Icone nome={icones[cat]} tamanho={22} cor={corIcone} />
+              {CATEGORIA_LABEL[cat] ?? cat}
+            </span>
+            <span class="barra-pct">{pct}%</span>
+          </div>
+          <div class="barra-trilho" role="presentation">
+            <svg viewBox="0 0 100 14" preserveAspectRatio="none" width="100%" height="14" aria-hidden="true">
+              <rect x="0" y="0" width={pct} height="14" fill="#d35013" rx="7" />
+            </svg>
+          </div>
+        </div>
+      );
+    })
+  }
+</div>

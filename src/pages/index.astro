@@ -1,0 +1,383 @@
+---
+import Publico from "../layouts/Publico.astro";
+import LivroCard from "../components/LivroCard.astro";
+import CaoCard from "../components/CaoCard.astro";
+import Carrossel from "../components/Carrossel.astro";
+import BarrasMes from "../components/BarrasMes.astro";
+import Icone from "../components/Icone.astro";
+import {
+  buscarIndicadores,
+  SQL_ESTANTE_HOME,
+  SQL_CAES_HOME,
+} from "../lib/impacto";
+import {
+  ordenarCaesHome,
+  trechoHistoria,
+  rotuloVerAdocao,
+} from "../lib/carrossel";
+import type { LivroLista } from "../lib/catalogo";
+import { listarPorMes } from "../lib/transparencia";
+import { doacaoCompleta, lerSettings, linhasTexto } from "../lib/settings";
+import { urlPublica } from "../lib/midia";
+import { urlReserva } from "../lib/whatsapp";
+import { mesAnoBr } from "../lib/text";
+
+const db = Astro.locals.runtime.env.DB;
+const baseR2 = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
+const indicadores = await buscarIndicadores(db);
+const livros = await db.prepare(SQL_ESTANTE_HOME).all<LivroLista>();
+const caes = await db
+  .prepare(SQL_CAES_HOME)
+  .all<{
+    slug: string;
+    nome: string;
+    historia: string;
+    custeado: string;
+    foto_chave: string | null;
+    disponivel_para_adocao: number;
+    ordem: number;
+  }>();
+const meses = await listarPorMes(db);
+const mesDestaque = meses[0] ?? null;
+const settings = await lerSettings(db);
+const completo = doacaoCompleta(settings);
+const passos = linhasTexto(settings.doacao_passos);
+const aceitos = linhasTexto(settings.doacao_aceitos);
+const recusados = linhasTexto(settings.doacao_recusados);
+const listaLivros = livros.results ?? [];
+const listaCaes = ordenarCaesHome(caes.results ?? []);
+const destaques = listaCaes.filter((c) => c.disponivel_para_adocao === 1);
+---
+
+<Publico
+  cheia
+  title="Cão Quixote — Sebo solidário"
+  description="Sebo solidário: vendemos livros usados e ajudamos cães de rua com a renda."
+>
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    href="/brand/cao-lendo.webp"
+    fetchpriority="high"
+  />
+  <section class="hero-home miolo">
+    <div class="hero-titulo-linha">
+      <svg
+        class="hero-tracos"
+        width="34"
+        height="40"
+        viewBox="0 0 34 40"
+        fill="none"
+        stroke="#D35013"
+        stroke-width="4"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M4 6 16 14"></path>
+        <path d="M2 22H16"></path>
+        <path d="M4 36 16 30"></path>
+      </svg>
+      <h1>Seus livros parados podem ser mais úteis do que você imagina!</h1>
+      <svg
+        class="hero-tracos"
+        width="34"
+        height="40"
+        viewBox="0 0 34 40"
+        fill="none"
+        stroke="#D35013"
+        stroke-width="4"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M30 6 18 14"></path>
+        <path d="M32 22H18"></path>
+        <path d="M30 36 18 30"></path>
+      </svg>
+    </div>
+    <hr class="fio fio-hero" />
+    <div class="hero-grade">
+      <div class="hero-chamada">
+        <p class="hero-lead">
+          Aqui você doa, a gente vende e algum animal comunitário se beneficia!
+        </p>
+        <hr class="fio" />
+        <p class="hero-vira">
+          <Icone nome="paw" tamanho={40} cor="var(--marinho)" />
+          Todo dinheiro arrecadado vira
+        </p>
+        <p class="causa">
+          <span class="marca-texto"
+            >alimentação, castração, medicação &amp; cuidados básicos!</span
+          >
+        </p>
+        <div class="hero-botoes">
+          <a class="btn btn-prim" href="/catalogo">
+            Ver a estante <Icone nome="book" tamanho={18} cor="var(--branco)" />
+          </a>
+          <a class="btn btn-fantasma" href="/doar-livros">Como doar</a>
+        </div>
+      </div>
+      <hr class="hero-fio-vertical" aria-hidden="true" />
+      <div class="hero-painel">
+        <img
+          src="/brand/cao-lendo.webp"
+          alt="Ilustração de um cão lendo um livro"
+          width="430"
+          height="548"
+          fetchpriority="high"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="miolo">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="num">{indicadores.livrosVendidos}</span>
+        <p class="rotulo">livros vendidos</p>
+        <p class="legenda">desde o início</p>
+      </div>
+      <div class="stat-card">
+        <span class="num">{indicadores.arrecadados}</span>
+        <p class="rotulo">arrecadados</p>
+        <p class="legenda">em vendas</p>
+      </div>
+      <div class="stat-card">
+        <span class="num">{indicadores.animaisAtendidos}</span>
+        <p class="rotulo">animais ajudados</p>
+        <p class="legenda">publicados</p>
+      </div>
+      <div class="stat-card">
+        <span class="num">{indicadores.animaisParaAdocao}</span>
+        <p class="rotulo">animais para adoção</p>
+        <p class="legenda">disponíveis</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao-papel">
+    <div class="miolo">
+      <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--laranja)" /> Livros disponíveis</p>
+      <h2>Na estante agora</h2>
+      <p>
+        <a class="btn btn-marinho" href="/catalogo">Ver estante completa</a>
+      </p>
+      {
+        listaLivros.length > 0 && (
+          <Carrossel
+            modo="faixa"
+            rotulo="Livros na estante"
+            rotulos={listaLivros.map((l) => l.titulo)}
+            rotuloPontos="Posições da estante"
+            vagas="estante"
+            class="carrossel-estante"
+          >
+            {listaLivros.map((l) => (
+              <div class="carrossel-item" data-carrossel-item>
+                <LivroCard
+                  codigo={l.codigo}
+                  titulo={l.titulo}
+                  autor={l.autor}
+                  conservacao={l.conservacao}
+                  preco_centavos={l.preco_centavos}
+                  status={l.status}
+                  capaUrl={l.capa_chave ? urlPublica(baseR2, l.capa_chave) : null}
+                  reservaHref={
+                    l.status === "disponivel" && settings.whatsapp_e164
+                      ? urlReserva(settings.whatsapp_e164, l.titulo, l.autor, l.codigo)
+                      : null
+                  }
+                />
+              </div>
+            ))}
+          </Carrossel>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="miolo secao-pad">
+    <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--laranja)" /> Doe livros</p>
+    <h2>Como doar seus livros</h2>
+    {
+      !completo ? (
+        <p class="cartao">As orientações para doação de livros ainda serão publicadas pela equipe.</p>
+      ) : (
+        <>
+          <div class="grade-passos">
+            {passos.map((texto, i) => (
+              <article class="passo-card">
+                <div class="passo-topo">
+                  <p class="num-passo">{String(i + 1).padStart(2, "0")}</p>
+                  <div class="passo-icone-circulo">
+                    <Icone nome="book" tamanho={28} cor="var(--creme)" />
+                  </div>
+                </div>
+                <h2 class="passo-titulo">{texto}</h2>
+              </article>
+            ))}
+          </div>
+          <div class="par-caixas">
+            <section class="caixa-aceita">
+              <h2>A gente aceita</h2>
+              <ul>
+                {aceitos.map((t) => (
+                  <li>
+                    <Icone nome="check" tamanho={20} cor="var(--pessego)" />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section class="caixa-recusa">
+              <h2>Não dá pra aceitar</h2>
+              <ul>
+                {recusados.map((t) => (
+                  <li>
+                    <Icone nome="x" tamanho={20} cor="var(--laranja)" />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        </>
+      )
+    }
+  </section>
+
+  <section class="secao-painel">
+    <div class="miolo">
+      <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--pessego)" /> Ajuda direta</p>
+      <h2>Cães que estamos ajudando</h2>
+      {
+        destaques.length > 0 && (
+          <Carrossel
+            modo="pagina"
+            rotulo="Destaque para adoção"
+            rotulos={destaques.map((c) => c.nome)}
+            rotuloPontos="Cães em destaque"
+            vagas="um"
+            class="carrossel-destaque"
+          >
+            {destaques.map((c) => (
+              <div class="carrossel-item" data-carrossel-item>
+                <article class="destaque-adocao">
+                  <div class="destaque-foto">
+                    <span class="destaque-fita">Procura um lar</span>
+                    {
+                      c.foto_chave ? (
+                        <img
+                          src={urlPublica(baseR2, c.foto_chave)}
+                          alt={`Foto de ${c.nome}`}
+                          width="396"
+                          height="250"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div class="foto-placeholder">
+                          <Icone nome="paw" tamanho={44} cor="var(--boina)" />
+                          foto do cão
+                        </div>
+                      )
+                    }
+                  </div>
+                  <div class="destaque-corpo">
+                    <p class="destaque-kicker">Destaque para adoção</p>
+                    <h3>{c.nome}</h3>
+                    <p class="destaque-historia">{trechoHistoria(c.historia)}</p>
+                    <div class="destaque-botoes">
+                      <a class="btn btn-prim" href={`/caes/${c.slug}`}>
+                        Quero conhecer {c.nome}
+                      </a>
+                      <a class="btn btn-fantasma" href="/adocao">
+                        {rotuloVerAdocao(destaques.length)}
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            ))}
+          </Carrossel>
+        )
+      }
+      {
+        listaCaes.length > 0 && (
+          <>
+            <p class="sub-caes">Todos os cães ajudados</p>
+            <Carrossel
+              modo="faixa"
+              rotulo="Cães ajudados"
+              rotulos={listaCaes.map((c) => c.nome)}
+              rotuloPontos="Posições dos cães"
+              vagas="caes"
+              class="carrossel-caes"
+            >
+              {listaCaes.map((c) => (
+                <div class="carrossel-item" data-carrossel-item>
+                  <CaoCard
+                    slug={c.slug}
+                    nome={c.nome}
+                    historia={c.historia}
+                    custeado={c.custeado}
+                    fotoUrl={c.foto_chave ? urlPublica(baseR2, c.foto_chave) : null}
+                    disponivel_para_adocao={c.disponivel_para_adocao}
+                    id={`cao-${c.slug}`}
+                  />
+                </div>
+              ))}
+            </Carrossel>
+          </>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    mesDestaque && (
+      <section class="miolo secao-pad">
+        <div class="grade-transp">
+          <div>
+            <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--laranja)" /> Transparência</p>
+            <h2>Para onde vai cada real</h2>
+            <p>Destaques de {mesAnoBr(mesDestaque.ano, mesDestaque.mes)}</p>
+            <p>
+              <a class="btn btn-fantasma" href="/transparencia">
+                Ver relatório de {mesAnoBr(mesDestaque.ano, mesDestaque.mes)}
+              </a>
+              <a class="btn btn-marinho btn-espaco" href="/doar">Doe via PIX</a>
+            </p>
+          </div>
+          <div class="cartao cartao-transp">
+            <BarrasMes mes={mesDestaque} />
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    settings.whatsapp_e164 && (
+      <section class="miolo megafone">
+        <div class="megafone-box">
+          <span class="icone-mega" aria-hidden="true">
+            <Icone nome="mega" tamanho={96} cor="var(--marinho)" />
+          </span>
+          <p class="texto">
+            Dá uma olhada aí na estante e, se tiver algum livro em boas condições,{" "}
+            <span class="marca-texto grito">nos chama e traz pra gente!</span>
+          </p>
+          <a
+            class="btn btn-prim"
+            href={`https://wa.me/${settings.whatsapp_e164}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Chamar no WhatsApp (sai do site)
+          </a>
+        </div>
+      </section>
+    )
+  }
+</Publico>

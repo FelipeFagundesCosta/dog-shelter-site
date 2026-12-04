@@ -1,0 +1,97 @@
+---
+import { centavosParaReais, CONSERVACAO_LABEL } from "../lib/text";
+import { classeCapa } from "../lib/capa";
+import Icone from "./Icone.astro";
+
+interface Props {
+  codigo: string;
+  titulo: string;
+  autor: string;
+  conservacao: string;
+  preco_centavos: number;
+  status: string;
+  capaUrl: string | null;
+  reservaHref?: string | null;
+  variante?: "card" | "linha";
+}
+
+const {
+  codigo,
+  titulo,
+  autor,
+  conservacao,
+  preco_centavos,
+  capaUrl,
+  reservaHref,
+  variante = "card",
+} = Astro.props;
+
+const tagClass =
+  conservacao === "otimo"
+    ? "tag tag-otimo"
+    : conservacao === "bom"
+      ? "tag tag-bom"
+      : "tag tag-marcas";
+const classePoster = classeCapa(codigo);
+const linha = variante === "linha";
+---
+
+<article class:list={["livro-card", { linha }]}>
+  <a href={`/catalogo/${codigo}`} class="capa-wrap">
+    {
+      capaUrl ? (
+        <img
+          src={capaUrl}
+          alt={`Capa do livro ${titulo}`}
+          width="282"
+          height="330"
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <div class:list={["capa-poster", classePoster]}>
+          <span class="capa-titulo">{titulo}</span>
+          <span class="capa-autor">{autor}</span>
+        </div>
+      )
+    }
+  </a>
+  <div class:list={[{ "corpo-linha": linha }]}>
+    <div class="meta-linha">
+      <span class={tagClass}>{CONSERVACAO_LABEL[conservacao] ?? conservacao}</span>
+    </div>
+    <h2 class="titulo-livro">
+      <a href={`/catalogo/${codigo}`}>{titulo}</a>
+    </h2>
+    <p class="autor">{autor}</p>
+    <hr class="fio-card" />
+    <div class="preco-linha">
+      <span class="preco">{centavosParaReais(preco_centavos)}</span>
+      {
+        reservaHref ? (
+          linha ? (
+            <a
+              class="btn btn-marinho btn-reserva-redondo"
+              href={reservaHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Reservar ${titulo} (sai do site)`}
+            >
+              <Icone nome="chat" tamanho={18} cor="var(--branco)" />
+            </a>
+          ) : (
+            <a
+              class="btn btn-marinho"
+              href={reservaHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Reservar ${titulo} (sai do site)`}
+            >
+              Reservar <Icone nome="chat" tamanho={16} cor="var(--branco)" />
+            </a>
+          )
+        ) : null
+      }
+    </div>
+  </div>
+</article>
