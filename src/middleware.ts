@@ -6,7 +6,7 @@ import {
   provaParaEmail,
   respostaRecusa,
 } from "./lib/auth/acesso";
-import { COOKIE_CSRF, cookieCsrf, novoCsrf } from "./lib/auth/csrf";
+import { cookieCsrf, novoCsrf, politicaCsrf } from "./lib/auth/csrf";
 
 function csp(env: AppEnv): string {
   const r2 = env.R2_PUBLIC_BASE_URL?.replace(/\/$/, "") ?? "";
@@ -95,7 +95,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
       return aplicarCabecalhos(respostaRecusa(membro.motivo), env);
     }
 
-    let csrf = cookies.get(COOKIE_CSRF)?.value ?? "";
+    const politica = politicaCsrf(env.AMBIENTE, url.protocol);
+    let csrf = cookies.get(politica.nome)?.value ?? "";
     if (!csrf) csrf = novoCsrf();
 
     locals.admin = {
@@ -111,8 +112,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
       headers.set(k, v);
     }
     headers.set("Cache-Control", "no-store");
-    if (!cookies.get(COOKIE_CSRF)?.value) {
-      headers.append("Set-Cookie", cookieCsrf(csrf));
+    const eSair = caminho === "/admin/sair";
+    if (!eSair && !cookies.get(politica.nome)?.value) {
+      headers.append("Set-Cookie", cookieCsrf(csrf, politica));
     }
     return new Response(response.body, {
       status: response.status,

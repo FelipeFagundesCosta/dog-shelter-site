@@ -19,6 +19,7 @@
   --dourado: #eaa526;
   --osso: #f7f7f2;
   --branco: #ffffff;
+  --borda-card: 2px;
   --marinho-fundo: #0b2046;
   --fonte-titulo: "Lilita One", sans-serif;
   --fonte-texto: "Alegreya", serif;
@@ -31,9 +32,11 @@
   box-sizing: border-box;
 }
 
+/* Não usar overflow-x em html/body: isso cria um scroll container
+   e anula position: sticky do cabeçalho no desktop. O recorte
+   horizontal fica em main (.principal) e no rodapé. */
 html {
   scroll-behavior: smooth;
-  overflow-x: clip;
 }
 
 body {
@@ -44,7 +47,6 @@ body {
   font-family: var(--fonte-texto);
   font-size: 1.0625rem;
   line-height: 1.45;
-  overflow-x: hidden;
 }
 
 button,
@@ -172,6 +174,7 @@ hr {
 
 .principal {
   padding: 2rem 0 3rem;
+  overflow-x: clip;
 }
 
 .principal.cheia {
@@ -455,6 +458,7 @@ form.form-lancamento > button.btn-prim {
   }
 }
 
+.secao-seguinte,
 form.config-secoes > h2:not(:first-of-type) {
   margin-top: 32px;
   padding-top: 16px;
@@ -732,6 +736,18 @@ label {
   background: var(--creme);
 }
 
+@media (min-width: 1024px) {
+  .site-cabecalho {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  html {
+    scroll-padding-top: 15rem;
+  }
+}
+
 .faixa-topo {
   background: var(--marinho);
   color: var(--creme);
@@ -893,12 +909,36 @@ label {
 @media (min-width: 1024px) {
   #menu-principal {
     flex-direction: row;
+    flex-wrap: wrap;
+    row-gap: 12px;
     align-items: center;
     gap: 24px;
     width: auto;
     flex: 1;
-    justify-content: center;
+    justify-content: flex-start;
     margin-left: 44px;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) {
+  #menu-principal {
+    gap: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .nav-acoes {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 1023px) {
+  .nav-acoes {
+    display: contents;
   }
 }
 
@@ -953,7 +993,7 @@ label {
 @media (min-width: 1024px) {
   #menu-principal a.nav-cta {
     margin-top: 0;
-    margin-left: auto;
+    margin-left: 0;
   }
 }
 @media (max-width: 1023px) {
@@ -966,6 +1006,10 @@ label {
     border-bottom: none;
     box-sizing: border-box;
   }
+
+  #menu-principal a.nav-pix {
+    display: none;
+  }
 }
 
 /* Rodapé */
@@ -973,6 +1017,7 @@ label {
   background: var(--marinho);
   color: var(--osso);
   padding: 72px 0 40px;
+  overflow-x: clip;
 }
 
 @media (max-width: 767px) {
@@ -2299,6 +2344,16 @@ details.filtros summary::-webkit-details-marker {
 
 .pagina-doar-livros {
   padding-block: 48px;
+}
+
+.pagina-doar-livros .passo-card,
+.pagina-doar-livros .caixa-aceita,
+.pagina-doar-livros .caixa-recusa,
+.pagina-doar-livros .cartao,
+.pagina-doar-livros .megafone-box {
+  border-style: solid;
+  border-color: var(--marinho);
+  border-width: var(--borda-card);
 }
 
 .pagina-doar-livros .par-caixas {

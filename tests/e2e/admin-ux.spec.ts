@@ -309,5 +309,5 @@ test("Sair no painel", async ({ page }) => {
   expect(await sair.evaluate((el) => getComputedStyle(el).color)).toBe(
     "rgb(248, 206, 153)",
   );
-  await expect(sair).toHaveAttribute("href", "/cdn-cgi/access/logout");
+  await expect(sair).toHaveAttribute("href", "/admin/sair");
 });

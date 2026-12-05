@@ -211,3 +211,12 @@ Esta emenda prevalece sobre as frases da emenda "refino do carrossel" que tirava
 - A estante anda um livro por passo e mostra sempre cartões inteiros: 1 abaixo de 768 px, 2 de 768 a 1023 px, 3 a partir de 1024 px, também na volta. A fileira de cães anda um cartão e continua com 1, 2 e 3 abaixo de 768, de 768 a 1199 e a partir de 1200 px.
 - A volta do último ao primeiro desliza para a frente; a do primeiro ao último, para trás. Um ponto por item: "Mostrar a partir de {título}" na estante, "Mostrar a partir de {nome}" na fileira, "Mostrar {nome}" no cartaz.
 - Abaixo de 768 px, Anterior e Próximo ficam na faixa debaixo do trilho, um de cada lado dos pontos, fora dos cartões; a partir de 768 px continuam ao meio das laterais do trilho.
+
+## Emenda 2026-12-03 — menu, Pix e borda de Como doar
+
+Esta emenda prevalece sobre o cartaz em `design/referencias/` e em `figma-fonte/` só nos pontos abaixo. PNG, `figma-fonte/` e `design/frontend.json` não mudam. As emendas anteriores continuam valendo, inclusive o vão de cerca de 56 px entre a marca e "A estante" e o botão "Quero doar livros" que não encolhe.
+
+- De 1024 px em diante o cabeçalho gruda no topo (`sticky`). Abaixo disso ele rola com a página.
+- "Doe via PIX" sai da faixa azul. De 1024 px em diante é um botão primário imediatamente à esquerda de "Quero doar livros", os dois no mesmo estilo, os dois para a direita do menu. Abaixo de 1024 px continua um único link no menu aberto. O Instagram permanece na faixa quando existe. O rodapé e a seção "Para onde vai cada real" não mudam.
+- Se os dois botões não couberem na mesma linha dos links, o par desce junto para a linha seguinte do cabeçalho. A página não ganha rolagem horizontal.
+- Em `/doar-livros` apenas, passos, "A gente aceita", "Não dá pra aceitar", Entrega e megafone usam a mesma borda marinho de 2 px (`--borda-card`). Raio e cores de preenchimento não mudam. O megafone da home continua com a borda de 3 px no desktop.

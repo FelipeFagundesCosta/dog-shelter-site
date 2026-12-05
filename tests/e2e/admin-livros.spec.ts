@@ -9,11 +9,13 @@ async function entrarPainel(page: import("@playwright/test").Page) {
 test("csrf no painel", async ({ page, request }) => {
   await entrarPainel(page);
 
+  const usaHttps = page.url().startsWith("https:");
+  const nomeCookie = usaHttps ? "__Host-cq_csrf" : "cq_csrf";
   const gravado = (await page.context().cookies()).find(
-    (c) => c.name === "__Host-cq_csrf",
+    (c) => c.name === nomeCookie,
   );
   expect(gravado?.httpOnly).toBe(true);
-  expect(gravado?.secure).toBe(true);
+  expect(gravado?.secure).toBe(usaHttps);
   expect(gravado?.sameSite).toBe("Lax");
   expect(gravado?.path).toBe("/");
 

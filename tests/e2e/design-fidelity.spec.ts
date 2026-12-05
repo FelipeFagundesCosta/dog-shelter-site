@@ -222,7 +222,7 @@ test("ficha capa proporção e H1 1440", async ({ page }) => {
 test("home fidelidade 1440", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  const cta = page.locator("#menu-principal a.nav-cta");
+  const cta = page.getByRole("link", { name: "Quero doar livros" });
   await expect(cta).toHaveCSS("color", "rgb(255, 255, 255)");
   await expect(cta).toHaveCSS("background-color", "rgb(211, 80, 19)");
   await expect(cta).toHaveCSS("padding", "15px 26px");
@@ -261,7 +261,7 @@ test("home CTA menu mobile 390", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.locator("header button[aria-controls]").click();
-  const cta = page.locator("#menu-principal a.nav-cta");
+  const cta = page.getByRole("link", { name: "Quero doar livros" });
   await expect(cta).toHaveCSS("color", "rgb(255, 255, 255)");
   await expect(cta).toHaveCSS("background-color", "rgb(211, 80, 19)");
   await expect(cta).toHaveCSS("font-size", "19px");

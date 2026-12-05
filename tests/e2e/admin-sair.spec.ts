@@ -110,7 +110,7 @@ for (const vp of viewports) {
     await page.setViewportSize(vp);
     await entrarPainel(page);
     const sair = page.getByRole("link", { name: "Sair" });
-    await expect(sair).toHaveAttribute("href", "/cdn-cgi/access/logout");
+    await expect(sair).toHaveAttribute("href", "/admin/sair");
     expect(await sair.evaluate((el) => getComputedStyle(el).color)).toBe(
       pessego,
     );
@@ -151,6 +151,16 @@ for (const vp of viewports) {
     });
   }
 }
+
+test("clicar em Sair volta para a home pública", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await entrarPainel(page);
+  await page.getByRole("link", { name: "Sair" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator(".site-cabecalho")).toBeVisible();
+  const body = await page.locator("body").innerText();
+  expect(body).not.toContain("Invalid Host header");
+});
 
 for (const vp of viewports) {
   test(`primário conserva o laranja da Opção A @ ${vp.width}px`, async ({
