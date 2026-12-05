@@ -32,9 +32,11 @@
   box-sizing: border-box;
 }
 
+/* Não usar overflow-x em html/body: isso cria um scroll container
+   e anula position: sticky do cabeçalho no desktop. O recorte
+   horizontal fica em main (.principal) e no rodapé. */
 html {
   scroll-behavior: smooth;
-  overflow-x: clip;
 }
 
 body {
@@ -45,7 +47,6 @@ body {
   font-family: var(--fonte-texto);
   font-size: 1.0625rem;
   line-height: 1.45;
-  overflow-x: hidden;
 }
 
 button,
@@ -173,6 +174,7 @@ hr {
 
 .principal {
   padding: 2rem 0 3rem;
+  overflow-x: clip;
 }
 
 .principal.cheia {
@@ -1015,6 +1017,7 @@ label {
   background: var(--marinho);
   color: var(--osso);
   padding: 72px 0 40px;
+  overflow-x: clip;
 }
 
 @media (max-width: 767px) {

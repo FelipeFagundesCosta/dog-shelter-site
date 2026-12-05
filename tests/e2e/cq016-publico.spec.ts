@@ -24,10 +24,13 @@ for (const vp of cabecalhoDesktop) {
 
     const header = page.locator(".site-cabecalho");
     await expect(header).toBeVisible();
+    await expect(header).toBeInViewport();
     const box = await header.boundingBox();
     expect(box).not.toBeNull();
+    expect(box!.y).toBeGreaterThanOrEqual(0);
     expect(box!.y).toBeLessThanOrEqual(1);
     expect(box!.height).toBeGreaterThan(40);
+    expect(box!.y + box!.height).toBeGreaterThan(1);
 
     const faixa = page.locator(".faixa-topo-extra");
     const pixNaFaixa = faixa.getByRole("link", { name: "Doe via PIX" });
