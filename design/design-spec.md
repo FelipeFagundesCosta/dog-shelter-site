@@ -220,3 +220,15 @@ Esta emenda prevalece sobre o cartaz em `design/referencias/` e em `figma-fonte/
 - "Doe via PIX" sai da faixa azul. De 1024 px em diante é um botão primário imediatamente à esquerda de "Quero doar livros", os dois no mesmo estilo, os dois para a direita do menu. Abaixo de 1024 px continua um único link no menu aberto. O Instagram permanece na faixa quando existe. O rodapé e a seção "Para onde vai cada real" não mudam.
 - Se os dois botões não couberem na mesma linha dos links, o par desce junto para a linha seguinte do cabeçalho. A página não ganha rolagem horizontal.
 - Em `/doar-livros` apenas, passos, "A gente aceita", "Não dá pra aceitar", Entrega e megafone usam a mesma borda marinho de 2 px (`--borda-card`). Raio e cores de preenchimento não mudam. O megafone da home continua com a borda de 3 px no desktop.
+
+## Emenda 2026-12-08 — cabeçalho Opção I
+
+Esta emenda prevalece sobre o bloco «Navegação» da seção 2, sobre a frase do vão de 56 px entre marca e «A estante», e sobre os dois primeiros pontos da emenda 2026-12-03 (cabeçalho sticky único de 1024 px e «Doe via PIX» ao lado de «Quero doar livros» no menu). **Não** prevalece sobre as bordas de 2 px em `/doar-livros` nem sobre as emendas do carrossel. PNG, `figma-fonte/` e `design/frontend.json` não mudam.
+
+- **Menu público (desktop e mobile aberto):** cinco links, nesta ordem — A estante (`/catalogo`, destaque com ícone de livro aberto, sublinhado laranja 3 px, texto `--laranja-tinta`), Cães ajudados (`/caes`), Adoção (`/adocao`), Transparência (`/transparencia`), Contato (`/contato`). Não há «Como doar» no menu (o CTA do hero na home permanece).
+- **Faixa marinho (≥ 1024 px, topo):** frase longa à esquerda; à direita ícone Instagram (só ícone, pêssego, se houver URL), «Doe via PIX» (contorno pêssego, fundo transparente) e «Quero doar livros» (fundo laranja, texto branco 19 px). Altura da faixa 52 px. Abaixo de 1024 px a faixa mostra só o texto curto centralizado, sem botões.
+- **Barra creme (topo):** grade `1fr auto 1fr` — marca à esquerda, links centralizados na viewport, coluna direita vazia no topo. Recuo lateral do cabeçalho 64 px (≥ 1440) e 32 px (1024–1439), **sem** alterar o padding do `.miolo` (96 / 40 / 20). Alturas totais do header no topo: **146 px** (1440) e **130 px** (1024), incluindo fio 2 px.
+- **Barra ao rolar (≥ 1024 px, com JS):** faixa some; cabeçalho fixo com sombra; alturas **56 px** (1440) e **52 px** (1024). Logo e tipografia encolhem; subtítulo some no compacto; em 1024 px rolado só a imagem da marca fica visível (nome permanece acessível). À direita, botão «Doar» com dropdown (PIX e livros). Espaçador reserva a altura do topo para evitar salto de conteúdo (CLS ≤ 1 px).
+- **Tipografia:** «Sebo solidário» e letras de «A estante» usam `--laranja-tinta` (`#A13C0D`), não o laranja vivo do mockup renderizado.
+- **Sem JS (≥ 1024):** cabeçalho sticky; faixa com os dois botões visíveis; sem botão «Doar» compacto.
+- **Mobile:** hambúrguer como antes; painel com os cinco links, «Doe via PIX» em texto e «Quero doar livros» em pílula laranja largura total; cabeçalho não fixo ao rolar.
