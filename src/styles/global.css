@@ -1148,10 +1148,20 @@ a.marca:any-link:active {
     padding: 14px 32px;
     flex-wrap: nowrap;
     box-sizing: border-box;
+    background: var(--creme);
+    position: relative;
+    isolation: isolate;
   }
 
   .marca {
     justify-self: start;
+    position: relative;
+    z-index: 1;
+    pointer-events: auto;
+  }
+
+  .marca-texto {
+    background-color: var(--creme);
   }
 
   .marca img {
@@ -1234,12 +1244,6 @@ a.marca:any-link:active {
     grid-column: 3;
     justify-self: end;
     position: relative;
-    pointer-events: auto;
-  }
-
-  .marca {
-    position: relative;
-    z-index: 1;
     pointer-events: auto;
   }
 
