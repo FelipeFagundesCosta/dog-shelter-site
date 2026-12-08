@@ -17,7 +17,7 @@
 
 **Purpose**: Confirmar a base e o alvo vermelho, sem instalar nada.
 
-- [ ] T001 Confirmar a branch `013-cabecalho-cores-cq018` e ler `specs/013-cabecalho-cores-cq018/contracts/cabecalho-cores.md`. Não alterar `package.json`, lockfile, `.github/workflows/`, `.gates` nem `:root` em `src/styles/global.css`
+- [X] T001 Confirmar a branch `013-cabecalho-cores-cq018` e ler `specs/013-cabecalho-cores-cq018/contracts/cabecalho-cores.md`. Não alterar `package.json`, lockfile, `.github/workflows/`, `.gates` nem `:root` em `src/styles/global.css`
 
 ---
 
@@ -25,7 +25,7 @@
 
 **Purpose**: Os testes de aceitação existem e falham pelo motivo certo. Nada de produção começa antes disso.
 
-- [ ] T002 Rodar `npx vitest run tests/unit/cabecalho-cores-cq018.test.ts` a partir da raiz do repo e confirmar falha: `.marca-nome` sem `color: var(--marinho)`, sem `.marca .marca-texto` com fundo transparente, sem os grupos `:any-link`, e `#painel-doar` ainda com `nome="heart"` no link `/doar-livros`. Não editar `tests/unit/cabecalho-cores-cq018.test.ts` nem `tests/e2e/cabecalho-cores-cq018.spec.ts`
+- [X] T002 Rodar `npx vitest run tests/unit/cabecalho-cores-cq018.test.ts` a partir da raiz do repo e confirmar falha: `.marca-nome` sem `color: var(--marinho)`, sem `.marca .marca-texto` com fundo transparente, sem os grupos `:any-link`, e `#painel-doar` ainda com `nome="heart"` no link `/doar-livros`. Não editar `tests/unit/cabecalho-cores-cq018.test.ts` nem `tests/e2e/cabecalho-cores-cq018.spec.ts`
 
 **Checkpoint**: Suíte unitária nova vermelha. Código de produção ainda intocado.
 
@@ -39,8 +39,8 @@
 
 ### Implementation for User Story 1
 
-- [ ] T003 [US1] Em `src/styles/global.css`, acrescentar `.marca .marca-texto` como em `contracts/cabecalho-cores.md` (fundo transparente, padding 0, peso 400, cor `--marinho`) e, no bloco base `.marca-nome`, `color: var(--marinho);`. Não editar o primeiro bloco `.marca-texto` (destaque pêssego do hero e do megafone) nem a cor de `.marca-sub`
-- [ ] T004 [US1] Em `src/styles/global.css`, imediatamente depois do bloco `.marca`, colar o grupo `a.marca:any-link`, `a.marca:any-link:hover`, `a.marca:any-link:focus`, `a.marca:any-link:focus-visible`, `a.marca:any-link:active` com `color: var(--marinho);`, como em `specs/013-cabecalho-cores-cq018/contracts/cabecalho-cores.md`
+- [X] T003 [US1] Em `src/styles/global.css`, acrescentar `.marca .marca-texto` como em `contracts/cabecalho-cores.md` (fundo transparente, padding 0, peso 400, cor `--marinho`) e, no bloco base `.marca-nome`, `color: var(--marinho);`. Não editar o primeiro bloco `.marca-texto` (destaque pêssego do hero e do megafone) nem a cor de `.marca-sub`
+- [X] T004 [US1] Em `src/styles/global.css`, imediatamente depois do bloco `.marca`, colar o grupo `a.marca:any-link`, `a.marca:any-link:hover`, `a.marca:any-link:focus`, `a.marca:any-link:focus-visible`, `a.marca:any-link:active` com `color: var(--marinho);`, como em `specs/013-cabecalho-cores-cq018/contracts/cabecalho-cores.md`
 
 **Checkpoint**: Título marinho em qualquer estado de link. Subtítulo intacto.
 
@@ -54,7 +54,7 @@
 
 ### Implementation for User Story 2
 
-- [ ] T005 [US2] Em `src/styles/global.css`, dentro de `@media (min-width: 1024px)`, depois de `.btn-faixa-livros:hover`, acrescentar os dois grupos `:any-link` de `contracts/cabecalho-cores.md` (`a.btn-faixa-livros` com `--branco`, `a.btn-faixa-pix` com `--pessego`). Não alterar borda, fundo nem `font-size` dos blocos `.btn-faixa-pix` e `.btn-faixa-livros` já existentes. Não editar `tests/e2e/cabecalho-opcao-i.spec.ts`
+- [X] T005 [US2] Em `src/styles/global.css`, dentro de `@media (min-width: 1024px)`, depois de `.btn-faixa-livros:hover`, acrescentar os dois grupos `:any-link` de `contracts/cabecalho-cores.md` (`a.btn-faixa-livros` com `--branco`, `a.btn-faixa-pix` com `--pessego`). Não alterar borda, fundo nem `font-size` dos blocos `.btn-faixa-pix` e `.btn-faixa-livros` já existentes. Não editar `tests/e2e/cabecalho-opcao-i.spec.ts`
 
 **Checkpoint**: Faixa com livros branco e PIX pêssego, inclusive depois de visitar `/doar-livros` e `/doar`.
 
@@ -68,7 +68,7 @@
 
 ### Implementation for User Story 3
 
-- [ ] T006 [P] [US3] Em `src/components/Cabecalho.astro`, apagar só a linha `<Icone nome="heart" tamanho={16} cor="var(--laranja)" />` dentro de `#painel-doar`. Conservar os `nome="heart"` de `.btn-faixa-livros`, `.nav-livros-mobile` e `#botao-doar`, e o `nome="chevron"`. Não editar `src/scripts/menu.ts` nem `src/scripts/cabecalho.ts`
+- [X] T006 [P] [US3] Em `src/components/Cabecalho.astro`, apagar só a linha `<Icone nome="heart" tamanho={16} cor="var(--laranja)" />` dentro de `#painel-doar`. Conservar os `nome="heart"` de `.btn-faixa-livros`, `.nav-livros-mobile` e `#botao-doar`, e o `nome="chevron"`. Não editar `src/scripts/menu.ts` nem `src/scripts/cabecalho.ts`
 
 **Checkpoint**: Painel sem coração no segundo item. Gatilho «Doar» igual.
 
@@ -78,8 +78,8 @@
 
 **Purpose**: Emenda de design e portões.
 
-- [ ] T007 [P] Acrescentar no fim de `design/design-spec.md` a emenda «cores do lockup e da faixa (CQ-018)» copiada de `specs/013-cabecalho-cores-cq018/contracts/cabecalho-cores.md`. Não editar arquivos em `design/referencias/`, `design/figma-fonte/` nem `design/frontend.json`
-- [ ] T008 Rodar, nesta ordem, `npx vitest run tests/unit/cabecalho-cores-cq018.test.ts`, `npx playwright test tests/e2e/cabecalho-cores-cq018.spec.ts`, `npm run lint`, `npm run typecheck`, `npm run test` e `npm run build`. Se algum protegido falhar, corrigir CSS ou markup, nunca o teste. No navegador, home já visitada, 1440 e 1024: nome marinho, livros branco, PIX pêssego, painel sem coração. Em 390 px a faixa segue sem botões e o menu mobile segue com coração
+- [X] T007 [P] Acrescentar no fim de `design/design-spec.md` a emenda «cores do lockup e da faixa (CQ-018)» copiada de `specs/013-cabecalho-cores-cq018/contracts/cabecalho-cores.md`. Não editar arquivos em `design/referencias/`, `design/figma-fonte/` nem `design/frontend.json`
+- [X] T008 Rodar, nesta ordem, `npx vitest run tests/unit/cabecalho-cores-cq018.test.ts`, `npx playwright test tests/e2e/cabecalho-cores-cq018.spec.ts`, `npm run lint`, `npm run typecheck`, `npm run test` e `npm run build`. Se algum protegido falhar, corrigir CSS ou markup, nunca o teste. No navegador, home já visitada, 1440 e 1024: nome marinho, livros branco, PIX pêssego, painel sem coração. Em 390 px a faixa segue sem botões e o menu mobile segue com coração
 
 ---
 
