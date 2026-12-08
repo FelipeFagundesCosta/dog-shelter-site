@@ -855,23 +855,8 @@ a.marca:any-link:active {
   font-weight: 700;
 }
 
-#menu-principal a {
-  text-decoration: none;
-  color: var(--marinho);
-  font-size: 1.125rem;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--marinho);
-}
-
-#menu-principal a.nav-estante {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--laranja-tinta);
-  font-weight: 800;
-  border-bottom: 3px solid var(--laranja);
-  padding-bottom: 3px;
-  white-space: nowrap;
+.btn-estante {
+  position: relative;
 }
 
 .doar-ancora {
@@ -894,6 +879,71 @@ a.marca:any-link:active {
   #menu-principal.aberto {
     background: var(--creme);
     padding: 12px 0;
+  }
+
+  #menu-principal a:not(.btn-estante):not(.nav-cta) {
+    text-decoration: none;
+    color: var(--marinho);
+    font-size: 1.125rem;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--marinho);
+  }
+
+  .nav-links {
+    display: contents;
+  }
+
+  .doar-ancora {
+    display: none;
+  }
+
+  a.btn-estante.btn-laranja {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 15px 26px;
+    height: auto;
+    font-size: 1.1875rem;
+    font-weight: 800;
+    color: var(--branco);
+    background: var(--laranja);
+    border: 2px solid var(--laranja);
+    border-radius: 999px;
+    border-bottom: none;
+    box-sizing: border-box;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  #menu-principal a.btn-estante:hover {
+    background: var(--laranja-escuro);
+    border-color: var(--laranja-escuro);
+    color: var(--branco);
+  }
+
+  #menu-principal a.btn-estante[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    height: 2px;
+    bottom: -4px;
+    background: var(--marinho);
+    pointer-events: none;
+  }
+
+  .nav-links a[aria-current="page"],
+  #menu-principal a[aria-current="page"]:not(.btn-estante):not(.nav-cta) {
+    background: transparent;
+    color: var(--marinho);
+    font-weight: 800;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--marinho);
+    text-underline-offset: 4px;
+    border-bottom-color: transparent;
   }
 
   .nav-pix-mobile {
@@ -1016,6 +1066,7 @@ a.marca:any-link:active {
   }
 
   .btn-faixa-pix,
+  .btn-laranja,
   .btn-faixa-livros {
     box-sizing: border-box;
     height: 36px;
@@ -1028,6 +1079,7 @@ a.marca:any-link:active {
     align-items: center;
     white-space: nowrap;
     text-decoration: none;
+    gap: 6px;
   }
 
   .btn-faixa-pix {
@@ -1041,14 +1093,15 @@ a.marca:any-link:active {
     background: var(--painel);
   }
 
+  .btn-laranja,
   .btn-faixa-livros {
     background: var(--laranja);
     border: 2px solid var(--laranja);
     color: var(--branco);
     font-size: 1.1875rem;
-    gap: 6px;
   }
 
+  .btn-laranja:hover,
   .btn-faixa-livros:hover {
     background: var(--laranja-escuro);
     border-color: var(--laranja-escuro);
@@ -1059,8 +1112,24 @@ a.marca:any-link:active {
   a.btn-faixa-livros:any-link:hover,
   a.btn-faixa-livros:any-link:focus,
   a.btn-faixa-livros:any-link:focus-visible,
-  a.btn-faixa-livros:any-link:active {
+  a.btn-faixa-livros:any-link:active,
+  a.btn-estante:any-link,
+  a.btn-estante:any-link:hover,
+  a.btn-estante:any-link:focus,
+  a.btn-estante:any-link:focus-visible,
+  a.btn-estante:any-link:active {
     color: var(--branco);
+  }
+
+  .btn-estante[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    height: 2px;
+    bottom: -4px;
+    background: var(--marinho);
+    pointer-events: none;
   }
 
   a.btn-faixa-pix:any-link,
@@ -1103,45 +1172,38 @@ a.marca:any-link:active {
   }
 
   #menu-principal {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-self: center;
-    gap: 22px;
-    width: auto;
-    row-gap: 12px;
+    display: contents;
   }
 
-  #menu-principal a {
+  .nav-links {
+    grid-column: 2;
+    justify-self: center;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 22px;
+    font-family: var(--fonte-ui);
+  }
+
+  .nav-links a {
     font-size: 0.9375rem;
     padding: 0;
     border: none;
     font-weight: 700;
     color: var(--marinho);
+    text-decoration: none;
+    white-space: nowrap;
   }
 
-  #menu-principal a[aria-current="page"]:not(.nav-estante) {
-    background: var(--pessego);
+  .nav-links a[aria-current="page"] {
+    background: transparent;
     color: var(--marinho);
     font-weight: 800;
-    padding: 2px 6px;
-    border-radius: 3px;
-  }
-
-  #menu-principal a.nav-estante {
-    font-size: 1rem;
-    background: transparent;
-    color: var(--laranja-tinta);
-    font-weight: 800;
-    border-bottom: 3px solid var(--laranja);
-    padding-bottom: 3px;
-  }
-
-  #menu-principal a.nav-estante[aria-current="page"] {
-    background: transparent;
-    color: var(--laranja-tinta);
-    padding-bottom: 3px;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--marinho);
+    text-underline-offset: 4px;
   }
 
   .nav-pix-mobile,
@@ -1149,10 +1211,65 @@ a.marca:any-link:active {
     display: none;
   }
 
-  .doar-ancora {
-    display: block;
+  #menu-principal a.btn-estante {
+    grid-column: 3;
+    justify-self: end;
+    padding: 6px 16px;
+    border: 2px solid var(--laranja);
+    border-bottom: 2px solid var(--laranja);
+    color: var(--branco);
+    font-size: 1.1875rem;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  #menu-principal .doar-ancora {
+    grid-column: 3;
     justify-self: end;
     position: relative;
+  }
+
+  #menu-principal .doar-ancora:has(#botao-doar[hidden]) {
+    display: none;
+  }
+
+  html.js
+    .site-cabecalho.compacto
+    #menu-principal
+    .doar-ancora:has(#botao-doar:not([hidden])) {
+    display: block;
+  }
+
+  html.js .site-cabecalho.compacto #menu-principal {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    grid-column: 2 / -1;
+    width: auto;
+  }
+
+  html.js .site-cabecalho.compacto .nav-links {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    gap: 16px;
+    order: 0;
+  }
+
+  html.js .site-cabecalho.compacto #menu-principal a.btn-estante {
+    order: 1;
+    grid-column: auto;
+    justify-self: auto;
+    margin: 0;
+  }
+
+  html.js .site-cabecalho.compacto #menu-principal .doar-ancora {
+    order: 2;
+    grid-column: auto;
+    justify-self: auto;
   }
 
   #painel-doar {
@@ -1180,6 +1297,16 @@ a.marca:any-link:active {
     border-radius: 10px;
     text-decoration: none;
     border: none;
+  }
+
+  #menu-principal #painel-doar a {
+    font-size: inherit;
+    font-weight: inherit;
+    color: var(--marinho);
+    padding: 12px 14px;
+    border: none;
+    border-bottom: none;
+    background: transparent;
   }
 
   #painel-doar a + a {
@@ -1236,16 +1363,12 @@ a.marca:any-link:active {
     border: 0;
   }
 
-  html.js .site-cabecalho.compacto #menu-principal {
+  html.js .site-cabecalho.compacto .nav-links {
     gap: 16px;
   }
 
-  html.js .site-cabecalho.compacto #menu-principal a {
+  html.js .site-cabecalho.compacto .nav-links a {
     font-size: 0.875rem;
-  }
-
-  html.js .site-cabecalho.compacto #menu-principal a.nav-estante {
-    font-size: 0.9375rem;
   }
 
   html.js .site-cabecalho.compacto #botao-doar {
@@ -1312,16 +1435,12 @@ a.marca:any-link:active {
     font-size: 0.6875rem;
   }
 
-  #menu-principal {
+  .nav-links {
     gap: 34px;
   }
 
-  #menu-principal a {
+  .nav-links a {
     font-size: 1rem;
-  }
-
-  #menu-principal a.nav-estante {
-    font-size: 1.125rem;
   }
 
   html.js .site-cabecalho.compacto .marca img {
@@ -1340,16 +1459,30 @@ a.marca:any-link:active {
     font-size: 1.25rem;
   }
 
-  html.js .site-cabecalho.compacto #menu-principal {
+  html.js .site-cabecalho.compacto .nav-links {
     gap: 28px;
   }
 
-  html.js .site-cabecalho.compacto #menu-principal a {
+  html.js .site-cabecalho.compacto .nav-links a {
     font-size: 0.9375rem;
   }
+}
 
-  html.js .site-cabecalho.compacto #menu-principal a.nav-estante {
-    font-size: 1rem;
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .barra-nav {
+    padding-inline: clamp(16px, 2.5vw, 32px);
+  }
+
+  .faixa-topo {
+    padding-inline: clamp(16px, 2.5vw, 32px);
+  }
+
+  .nav-links {
+    gap: clamp(12px, 1.8vw, 22px);
+  }
+
+  .nav-direita {
+    gap: clamp(8px, 1.2vw, 10px);
   }
 }
 

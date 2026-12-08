@@ -7,7 +7,6 @@ const settings = await lerSettings(Astro.locals.runtime.env.DB);
 
 const path = Astro.url.pathname;
 const linksNav = [
-  { href: "/catalogo", label: "A estante", estante: true },
   { href: "/caes", label: "Cães ajudados" },
   { href: "/adocao", label: "Adoção" },
   { href: "/transparencia", label: "Transparência" },
@@ -72,46 +71,45 @@ function instagramHref(url: string): string {
         <span data-menu="aberto" hidden aria-hidden="true"><Icone nome="x" tamanho={22} /></span>
       </button>
       <nav id="menu-principal" aria-label="Principal">
-        {
-          linksNav.map((l) =>
-            l.estante ? (
-              <a
-                class="nav-estante"
-                href={l.href}
-                aria-current={ativo(l.href) ? "page" : undefined}
-              >
-                <Icone nome="livro-aberto" tamanho={17} cor="var(--laranja)" />
-                {l.label}
-              </a>
-            ) : (
+        <a
+          class="btn-estante btn-laranja"
+          href="/catalogo"
+          aria-current={ativo("/catalogo") ? "page" : undefined}
+        >
+          Ir para a estante
+          <Icone nome="livro-aberto" tamanho={16} cor="var(--branco)" />
+        </a>
+        <div class="nav-links">
+          {
+            linksNav.map((l) => (
               <a href={l.href} aria-current={ativo(l.href) ? "page" : undefined}>
                 {l.label}
               </a>
-            ),
-          )
-        }
+            ))
+          }
+        </div>
         <a class="nav-pix-mobile" href="/doar">Doe via PIX</a>
         <a class="btn btn-prim nav-cta nav-livros-mobile" href="/doar-livros">
           Quero doar livros <Icone nome="heart" tamanho={18} cor="var(--branco)" />
         </a>
-      </nav>
-      <div class="doar-ancora">
-        <button type="button" id="botao-doar" hidden>
-          Doar
-          <Icone nome="heart" tamanho={16} cor="var(--branco)" />
-          <Icone nome="chevron" tamanho={16} cor="var(--branco)" />
-        </button>
-        <div id="painel-doar" hidden>
-          <a href="/doar">
-            <span class="doar-titulo">Doar via PIX</span>
-            <span class="doar-apoio">Qualquer valor ajuda</span>
-          </a>
-          <a href="/doar-livros">
-            <span class="doar-titulo">Doar livros</span>
-            <span class="doar-apoio">Livros parados viram cuidado</span>
-          </a>
+        <div class="doar-ancora">
+          <button type="button" id="botao-doar" hidden>
+            Doar
+            <Icone nome="heart" tamanho={16} cor="var(--branco)" />
+            <Icone nome="chevron" tamanho={16} cor="var(--branco)" />
+          </button>
+          <div id="painel-doar" hidden>
+            <a href="/doar">
+              <span class="doar-titulo">Doar via PIX</span>
+              <span class="doar-apoio">Qualquer valor ajuda</span>
+            </a>
+            <a href="/doar-livros">
+              <span class="doar-titulo">Doar livros</span>
+              <span class="doar-apoio">Livros parados viram cuidado</span>
+            </a>
+          </div>
         </div>
-      </div>
+      </nav>
     </div>
     <hr class="fio" />
   </header>
