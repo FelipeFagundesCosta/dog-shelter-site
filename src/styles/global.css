@@ -783,6 +783,26 @@ label {
   color: var(--marinho);
 }
 
+.marca .marca-texto {
+  display: block;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  color: var(--marinho);
+  font-family: inherit;
+  font-weight: 400;
+  font-style: inherit;
+  font-size: inherit;
+}
+
+a.marca:any-link,
+a.marca:any-link:hover,
+a.marca:any-link:focus,
+a.marca:any-link:focus-visible,
+a.marca:any-link:active {
+  color: var(--marinho);
+}
+
 .marca img {
   width: 44px;
   height: 44px;
@@ -800,6 +820,7 @@ label {
   line-height: 1;
   text-transform: uppercase;
   display: block;
+  color: var(--marinho);
 }
 
 .marca-sub {
