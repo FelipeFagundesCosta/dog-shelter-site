@@ -1055,6 +1055,22 @@ a.marca:any-link:active {
     color: var(--branco);
   }
 
+  a.btn-faixa-livros:any-link,
+  a.btn-faixa-livros:any-link:hover,
+  a.btn-faixa-livros:any-link:focus,
+  a.btn-faixa-livros:any-link:focus-visible,
+  a.btn-faixa-livros:any-link:active {
+    color: var(--branco);
+  }
+
+  a.btn-faixa-pix:any-link,
+  a.btn-faixa-pix:any-link:hover,
+  a.btn-faixa-pix:any-link:focus,
+  a.btn-faixa-pix:any-link:focus-visible,
+  a.btn-faixa-pix:any-link:active {
+    color: var(--pessego);
+  }
+
   .barra-nav {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
