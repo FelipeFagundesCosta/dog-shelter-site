@@ -1202,7 +1202,13 @@ a.marca:any-link:active {
   }
 
   #menu-principal {
-    display: contents;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    width: 100%;
+    pointer-events: none;
   }
 
   #menu-principal a.btn-estante-nav-mobile {
