@@ -115,6 +115,62 @@ test("aria-current em /catalogo e /caes", async ({ page }) => {
   await expect(estanteCaes).not.toHaveAttribute("aria-current", "page");
 });
 
+async function riscoMarinhoBotao(link: import("@playwright/test").Locator) {
+  return link.evaluate((el) => {
+    const marinho = "rgb(15, 42, 72)";
+    const after = getComputedStyle(el, "::after");
+    return (
+      after.content !== "none" &&
+      after.content !== "normal" &&
+      Math.abs(parseFloat(after.height) - 2) < 0.6 &&
+      after.backgroundColor === marinho
+    );
+  });
+}
+
+test("hover mantém o risco marinho da página atual no botão", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  await page.goto("/catalogo");
+  const estante = page.getByRole("link", {
+    name: "Ir para a estante",
+    exact: true,
+  });
+  await expect(estante).toHaveCSS("background-color", "rgb(211, 80, 19)");
+  expect(await riscoMarinhoBotao(estante)).toBe(true);
+  await estante.hover();
+  await expect(estante).toHaveCSS("background-color", "rgb(184, 70, 15)");
+  expect(await riscoMarinhoBotao(estante)).toBe(true);
+
+  await page.goto("/adocao");
+  const adocao = page.getByRole("link", { name: "Adoção", exact: true });
+  expect(
+    await adocao.evaluate((el) => {
+      const marinho = "rgb(15, 42, 72)";
+      const s = getComputedStyle(el);
+      return (
+        s.textDecorationLine.includes("underline") &&
+        s.textDecorationColor === marinho &&
+        parseFloat(s.textDecorationThickness) >= 1.5
+      );
+    }),
+  ).toBe(true);
+  await adocao.hover();
+  expect(
+    await adocao.evaluate((el) => {
+      const marinho = "rgb(15, 42, 72)";
+      const s = getComputedStyle(el);
+      return (
+        s.textDecorationLine.includes("underline") &&
+        s.textDecorationColor === marinho &&
+        parseFloat(s.textDecorationThickness) >= 1.5
+      );
+    }),
+  ).toBe(true);
+});
+
 test("compacto e histerese em 1440", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");

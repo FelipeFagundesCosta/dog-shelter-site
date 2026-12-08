@@ -193,8 +193,11 @@ test("livro em linha 390 catalogo e home", async ({ page }) => {
         ? page.locator(".carrossel-estante .livro-card").first()
         : page.locator(".grade-livros .livro-card").first();
     await expect(card).toBeVisible();
-    const dir = await card.evaluate((el) => getComputedStyle(el).flexDirection);
-    expect(dir).toBe("row");
+    await expect
+      .poll(async () =>
+        card.evaluate((el) => getComputedStyle(el).flexDirection),
+      )
+      .toBe("row");
   }
 });
 
