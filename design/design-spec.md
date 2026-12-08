@@ -240,3 +240,13 @@ Esta emenda prevalece sobre a cor do título «Cão Quixote» na seção 2 e sob
 - O título «Cão Quixote» na barra creme é `--marinho` (`#0F2A48`) direto sobre o creme, sem tarja pêssego, no topo e na barra compacta quando o nome está visível, também depois de a pessoa ter aberto a página inicial, no hover e no foco. «Sebo solidário» continua `--laranja-tinta`. A imagem do logo não muda. O nome do rodapé continua creme. As frases marcadas do hero e do megafone continuam com fundo pêssego e texto `--laranja-escuro`.
 - Na faixa marinho, «Quero doar livros» mantém fundo laranja e texto branco também quando o link já foi aberto, no hover e no foco. «Doe via PIX» mantém texto e borda pêssego nesses mesmos estados. O coração continua nesse botão da faixa e no menu do celular.
 - No dropdown «Doar», o item «Doar livros» não tem ícone de coração. O botão «Doar» continua com coração e chevron.
+
+## Emenda 2026-12-08 — botão «Ir para a estante» (CQ-019)
+
+Esta emenda prevalece sobre a lista de cinco links da emenda «cabeçalho Opção I» e sobre o fundo pêssego do link atual. Não prevalece sobre a emenda de cores da CQ-018. PNG, `figma-fonte/` e `design/frontend.json` não mudam.
+
+- «A estante» sai dos links. Ficam Cães ajudados, Adoção, Transparência e Contato, centralizados. À direita, na mesma linha, o botão «Ir para a estante» (`/catalogo`), mesma pílula de «Quero doar livros» da faixa (fundo `#D35013`, texto branco 19 px peso 800, altura 36 px), ícone de livro à direita, 16 px, branco. A cor de repouso é a mesma na estante e nas outras páginas. Com o ponteiro, acompanha o escurecimento já usado por «Quero doar livros» (`#B8460F`).
+- Página atual: risco de 2 px em `#0F2A48` sob o botão (vão de cerca de 2 px, sem aumentar a barra) e sob o link de texto atual. Sem fundo pêssego e sem sublinhado laranja.
+- Barra rolada: o botão fica imediatamente à esquerda de «Doar», mesma altura 36 px e mesma letra 19 px.
+- Celular: o botão é o primeiro item do menu, largura total, mesma grossura da pílula «Quero doar livros» do menu; esse último continua no fim, com o coração de hoje.
+- Contraste medido: branco `#FFFFFF` sobre `#D35013` = 4,26:1 (luminância do laranja 0,196). No navegador a 1440 px o botão mediu `font-size` 19 px e `font-weight` 800, acima de 18,66 px e peso mínimo 700 para texto grande (mínimo 3:1). A cor `#D35013` não muda.
