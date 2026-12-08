@@ -1172,13 +1172,19 @@ a.marca:any-link:active {
   }
 
   #menu-principal {
-    display: contents;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    pointer-events: none;
   }
 
   .nav-links {
     grid-column: 2;
     justify-self: center;
     display: flex;
+    pointer-events: auto;
     flex-direction: row;
     flex-wrap: nowrap;
     align-items: center;
@@ -1214,6 +1220,7 @@ a.marca:any-link:active {
   #menu-principal a.btn-estante {
     grid-column: 3;
     justify-self: end;
+    pointer-events: auto;
     padding: 6px 16px;
     border: 2px solid var(--laranja);
     border-bottom: 2px solid var(--laranja);
@@ -1227,6 +1234,13 @@ a.marca:any-link:active {
     grid-column: 3;
     justify-self: end;
     position: relative;
+    pointer-events: auto;
+  }
+
+  .marca {
+    position: relative;
+    z-index: 1;
+    pointer-events: auto;
   }
 
   #menu-principal .doar-ancora:has(#botao-doar[hidden]) {
