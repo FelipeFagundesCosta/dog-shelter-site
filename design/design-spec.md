@@ -232,3 +232,11 @@ Esta emenda prevalece sobre o bloco «Navegação» da seção 2, sobre a frase 
 - **Tipografia:** «Sebo solidário» e letras de «A estante» usam `--laranja-tinta` (`#A13C0D`), não o laranja vivo do mockup renderizado.
 - **Sem JS (≥ 1024):** cabeçalho sticky; faixa com os dois botões visíveis; sem botão «Doar» compacto.
 - **Mobile:** hambúrguer como antes; painel com os cinco links, «Doe via PIX» em texto e «Quero doar livros» em pílula laranja largura total; cabeçalho não fixo ao rolar.
+
+## Emenda 2026-12-08 — cores do lockup e da faixa (CQ-018)
+
+Esta emenda prevalece sobre a cor do título «Cão Quixote» na seção 2 e sobre a frase da emenda Opção I que deixa o coração ao lado de «Doar livros» no dropdown. PNG, `figma-fonte/` e `design/frontend.json` não mudam. O resto da emenda Opção I continua.
+
+- O título «Cão Quixote» na barra creme é `--marinho` (`#0F2A48`) direto sobre o creme, sem tarja pêssego, no topo e na barra compacta quando o nome está visível, também depois de a pessoa ter aberto a página inicial, no hover e no foco. «Sebo solidário» continua `--laranja-tinta`. A imagem do logo não muda. O nome do rodapé continua creme. As frases marcadas do hero e do megafone continuam com fundo pêssego e texto `--laranja-escuro`.
+- Na faixa marinho, «Quero doar livros» mantém fundo laranja e texto branco também quando o link já foi aberto, no hover e no foco. «Doe via PIX» mantém texto e borda pêssego nesses mesmos estados. O coração continua nesse botão da faixa e no menu do celular.
+- No dropdown «Doar», o item «Doar livros» não tem ícone de coração. O botão «Doar» continua com coração e chevron.
