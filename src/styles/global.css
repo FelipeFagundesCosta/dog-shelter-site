@@ -915,6 +915,7 @@ a.marca:any-link:active {
     height: auto;
     font-size: 1.1875rem;
     font-weight: 800;
+    line-height: 1.2;
     color: var(--branco);
     background: var(--laranja);
     border: 2px solid var(--laranja);
@@ -1113,6 +1114,8 @@ a.marca:any-link:active {
     border: 2px solid var(--laranja);
     color: var(--branco);
     font-size: 1.1875rem;
+    justify-content: center;
+    min-width: 13.5rem;
   }
 
   .btn-laranja:hover,
