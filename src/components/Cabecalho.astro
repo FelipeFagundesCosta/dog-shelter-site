@@ -1,13 +1,13 @@
 ---
 import Icone from "./Icone.astro";
 import { lerSettings } from "../lib/settings";
+import { rotuloInstagram } from "../lib/instagram-rotulo";
 
 const settings = await lerSettings(Astro.locals.runtime.env.DB);
 
 const path = Astro.url.pathname;
-const links = [
-  { href: "/catalogo", label: "A estante" },
-  { href: "/doar-livros", label: "Como doar" },
+const linksNav = [
+  { href: "/catalogo", label: "A estante", estante: true },
   { href: "/caes", label: "Cães ajudados" },
   { href: "/adocao", label: "Adoção" },
   { href: "/transparencia", label: "Transparência" },
@@ -28,93 +28,97 @@ function instagramHref(url: string): string {
 }
 ---
 
-<header class="site-cabecalho">
-  <div class="faixa-topo">
-    <span class="texto-curto">Todo livro vendido vira cuidado animal.</span>
-    <span class="texto-longo">Todo livro vendido vira cuidado para um animal comunitário.</span>
-    <div class="faixa-topo-extra">
-      {
-        settings.instagram_url && (
-          <a
-            href={instagramHref(settings.instagram_url)}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Icone nome="insta" tamanho={18} cor="var(--pessego)" />{" "}
-            {settings.instagram_url} (sai do site)
-          </a>
-        )
-      }
+<div class="cabecalho-espaco">
+  <header class="site-cabecalho">
+    <div class="faixa-topo">
+      <span class="texto-curto">Todo livro vendido vira cuidado animal.</span>
+      <span class="texto-longo">Todo livro vendido vira cuidado para um animal comunitário.</span>
+      <div class="faixa-acoes">
+        {
+          settings.instagram_url && (
+            <a
+              class="faixa-insta"
+              href={instagramHref(settings.instagram_url)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={rotuloInstagram(settings.instagram_url)}
+            >
+              <Icone nome="insta" tamanho={16} cor="var(--pessego)" />
+            </a>
+          )
+        }
+        <a class="btn-faixa-pix" href="/doar">Doe via PIX</a>
+        <a class="btn-faixa-livros" href="/doar-livros">
+          Quero doar livros <Icone nome="heart" tamanho={16} cor="var(--branco)" />
+        </a>
+      </div>
     </div>
-  </div>
-  <div class="barra-nav miolo">
-    <a class="marca" href="/">
-      <img src="/brand/logo.webp" alt="" width="64" height="64" />
-      <span>
-        <span class="marca-nome">Cão Quixote</span>
-        <br />
-        <span class="marca-sub">Sebo solidário</span>
-      </span>
-    </a>
-    <button
-      type="button"
-      id="botao-menu"
-      aria-controls="menu-principal"
-      aria-expanded="false"
-      aria-label="Abrir menu"
-    >
-      <span data-menu="fechado" aria-hidden="true"><Icone nome="menu" tamanho={22} /></span>
-      <span data-menu="aberto" hidden aria-hidden="true"><Icone nome="x" tamanho={22} /></span>
-    </button>
-    <nav id="menu-principal" aria-label="Principal">
-      {
-        links.map((l) => (
-          <a href={l.href} aria-current={ativo(l.href) ? "page" : undefined}>
-            {l.label}
-          </a>
-        ))
-      }
-      <a class="nav-pix-mobile" href="/doar">Doe via PIX</a>
-      <span class="nav-acoes">
-        <a class="btn btn-prim nav-cta nav-pix" href="/doar">Doe via PIX</a>
-        <a class="btn btn-prim nav-cta" href="/doar-livros">
+    <div class="barra-nav">
+      <a class="marca" href="/">
+        <img src="/brand/logo.webp" alt="" width="56" height="56" />
+        <span class="marca-texto">
+          <span class="marca-nome">Cão Quixote</span>
+          <span class="marca-sub">Sebo solidário</span>
+        </span>
+      </a>
+      <button
+        type="button"
+        id="botao-menu"
+        aria-controls="menu-principal"
+        aria-expanded="false"
+        aria-label="Abrir menu"
+      >
+        <span data-menu="fechado" aria-hidden="true"><Icone nome="menu" tamanho={22} /></span>
+        <span data-menu="aberto" hidden aria-hidden="true"><Icone nome="x" tamanho={22} /></span>
+      </button>
+      <nav id="menu-principal" aria-label="Principal">
+        {
+          linksNav.map((l) =>
+            l.estante ? (
+              <a
+                class="nav-estante"
+                href={l.href}
+                aria-current={ativo(l.href) ? "page" : undefined}
+              >
+                <Icone nome="livro-aberto" tamanho={17} cor="var(--laranja)" />
+                {l.label}
+              </a>
+            ) : (
+              <a href={l.href} aria-current={ativo(l.href) ? "page" : undefined}>
+                {l.label}
+              </a>
+            ),
+          )
+        }
+        <a class="nav-pix-mobile" href="/doar">Doe via PIX</a>
+        <a class="btn btn-prim nav-cta nav-livros-mobile" href="/doar-livros">
           Quero doar livros <Icone nome="heart" tamanho={18} cor="var(--branco)" />
         </a>
-      </span>
-    </nav>
-  </div>
-  <hr class="fio" />
-</header>
+      </nav>
+      <div class="doar-ancora">
+        <button type="button" id="botao-doar" hidden>
+          Doar
+          <Icone nome="heart" tamanho={16} cor="var(--branco)" />
+          <Icone nome="chevron" tamanho={16} cor="var(--branco)" />
+        </button>
+        <div id="painel-doar" hidden>
+          <a href="/doar">
+            <span class="doar-titulo">Doar via PIX</span>
+            <span class="doar-apoio">Qualquer valor ajuda</span>
+          </a>
+          <a href="/doar-livros">
+            <span class="doar-titulo">Doar livros</span>
+            <Icone nome="heart" tamanho={16} cor="var(--laranja)" />
+            <span class="doar-apoio">Livros parados viram cuidado</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    <hr class="fio" />
+  </header>
+</div>
 
 <script>
   import "../scripts/menu.ts";
+  import "../scripts/cabecalho.ts";
 </script>
-
-<style>
-  @media (min-width: 1024px) {
-    .nav-pix-mobile {
-      display: none;
-    }
-  }
-  @media (max-width: 1023px) {
-    .barra-nav {
-      flex-wrap: wrap;
-    }
-    #menu-principal.aberto {
-      background: var(--creme);
-      padding: 12px 0;
-    }
-    .nav-pix-mobile {
-      border-bottom: 1px solid var(--marinho);
-      padding: 12px 0;
-      text-decoration: none;
-      color: var(--marinho);
-      font-family: var(--fonte-ui);
-      font-weight: 700;
-    }
-    .nav-cta {
-      width: 100%;
-      justify-content: center;
-    }
-  }
-</style>
