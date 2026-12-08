@@ -72,7 +72,7 @@ function instagramHref(url: string): string {
       </button>
       <nav id="menu-principal" aria-label="Principal">
         <a
-          class="btn-estante btn-laranja"
+          class="btn-estante btn-estante-nav-mobile btn-laranja"
           href="/catalogo"
           aria-current={ativo("/catalogo") ? "page" : undefined}
         >
@@ -93,6 +93,14 @@ function instagramHref(url: string): string {
           Quero doar livros <Icone nome="heart" tamanho={18} cor="var(--branco)" />
         </a>
         <div class="nav-direita">
+          <a
+            class="btn-estante btn-estante-nav-desktop btn-laranja"
+            href="/catalogo"
+            aria-current={ativo("/catalogo") ? "page" : undefined}
+          >
+            Ir para a estante
+            <Icone nome="livro-aberto" tamanho={16} cor="var(--branco)" />
+          </a>
           <div class="doar-ancora">
             <button type="button" id="botao-doar" hidden>
               Doar
