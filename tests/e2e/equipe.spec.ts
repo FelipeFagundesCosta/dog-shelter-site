@@ -91,7 +91,7 @@ test("topo admin, tabelas 390 e ícone de nome curto", async ({ page }) => {
 
   await page.goto("/");
   const publicLogo = page.locator("header .marca img").first();
-  await expect(publicLogo).toHaveCSS("width", "64px");
+  await expect(publicLogo).toHaveCSS("width", "56px");
 
   const rotasAdmin = [
     "/admin/equipe",

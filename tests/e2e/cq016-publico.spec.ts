@@ -29,38 +29,24 @@ for (const vp of cabecalhoDesktop) {
     expect(box).not.toBeNull();
     expect(box!.y).toBeGreaterThanOrEqual(0);
     expect(box!.y).toBeLessThanOrEqual(1);
-    expect(box!.height).toBeGreaterThan(40);
+    const alturaAlvo = vp.width >= 1440 ? 56 : 52;
+    expect(box!.height).toBeGreaterThanOrEqual(alturaAlvo - 3);
+    expect(box!.height).toBeLessThanOrEqual(alturaAlvo + 3);
     expect(box!.y + box!.height).toBeGreaterThan(1);
 
-    const faixa = page.locator(".faixa-topo-extra");
-    const pixNaFaixa = faixa.getByRole("link", { name: "Doe via PIX" });
-    expect(await pixNaFaixa.count()).toBe(0);
+    await expect(page.locator(".faixa-topo")).toBeHidden();
 
     const menu = page.locator("#menu-principal");
-    const pix = menu.getByRole("link", { name: "Doe via PIX", exact: true });
-    await expect(pix).toBeVisible();
-    await expect(pix).toHaveAttribute("href", "/doar");
-    await expect(pix).toHaveClass(/btn-prim/);
+    await expect(
+      menu.getByRole("link", { name: "Doe via PIX", exact: true }),
+    ).toHaveCount(0);
 
-    const livros = menu.getByRole("link", { name: "Quero doar livros" });
-    const px = await pix.boundingBox();
-    const lx = await livros.boundingBox();
-    expect(px).not.toBeNull();
-    expect(lx).not.toBeNull();
-    const pixBg = await pix.evaluate(
-      (el) => getComputedStyle(el).backgroundColor,
-    );
-    const pixCor = await pix.evaluate((el) => getComputedStyle(el).color);
-    const livBg = await livros.evaluate(
-      (el) => getComputedStyle(el).backgroundColor,
-    );
-    const livCor = await livros.evaluate((el) => getComputedStyle(el).color);
-    expect(pixBg).toBe("rgb(211, 80, 19)");
-    expect(pixCor).toBe("rgb(255, 255, 255)");
-    expect(livBg).toBe(pixBg);
-    expect(livCor).toBe(pixCor);
-    expect(px!.x + px!.width).toBeLessThanOrEqual(lx!.x + 0.5);
-    expect(lx!.x - (px!.x + px!.width)).toBeLessThanOrEqual(32);
+    const botaoDoar = page.locator("#botao-doar");
+    await expect(botaoDoar).toBeVisible();
+    await botaoDoar.click();
+    const painel = page.locator("#painel-doar");
+    const pix = painel.getByRole("link", { name: /Doar via PIX/ });
+    await expect(pix).toHaveAttribute("href", "/doar");
 
     await semRolagemHorizontal(page);
   });

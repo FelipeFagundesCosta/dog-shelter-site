@@ -8,14 +8,12 @@ const css = readFileSync(
 );
 
 describe("faixa e navegação em 1024px", () => {
-  it("alinha o trio da faixa e afasta o menu", () => {
+  it("usa grade central e sem margin-left no menu", () => {
     const idx = css.indexOf("@media (min-width: 1024px)");
     const desktop = css.slice(idx);
-    const antes = css.slice(0, idx);
     expect(desktop).toMatch(
-      /\.faixa-topo-extra a\s*\{[^}]*display:\s*inline-flex[^}]*align-items:\s*center[^}]*gap:\s*8px/,
+      /\.barra-nav\s*\{[^}]*grid-template-columns:\s*1fr auto 1fr/,
     );
-    expect(desktop).toMatch(/#menu-principal\s*\{[^}]*margin-left:\s*44px/);
-    expect(antes).not.toMatch(/#menu-principal\s*\{[^}]*margin-left:\s*44px/);
+    expect(desktop).not.toMatch(/#menu-principal\s*\{[^}]*margin-left:\s*44px/);
   });
 });

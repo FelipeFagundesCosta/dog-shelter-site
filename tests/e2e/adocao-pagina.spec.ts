@@ -4,25 +4,18 @@ import AxeBuilder from "@axe-core/playwright";
 
 const root = new URL("../..", import.meta.url).pathname.replace(/\/$/, "");
 
-async function vaoMarcaEstante(page: import("@playwright/test").Page) {
-  const marca = page.locator(".marca");
-  const estante = page.getByRole("link", { name: "A estante", exact: true });
-  const m = await marca.boundingBox();
-  const e = await estante.boundingBox();
-  expect(m).not.toBeNull();
-  expect(e).not.toBeNull();
-  return e!.x - (m!.x + m!.width);
-}
-
 test("menu Adoção em 1440", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const adocao = page.getByRole("link", { name: "Adoção", exact: true });
   await expect(adocao).toBeVisible();
   await expect(adocao).toHaveAttribute("href", "/adocao");
-  const vao = await vaoMarcaEstante(page);
-  expect(vao).toBeGreaterThanOrEqual(48);
-  expect(vao).toBeLessThanOrEqual(72);
+  const menu = page.locator("#menu-principal");
+  const menuBox = await menu.boundingBox();
+  expect(menuBox).not.toBeNull();
+  expect(Math.abs(menuBox!.x + menuBox!.width / 2 - 720)).toBeLessThanOrEqual(
+    24,
+  );
   const scrollOk = await page.evaluate(() => {
     const el = document.documentElement;
     return el.scrollWidth <= el.clientWidth + 1;

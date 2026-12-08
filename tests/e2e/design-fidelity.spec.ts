@@ -225,7 +225,7 @@ test("home fidelidade 1440", async ({ page }) => {
   const cta = page.getByRole("link", { name: "Quero doar livros" });
   await expect(cta).toHaveCSS("color", "rgb(255, 255, 255)");
   await expect(cta).toHaveCSS("background-color", "rgb(211, 80, 19)");
-  await expect(cta).toHaveCSS("padding", "15px 26px");
+  await expect(cta).toHaveCSS("padding", "6px 16px");
   await expect(cta).toHaveCSS("font-size", "19px");
 
   const btn = page.locator(".livro-card .btn-marinho").first();

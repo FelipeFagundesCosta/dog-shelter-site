@@ -25,6 +25,32 @@ describe("botoes-contraste CSS", () => {
     ).toBe(true);
   });
 
+  it("botões laranja da faixa e Doar usam branco inclusive no hover", () => {
+    expect(css).toMatch(/\.btn-faixa-livros\s*\{[^}]*color:\s*var\(--branco\)/);
+    expect(css).toMatch(
+      /\.btn-faixa-livros:hover\s*\{[^}]*color:\s*var\(--branco\)/,
+    );
+    expect(
+      css.includes("html.js .site-cabecalho.compacto #botao-doar") &&
+        css
+          .slice(
+            css.indexOf("html.js .site-cabecalho.compacto #botao-doar"),
+            css.indexOf("html.js .site-cabecalho.compacto #botao-doar") + 400,
+          )
+          .includes("color: var(--branco)"),
+    ).toBe(true);
+    expect(
+      css.includes("html.js .site-cabecalho.compacto #botao-doar:hover") &&
+        css
+          .slice(
+            css.indexOf("html.js .site-cabecalho.compacto #botao-doar:hover"),
+            css.indexOf("html.js .site-cabecalho.compacto #botao-doar:hover") +
+              200,
+          )
+          .includes("color: var(--branco)"),
+    ).toBe(true);
+  });
+
   it("btn-marinho mantém texto branco e anel pêssego no foco", () => {
     expect(blocoContemCor("a.btn-marinho:any-link", "var(--branco)")).toBe(
       true,
