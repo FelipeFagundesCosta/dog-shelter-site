@@ -55,6 +55,20 @@ JavaScript desligado, desktop: os dois botões da faixa continuam visíveis; nã
 
 `/admin`: o topo do painel é o de antes (Sair, sem este menu).
 
+## Entrega no pipeline (CQ-017b)
+
+A implementação de produção já está nos commits `37c939c` (feat), `f871eab` (test) e `c9a8fb7` (docs) na branch `012-menu-opcao-i`. Ciclos de retomada **não** reimplementam o cabeçalho; conferem critérios, rodam portões e **gravam pelo menos um commit** na branch (o harness do orquestrador conta commits entre o `BASE_SHA` da tarefa e o HEAD; o commit `style: auto-fix formatação/lint (pipeline)` não conta).
+
+No ciclo do implementador, obrigatório:
+
+```bash
+bash /home/felipe/Documents/WebDev/.orquestracao/pipeline/gates.sh \
+  /home/felipe/Documents/WebDev/dog-shelter-site \
+  /home/felipe/Documents/WebDev/.orquestracao/tarefas/CQ-017b/cicloN/gates-implementador
+```
+
+O SHA registrado em `gates-implementador/gates.md` tem de ser o `git rev-parse HEAD` ao final. Se o HEAD avançar depois do gate, rodar de novo. Opcional com interface: `node .../auditar-front.mjs --out .../auditoria-implementador` com `npm run dev:local`. O adendo do ciclo 1 que dispensava commit e e2e **não vale** — prevalece o harness e o prompt do ciclo 2.
+
 ## Fora deste quickstart
 
 Não há migração. Não há variável nova. O seed de e2e deixa o Instagram vazio de propósito; ver a decisão 6 em [research.md](./research.md).
