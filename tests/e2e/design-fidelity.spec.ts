@@ -127,7 +127,7 @@ for (const rota of rotas) {
 
       if (rota === "/" && w === 1440) {
         await expect(
-          page.getByRole("link", { name: "A estante", exact: true }),
+          page.getByRole("link", { name: "Ir para a estante", exact: true }),
         ).toBeVisible();
         await expect(
           page.getByRole("link", { name: "Quero doar livros" }),
@@ -136,7 +136,10 @@ for (const rota of rotas) {
       }
 
       if (rota === "/catalogo" && w === 1440) {
-        const link = page.getByRole("link", { name: "A estante", exact: true });
+        const link = page.getByRole("link", {
+          name: "Ir para a estante",
+          exact: true,
+        });
         await expect(link).toHaveAttribute("aria-current", "page");
       }
     });
@@ -150,12 +153,12 @@ test("menu mobile contato", async ({ page }) => {
   await expect(botao).toBeVisible();
   await expect(botao).toHaveAttribute("aria-expanded", "false");
   await expect(
-    page.getByRole("link", { name: "A estante", exact: true }),
+    page.getByRole("link", { name: "Ir para a estante", exact: true }),
   ).toBeHidden();
   await botao.click();
   await expect(botao).toHaveAttribute("aria-expanded", "true");
   await expect(
-    page.getByRole("link", { name: "A estante", exact: true }),
+    page.getByRole("link", { name: "Ir para a estante", exact: true }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(botao).toHaveAttribute("aria-expanded", "false");

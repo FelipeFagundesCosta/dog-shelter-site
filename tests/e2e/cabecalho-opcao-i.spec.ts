@@ -52,22 +52,21 @@ test("topo 1440 — altura, faixa, botões e navegação", async ({ page }) => {
   ).toBeVisible();
 
   const menu = page.locator("#menu-principal");
-  const labels = [
-    "A estante",
-    "Cães ajudados",
-    "Adoção",
-    "Transparência",
-    "Contato",
-  ];
+  const labels = ["Cães ajudados", "Adoção", "Transparência", "Contato"];
   for (const label of labels) {
     await expect(
       menu.getByRole("link", { name: label, exact: true }),
     ).toBeVisible();
   }
 
-  const estante = menu.getByRole("link", { name: "A estante", exact: true });
-  await expect(estante).toHaveCSS("color", "rgb(161, 60, 13)");
-  await expect(estante).toHaveCSS("border-bottom-color", "rgb(211, 80, 19)");
+  const estante = page.getByRole("link", {
+    name: "Ir para a estante",
+    exact: true,
+  });
+  await expect(estante).toBeVisible();
+  await expect(estante).toHaveAttribute("href", "/catalogo");
+  await expect(estante).toHaveCSS("background-color", "rgb(211, 80, 19)");
+  await expect(estante).toHaveCSS("color", "rgb(255, 255, 255)");
 
   await expect(page.locator("#botao-doar")).toBeHidden();
   await expect(page.locator("header a.faixa-insta")).toHaveCount(0);
@@ -88,23 +87,32 @@ test("aria-current em /catalogo e /caes", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
 
   await page.goto("/catalogo");
-  const estanteCat = page.getByRole("link", { name: "A estante", exact: true });
+  const estanteCat = page.getByRole("link", {
+    name: "Ir para a estante",
+    exact: true,
+  });
   await expect(estanteCat).toHaveAttribute("aria-current", "page");
-  await expect(estanteCat).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(estanteCat).toHaveCSS("background-color", "rgb(211, 80, 19)");
 
   await page.goto("/caes");
   const caes = page.getByRole("link", { name: "Cães ajudados", exact: true });
   await expect(caes).toHaveAttribute("aria-current", "page");
-  await expect(caes).toHaveCSS("background-color", "rgb(248, 206, 153)");
+  await expect(caes).not.toHaveCSS("background-color", "rgb(248, 206, 153)");
+  const marinhoRisco = await caes.evaluate((el) => {
+    const marinho = "rgb(15, 42, 72)";
+    const s = getComputedStyle(el);
+    return (
+      s.textDecorationLine.includes("underline") &&
+      s.textDecorationColor === marinho &&
+      parseFloat(s.textDecorationThickness) >= 1.5
+    );
+  });
+  expect(marinhoRisco).toBe(true);
   const estanteCaes = page.getByRole("link", {
-    name: "A estante",
+    name: "Ir para a estante",
     exact: true,
   });
   await expect(estanteCaes).not.toHaveAttribute("aria-current", "page");
-  const bg = await estanteCaes.evaluate(
-    (el) => getComputedStyle(el).backgroundColor,
-  );
-  expect(bg).not.toBe("rgb(248, 206, 153)");
 });
 
 test("compacto e histerese em 1440", async ({ page }) => {
@@ -245,17 +253,29 @@ test("mobile 390 — menu, rolagem e header", async ({ page }) => {
   await expect(botao).toHaveAttribute("aria-expanded", "true");
   const menu = page.locator("#menu-principal");
   await expect(menu.getByRole("link", { name: "Como doar" })).toHaveCount(0);
-  for (const label of [
-    "A estante",
-    "Cães ajudados",
-    "Adoção",
-    "Transparência",
-    "Contato",
-  ]) {
+  await expect(
+    menu.getByRole("link", { name: "Ir para a estante", exact: true }),
+  ).toBeVisible();
+  for (const label of ["Cães ajudados", "Adoção", "Transparência", "Contato"]) {
     await expect(
       menu.getByRole("link", { name: label, exact: true }),
     ).toBeVisible();
   }
+  const nomes = await page.locator("#menu-principal a").evaluateAll((els) =>
+    els
+      .filter((el) => {
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        return (
+          r.width > 0 &&
+          r.height > 0 &&
+          cs.display !== "none" &&
+          cs.visibility !== "hidden"
+        );
+      })
+      .map((el) => (el.textContent ?? "").replace(/\s+/g, " ").trim()),
+  );
+  expect(nomes[0]).toMatch(/^Ir para a estante/);
   await expect(
     menu.getByRole("link", { name: "Doe via PIX", exact: true }),
   ).toBeVisible();
