@@ -71,14 +71,6 @@ function instagramHref(url: string): string {
         <span data-menu="aberto" hidden aria-hidden="true"><Icone nome="x" tamanho={22} /></span>
       </button>
       <nav id="menu-principal" aria-label="Principal">
-        <a
-          class="btn-estante btn-laranja"
-          href="/catalogo"
-          aria-current={ativo("/catalogo") ? "page" : undefined}
-        >
-          Ir para a estante
-          <Icone nome="livro-aberto" tamanho={16} cor="var(--branco)" />
-        </a>
         <div class="nav-links">
           {
             linksNav.map((l) => (
@@ -92,21 +84,31 @@ function instagramHref(url: string): string {
         <a class="btn btn-prim nav-cta nav-livros-mobile" href="/doar-livros">
           Quero doar livros <Icone nome="heart" tamanho={18} cor="var(--branco)" />
         </a>
-        <div class="doar-ancora">
-          <button type="button" id="botao-doar" hidden>
-            Doar
-            <Icone nome="heart" tamanho={16} cor="var(--branco)" />
-            <Icone nome="chevron" tamanho={16} cor="var(--branco)" />
-          </button>
-          <div id="painel-doar" hidden>
-            <a href="/doar">
-              <span class="doar-titulo">Doar via PIX</span>
-              <span class="doar-apoio">Qualquer valor ajuda</span>
-            </a>
-            <a href="/doar-livros">
-              <span class="doar-titulo">Doar livros</span>
-              <span class="doar-apoio">Livros parados viram cuidado</span>
-            </a>
+        <div class="nav-direita">
+          <a
+            class="btn-estante btn-laranja"
+            href="/catalogo"
+            aria-current={ativo("/catalogo") ? "page" : undefined}
+          >
+            Ir para a estante
+            <Icone nome="livro-aberto" tamanho={16} cor="var(--branco)" />
+          </a>
+          <div class="doar-ancora">
+            <button type="button" id="botao-doar" hidden>
+              Doar
+              <Icone nome="heart" tamanho={16} cor="var(--branco)" />
+              <Icone nome="chevron" tamanho={16} cor="var(--branco)" />
+            </button>
+            <div id="painel-doar" hidden>
+              <a href="/doar">
+                <span class="doar-titulo">Doar via PIX</span>
+                <span class="doar-apoio">Qualquer valor ajuda</span>
+              </a>
+              <a href="/doar-livros">
+                <span class="doar-titulo">Doar livros</span>
+                <span class="doar-apoio">Livros parados viram cuidado</span>
+              </a>
+            </div>
           </div>
         </div>
       </nav>
