@@ -1,15 +1,15 @@
 ---
 import Publico from "../../layouts/Publico.astro";
-import CaoCard from "../../components/CaoCard.astro";
+import AnimalCard from "../../components/AnimalCard.astro";
 import EstadoVazio from "../../components/EstadoVazio.astro";
 import Icone from "../../components/Icone.astro";
 import { urlPublica } from "../../lib/media";
 
 const db = Astro.locals.runtime.env.DB;
 const base = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
-const caes = await db
+const animais = await db
   .prepare(
-    "SELECT slug, nome, historia, custeado, foto_chave, disponivel_para_adocao FROM caes WHERE publicado = 1 ORDER BY ordem ASC, nome ASC",
+    "SELECT slug, nome, historia, custeado, foto_chave, disponivel_para_adocao FROM animais WHERE publicado = 1 ORDER BY ordem ASC, nome ASC",
   )
   .all<{
     slug: string;
@@ -19,21 +19,21 @@ const caes = await db
     foto_chave: string | null;
     disponivel_para_adocao: number;
   }>();
-const lista = caes.results ?? [];
+const lista = animais.results ?? [];
 ---
 
-<Publico cheia title="Cães — Cão Quixote" description="Cães ajudados pelo sebo solidário.">
+<Publico cheia title="Animais — Cão Quixote" description="Animais ajudados pelo sebo solidário.">
   <section class="secao-painel" style="min-height: 50vh; padding-block: 48px">
     <div class="miolo">
       <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--pessego)" /> Histórias reais</p>
-      <h1>Cães ajudados</h1>
+      <h1>Animais ajudados</h1>
       {
         lista.length === 0 ? (
-          <EstadoVazio mensagem="Ainda não há cães publicados." />
+          <EstadoVazio mensagem="Ainda não há animais publicados." />
         ) : (
           <div class="grade-caes">
             {lista.map((c) => (
-              <CaoCard
+              <AnimalCard
                 slug={c.slug}
                 nome={c.nome}
                 historia={c.historia}

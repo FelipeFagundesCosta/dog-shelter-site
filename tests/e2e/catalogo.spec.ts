@@ -15,16 +15,15 @@ test("filtro preço", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "O Cortiço" })).toBeVisible();
 });
 
-test("reservar wa.me", async ({ page }) => {
+test("reservar Instagram", async ({ page }) => {
   await page.goto("/catalogo/CQ-0001");
-  const link = page.getByRole("link", { name: /Reservar no WhatsApp/ });
+  const link = page.getByRole("link", {
+    name: "Reservar pelo Instagram (sai do site)",
+  });
   await expect(link).toBeVisible();
   const href = await link.getAttribute("href");
-  expect(href?.startsWith("https://wa.me/")).toBe(true);
-  const text = decodeURIComponent(href!.split("text=")[1]!);
-  expect(text).toContain("Dom Casmurro");
-  expect(text).toContain("Machado");
-  expect(text).toContain("CQ-0001");
+  expect(href).toMatch(/instagram\.com/);
+  expect(href).not.toContain("text=");
   await expect(link).toContainText("sai do site");
 });
 

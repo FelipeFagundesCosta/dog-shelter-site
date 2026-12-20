@@ -11,7 +11,7 @@ test("seletor Gastos médicos grava no mesmo código", async ({ page }) => {
 
   const option = page.locator('#categoria option[value="castracao"]');
   await expect(option).toHaveText("Gastos médicos");
-  await expect(page.locator("#categoria option")).toHaveCount(5);
+  await expect(page.locator("#categoria option")).toHaveCount(7);
   await expect(
     page.locator("#categoria option", { hasText: "Castração" }),
   ).toHaveCount(0);

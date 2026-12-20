@@ -250,3 +250,15 @@ Esta emenda prevalece sobre a lista de cinco links da emenda «cabeçalho Opçã
 - Barra rolada: o botão fica imediatamente à esquerda de «Doar», mesma altura 36 px e mesma letra 19 px.
 - Celular: o botão é o primeiro item do menu, largura total, mesma grossura da pílula «Quero doar livros» do menu; esse último continua no fim, com o coração de hoje.
 - Contraste medido: branco `#FFFFFF` sobre `#D35013` = 4,26:1 (luminância do laranja 0,196). No navegador a 1440 px o botão mediu `font-size` 19 px e `font-weight` 800, acima de 18,66 px e peso mínimo 700 para texto grande (mínimo 3:1). A cor `#D35013` não muda.
+
+## Emenda CQ-020 — contato, Instagram, animais e transparência
+
+Esta emenda prevalece sobre rotas e textos antigos nos PNG e em `figma-fonte/` nos pontos abaixo. PNG históricos e `figma-fonte/` não mudam.
+
+- Rotas públicas de animais: `/animais` e `/animais/<slug>`. Painel: `/admin/animais` e subpáginas. `/caes` e `/admin/caes` não existem (404).
+- Menu: «Animais ajudados» → `/animais`. Home: h2 «Animais que estamos ajudando», subtítulo «Todos os animais ajudados», placeholder «foto do animal».
+- Reserva de livro disponível: botão «Reservar pelo Instagram (sai do site)»; aviso «Cite o código do livro na mensagem (DM).» Megafone home e `/doar-livros`: «Chamar no Instagram (sai do site)». Como comprar passo 2 cita Instagram e código do livro.
+- `wa.me` só em `/contato` (main) e no rodapé.
+- Contato e rodapé completo: sem cartões/itens Endereço e Horário (campos permanecem no admin).
+- Ficha do livro: `.autor-ficha` com `font-size: clamp(1.5rem, 2.2vw, 2rem)`.
+- Transparência: categorias «Transporte» e «Hospedagem» nas barras (ordem após Cuidados básicos).

@@ -15,7 +15,7 @@ const root = new URL("../..", import.meta.url).pathname.replace(/\/$/, "");
 test.beforeAll(() => {
   test.skip(process.env.CI !== "1", "só com CI=1");
   execSync(
-    `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "DELETE FROM caes WHERE nome LIKE '%Sem Marca%'"`,
+    `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "DELETE FROM animais WHERE nome LIKE '%Sem Marca%'"`,
     { cwd: root, stdio: "pipe" },
   );
 });
@@ -254,7 +254,7 @@ test("home sem seção Disponíveis para adoção e cartaz com Rex", async ({
   const ficha = page.getByRole("link", {
     name: "Quero conhecer Rex (exemplo)",
   });
-  await expect(ficha).toHaveAttribute("href", "/caes/rex-e2e00001");
+  await expect(ficha).toHaveAttribute("href", "/animais/rex-e2e00001");
   await expect(
     destaque.getByRole("link", { name: "Ver os 2 para adoção" }).first(),
   ).toHaveAttribute("href", "/adocao");
@@ -373,7 +373,7 @@ test("só c1 publicado esconde pontos na fileira", async ({ page }) => {
   test.skip(process.env.CI !== "1", "só com CI=1");
   try {
     execSync(
-      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "UPDATE caes SET publicado = 0 WHERE id != 'c1'"`,
+      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "UPDATE animais SET publicado = 0 WHERE id != 'c1'"`,
       { cwd: root, stdio: "pipe" },
     );
     await page.goto("/");
@@ -389,7 +389,7 @@ test("só c1 publicado esconde pontos na fileira", async ({ page }) => {
     ).toHaveCount(0);
   } finally {
     execSync(
-      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "UPDATE caes SET publicado = 1 WHERE id IN ('c1', 'c3', 'c4', 'c5')"`,
+      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "UPDATE animais SET publicado = 1 WHERE id IN ('c1', 'c3', 'c4', 'c5')"`,
       { cwd: root, stdio: "pipe" },
     );
   }
@@ -622,7 +622,7 @@ test("cartaz único adotável sem pontos Mostrar", async ({ page }) => {
   test.skip(process.env.CI !== "1", "só com CI=1");
   try {
     execSync(
-      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "UPDATE caes SET disponivel_para_adocao = 0 WHERE id != 'c1'"`,
+      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "UPDATE animais SET disponivel_para_adocao = 0 WHERE id != 'c1'"`,
       { cwd: root, stdio: "pipe" },
     );
     await page.goto("/");
@@ -635,7 +635,7 @@ test("cartaz único adotável sem pontos Mostrar", async ({ page }) => {
     ).toHaveCount(0);
   } finally {
     execSync(
-      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "UPDATE caes SET disponivel_para_adocao = 1 WHERE id IN ('c1', 'c3')"`,
+      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "UPDATE animais SET disponivel_para_adocao = 1 WHERE id IN ('c1', 'c3')"`,
       { cwd: root, stdio: "pipe" },
     );
   }

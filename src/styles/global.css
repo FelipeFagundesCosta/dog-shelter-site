@@ -2317,7 +2317,7 @@ img.ficha-capa {
 
 .autor-ficha {
   font-family: var(--fonte-texto);
-  font-size: 1.25rem;
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
   color: var(--boina);
   margin: 0;
 }

@@ -8,8 +8,8 @@ export function porcentagem(parte: number, total: number): number {
 
 export const SQL_LIVROS_VENDIDOS = `SELECT COUNT(*) as n FROM livros WHERE status = 'vendido'`;
 export const SQL_ARRECADADOS = `SELECT COALESCE(SUM(preco_centavos), 0) as s FROM livros WHERE status = 'vendido'`;
-export const SQL_ANIMAIS = `SELECT COUNT(*) as n FROM caes WHERE publicado = 1`;
-export const SQL_ANIMAIS_ADOCAO = `SELECT COUNT(*) as n FROM caes
+export const SQL_ANIMAIS = `SELECT COUNT(*) as n FROM animais WHERE publicado = 1`;
+export const SQL_ANIMAIS_ADOCAO = `SELECT COUNT(*) as n FROM animais
 WHERE publicado = 1 AND disponivel_para_adocao = 1`;
 
 export const SQL_ESTANTE_HOME = `SELECT id, codigo, titulo, autor, genero, conservacao, preco_centavos, status, capa_chave
@@ -19,12 +19,12 @@ ORDER BY numero DESC
 LIMIT 8`;
 
 export const SQL_CAES_HOME = `SELECT id, slug, nome, historia, custeado, foto_chave, disponivel_para_adocao, ordem
-FROM caes
+FROM animais
 WHERE publicado = 1
 ORDER BY ordem ASC, nome ASC`;
 
 export const SQL_CAES_ADOCAO = `SELECT id, slug, nome, historia, custeado, foto_chave, disponivel_para_adocao
-FROM caes
+FROM animais
 WHERE publicado = 1 AND disponivel_para_adocao = 1
 ORDER BY ordem ASC, nome ASC`;
 

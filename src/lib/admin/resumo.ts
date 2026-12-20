@@ -1,5 +1,5 @@
 export const SQL_RESUMO_LIVROS = "SELECT COUNT(*) AS n FROM livros";
-export const SQL_RESUMO_CAES = "SELECT COUNT(*) AS n FROM caes";
+export const SQL_RESUMO_CAES = "SELECT COUNT(*) AS n FROM animais";
 export const SQL_RESUMO_LANCAMENTOS =
   "SELECT COUNT(*) AS n FROM transparencia_itens";
 

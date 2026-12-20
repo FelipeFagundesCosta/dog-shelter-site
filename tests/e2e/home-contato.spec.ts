@@ -7,7 +7,7 @@ const rotasAxe = [
   "/doar-livros",
   "/doar",
   "/catalogo",
-  "/caes",
+  "/animais",
   "/adocao",
   "/transparencia",
   "/privacidade",
@@ -25,7 +25,7 @@ test("home estrutura", async ({ page }) => {
     "/catalogo",
     "/doar-livros",
     "/doar",
-    "/caes",
+    "/animais",
     "/adocao",
     "/transparencia",
     "/contato",
@@ -40,7 +40,9 @@ test("home estrutura", async ({ page }) => {
   await expect(causa).toContainText("medicação");
   await expect(causa).toContainText("cuidados");
   await expect(page.getByText("livros vendidos")).toBeVisible();
-  await expect(page.getByText("animais ajudados")).toBeVisible();
+  await expect(
+    page.locator(".stat-card").getByText("animais ajudados", { exact: true }),
+  ).toBeVisible();
   await expect(page.locator("body")).not.toContainText("animais atendidos");
   await expect(page.getByText("animais para adoção")).toBeVisible();
   await expect(page.locator("body")).not.toContainText("412");
@@ -50,7 +52,7 @@ test("home estrutura", async ({ page }) => {
 test("contato sem invenção", async ({ page }) => {
   await page.goto("/contato");
   const ainda = page.locator("main").getByText("Ainda não informado");
-  await expect(ainda).toHaveCount(4);
+  await expect(ainda).toHaveCount(1);
 });
 
 test("contato exemplo com aviso", async ({ page }) => {

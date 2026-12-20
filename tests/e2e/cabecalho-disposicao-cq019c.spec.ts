@@ -1,6 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-const LINKS = ["Cães ajudados", "Adoção", "Transparência", "Contato"] as const;
+const LINKS = [
+  "Animais ajudados",
+  "Adoção",
+  "Transparência",
+  "Contato",
+] as const;
 const WIDTHS = [1440, 1280, 1100, 1024] as const;
 
 const STYLE_PROPS = [

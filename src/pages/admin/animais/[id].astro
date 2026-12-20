@@ -1,0 +1,164 @@
+---
+import Admin from "../../../layouts/Admin.astro";
+import { csrfDoForm } from "../../../lib/admin/csrf-post";
+import { atualizarCao } from "../../../lib/caes";
+import { urlPublica, validarImagem, gravarMedia } from "../../../lib/media";
+
+const id = Astro.params.id ?? "";
+const db = Astro.locals.runtime.env.DB;
+const registro = await db
+  .prepare("SELECT * FROM animais WHERE id = ?1")
+  .bind(id)
+  .first<Record<string, unknown>>();
+if (!registro) return Astro.rewrite(new URL("/404", Astro.url));
+const csrf = Astro.locals.csrf!;
+
+let erros: string[] = [];
+let nome = String(registro.nome ?? "");
+let historia = String(registro.historia ?? "");
+let custeado = String(registro.custeado ?? "");
+let ordem = Number(registro.ordem ?? 0);
+let publicadoMarcado = registro.publicado === 1;
+let adocaoMarcado = registro.disponivel_para_adocao === 1;
+
+function validarTextos(n: string, h: string, c: string): string[] {
+  const lista: string[] = [];
+  if (!n || n.length < 1 || n.length > 80) {
+    lista.push("Nome deve ter entre 1 e 80 caracteres.");
+  }
+  if (!h || h.length < 1 || h.length > 5000) {
+    lista.push("História deve ter entre 1 e 5000 caracteres.");
+  }
+  if (!c || c.length < 1 || c.length > 2000) {
+    lista.push("Custeado deve ter entre 1 e 2000 caracteres.");
+  }
+  return lista;
+}
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const bloqueio = await csrfDoForm(
+    { locals: Astro.locals, request: Astro.request, cookies: Astro.cookies } as never,
+    form,
+  );
+  if (bloqueio) return bloqueio;
+  nome = form.get("nome")?.toString().trim() ?? "";
+  historia = form.get("historia")?.toString().trim() ?? "";
+  custeado = form.get("custeado")?.toString().trim() ?? "";
+  ordem = Number(form.get("ordem") ?? 0) || 0;
+  publicadoMarcado = form.get("publicado") === "1";
+  adocaoMarcado = form.get("disponivel_para_adocao") === "1";
+  const publicado = publicadoMarcado ? 1 : 0;
+  const disponivel_para_adocao = adocaoMarcado ? 1 : 0;
+  let foto = (registro.foto_chave as string | null) ?? null;
+  const arquivo = form.get("foto");
+  if (arquivo instanceof File && arquivo.size > 0) {
+    const bytes = new Uint8Array(await arquivo.arrayBuffer());
+    if (!validarImagem(bytes)) {
+      erros.push("Foto inválida (JPEG, PNG ou WebP, até 5 MB).");
+    } else {
+      foto = `caes/${crypto.randomUUID()}`;
+      await gravarMedia(Astro.locals.runtime.env.MEDIA, foto, bytes, arquivo.type);
+    }
+  }
+  erros.push(...validarTextos(nome, historia, custeado));
+  if (erros.length === 0) {
+    await atualizarCao(
+      db,
+      id,
+      {
+        nome,
+        historia,
+        custeado,
+        ordem,
+        publicado,
+        disponivel_para_adocao,
+        foto_chave: foto,
+      },
+      Astro.locals.admin!.id,
+      Astro.locals.admin!.email,
+    );
+    return Astro.redirect(`/admin/animais/${id}`, 303);
+  }
+  Astro.response.status = 400;
+}
+
+const basePublica = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
+const fotoChave = (registro.foto_chave as string | null) ?? null;
+const mostrarPrevia =
+  typeof basePublica === "string" &&
+  basePublica.length > 0 &&
+  typeof fotoChave === "string" &&
+  fotoChave.length > 0;
+const urlFoto = mostrarPrevia ? urlPublica(basePublica, fotoChave) : "";
+---
+
+<Admin title="Editar animal">
+  <h1>Editar animal</h1>
+  {
+    erros.length > 0 && (
+      <div class="erros" tabindex="-1">
+        <ul>
+          {erros.map((e) => (
+            <li>{e}</li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value={csrf} />
+    <label for="nome">Nome</label>
+    <input class="campo" id="nome" name="nome" value={nome} required />
+    <label for="historia">História</label>
+    <textarea class="campo" id="historia" name="historia" rows="6" required>{historia}</textarea>
+    <label for="custeado">Custeado</label>
+    <textarea class="campo" id="custeado" name="custeado" rows="3" required>{custeado}</textarea>
+    <label for="ordem">Ordem</label>
+    <input class="campo" id="ordem" name="ordem" type="number" value={String(ordem)} />
+    <label
+      ><input
+        class="caixa-marcar"
+        name="publicado"
+        type="checkbox"
+        value="1"
+        checked={publicadoMarcado}
+      /> Publicado</label
+    >
+    <label
+      ><input
+        class="caixa-marcar"
+        name="disponivel_para_adocao"
+        type="checkbox"
+        value="1"
+        checked={adocaoMarcado}
+      /> Disponível para adoção</label
+    >
+    <label for="foto">Nova foto</label>
+    <p class="arquivo-ajuda">JPEG, PNG ou WebP, até 5 MB.</p>
+    {
+      mostrarPrevia && (
+        <img
+          class="arquivo-previa"
+          src={urlFoto}
+          alt={`Foto atual de ${nome}`}
+          width="72"
+          height="96"
+        />
+      )
+    }
+    <div class="arquivo">
+      <input
+        class="campo"
+        id="foto"
+        name="foto"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+      />
+      <label class="btn btn-marinho arquivo-acao" for="foto">Escolher arquivo</label>
+      <span class="arquivo-nome" aria-live="polite"></span>
+    </div>
+    <button type="submit" class="btn btn-prim">Salvar</button>
+  </form>
+  <p><a class="btn btn-perigo" href={`/admin/animais/${id}/excluir`}>Excluir animal</a></p>
+</Admin>

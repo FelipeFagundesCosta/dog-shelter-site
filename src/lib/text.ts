@@ -43,6 +43,8 @@ export const CATEGORIA_LABEL: Record<string, string> = {
   castracao: "Gastos médicos",
   medicamentos: "Medicamentos",
   cuidados: "Cuidados básicos",
+  transporte: "Transporte",
+  hospedagem: "Hospedagem",
   outros: "Outros",
 };
 

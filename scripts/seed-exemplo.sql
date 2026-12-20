@@ -1,5 +1,5 @@
 DELETE FROM livros WHERE titulo LIKE '%(exemplo)%' OR autor LIKE '%(exemplo)%';
-DELETE FROM caes WHERE nome LIKE '%(exemplo)%';
+DELETE FROM animais WHERE nome LIKE '%(exemplo)%';
 DELETE FROM transparencia_itens WHERE descricao LIKE '%(exemplo)%';
 
 UPDATE site_settings SET
@@ -58,14 +58,14 @@ FROM (
 
 UPDATE sequencias SET valor = (SELECT MAX(numero) FROM livros) WHERE nome = 'livro';
 
-INSERT INTO caes (id, slug, nome, historia, custeado, publicado, ordem, criado_em, atualizado_em) VALUES
+INSERT INTO animais (id, slug, nome, historia, custeado, publicado, ordem, criado_em, atualizado_em) VALUES
 ('ex-c1', 'mel-exemplo01', 'Mel (exemplo)', 'Resgatada em 2024 (exemplo)', 'Castração e vacinas (exemplo)', 1, 1, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'),
 ('ex-c2', 'thor-exemplo02', 'Thor (exemplo)', 'Cuidados pós-cirurgia (exemplo)', 'Medicamentos (exemplo)', 1, 2, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'),
 ('ex-c3', 'luna-exemplo03', 'Luna (exemplo)', 'Chegou filhote (exemplo)', 'Ração e vermífugo (exemplo)', 1, 3, '2025-02-01T00:00:00Z', '2025-02-01T00:00:00Z'),
 ('ex-c4', 'bidu-exemplo04', 'Bidu (exemplo)', 'Ainda em adaptação (exemplo)', 'Consulta (exemplo)', 0, 4, '2025-03-01T00:00:00Z', '2025-03-01T00:00:00Z'),
 ('ex-c5', 'nino-exemplo05', 'Nino (exemplo)', 'Chegou adulto (exemplo)', 'Consulta (exemplo)', 1, 5, '2025-03-01T00:00:00Z', '2025-03-01T00:00:00Z');
 
-UPDATE caes SET disponivel_para_adocao = 1 WHERE id IN ('ex-c1', 'ex-c2', 'ex-c4');
+UPDATE animais SET disponivel_para_adocao = 1 WHERE id IN ('ex-c1', 'ex-c2', 'ex-c4');
 
 INSERT INTO transparencia_itens (id, ano, mes, categoria, descricao, valor_centavos, criado_em, atualizado_em) VALUES
 ('ex-t01', 2025, 9, 'alimentacao', 'Ração do mês (exemplo)', 18000, '2025-09-02T00:00:00Z', '2025-09-02T00:00:00Z'),

@@ -13,7 +13,7 @@ const viewports = [
 
 const navHrefs = [
   "/admin/livros",
-  "/admin/caes",
+  "/admin/animais",
   "/admin/transparencia",
   "/admin/equipe",
   "/admin/configuracoes",
@@ -37,8 +37,8 @@ async function semRolagemHorizontal(page: import("@playwright/test").Page) {
 const rotasFormulario = [
   "/admin/livros/e2e-l1",
   "/admin/livros/novo",
-  "/admin/caes/c1",
-  "/admin/caes/novo",
+  "/admin/animais/c1",
+  "/admin/animais/novo",
 ] as const;
 
 for (const vp of viewports) {
@@ -101,7 +101,7 @@ for (const vp of viewports) {
       expect(pubLabelBox).not.toBeNull();
       expect(pubLabelBox!.height).toBeLessThanOrEqual(40);
 
-      if (rota.includes("/caes/")) {
+      if (rota.includes("/animais/")) {
         const adoc = page.locator('input[name="disponivel_para_adocao"]');
         const adBox = await adoc.boundingBox();
         expect(adBox).not.toBeNull();
@@ -284,7 +284,7 @@ for (const vp of viewports) {
 const rotasAxe = [
   "/admin",
   "/admin/livros/e2e-l1",
-  "/admin/caes/c1",
+  "/admin/animais/c1",
   "/admin/transparencia",
   "/admin/configuracoes",
 ] as const;

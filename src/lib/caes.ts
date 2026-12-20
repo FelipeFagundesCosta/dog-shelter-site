@@ -36,7 +36,7 @@ export async function criarCao(
   const stmts = [
     db
       .prepare(
-        `INSERT INTO caes (id, slug, nome, historia, custeado, foto_chave, publicado, disponivel_para_adocao, ordem, criado_em, atualizado_em)
+        `INSERT INTO animais (id, slug, nome, historia, custeado, foto_chave, publicado, disponivel_para_adocao, ordem, criado_em, atualizado_em)
          VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)`,
       )
       .bind(
@@ -59,7 +59,7 @@ export async function criarCao(
       "criar",
       "cao",
       id,
-      `Cão ${dados.nome} criado`,
+      `Animal ${dados.nome} criado`,
     ),
   ];
   await db.batch(stmts);
@@ -78,7 +78,7 @@ export async function atualizarCao(
   const stmts = [
     db
       .prepare(
-        `UPDATE caes SET slug=?2, nome=?3, historia=?4, custeado=?5, foto_chave=?6, publicado=?7, disponivel_para_adocao=?8, ordem=?9, atualizado_em=?10
+        `UPDATE animais SET slug=?2, nome=?3, historia=?4, custeado=?5, foto_chave=?6, publicado=?7, disponivel_para_adocao=?8, ordem=?9, atualizado_em=?10
          WHERE id=?1`,
       )
       .bind(
@@ -100,7 +100,7 @@ export async function atualizarCao(
       "editar",
       "cao",
       id,
-      `Cão ${dados.nome} editado`,
+      `Animal ${dados.nome} editado`,
     ),
   ];
   await db.batch(stmts);
@@ -113,7 +113,7 @@ export async function excluirCao(
   adminEmail: string,
 ): Promise<void> {
   const stmts = [
-    db.prepare("DELETE FROM caes WHERE id = ?1").bind(id),
+    db.prepare("DELETE FROM animais WHERE id = ?1").bind(id),
     stmtAuditoria(
       db,
       adminId,
@@ -121,7 +121,7 @@ export async function excluirCao(
       "excluir",
       "cao",
       id,
-      `Cão ${id} excluído`,
+      `Animal ${id} excluído`,
     ),
   ];
   await db.batch(stmts);

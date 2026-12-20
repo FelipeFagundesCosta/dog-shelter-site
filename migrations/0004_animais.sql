@@ -1,0 +1,1 @@
+ALTER TABLE caes RENAME TO animais;

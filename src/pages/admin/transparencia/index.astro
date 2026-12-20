@@ -1,7 +1,8 @@
 ---
 import Admin from "../../../layouts/Admin.astro";
 import { csrfDoForm } from "../../../lib/admin/csrf-post";
-import { listarPorMes, CATEGORIA_LABEL } from "../../../lib/transparencia";
+import { listarPorMes } from "../../../lib/transparencia";
+import { CATEGORIA_LABEL } from "../../../lib/text";
 import { centavosParaReais, reaisParaCentavos, mesAnoBr } from "../../../lib/text";
 import { stmtAuditoria } from "../../../lib/auditoria";
 import { agoraIso } from "../../../lib/db";
@@ -20,7 +21,8 @@ if (Astro.request.method === "POST" && !Astro.url.pathname.includes("/excluir"))
   const categoria = form.get("categoria")?.toString() ?? "outros";
   const descricao = form.get("descricao")?.toString().trim() ?? "";
   const valor = reaisParaCentavos(form.get("valor")?.toString() ?? "");
-  if (!descricao || valor == null || valor < 1) {
+  const categoriaOk = Object.hasOwn(CATEGORIA_LABEL, categoria);
+  if (!categoriaOk || !descricao || valor == null || valor < 1) {
     Astro.response.status = 400;
   } else {
     const id = crypto.randomUUID();

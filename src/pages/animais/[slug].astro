@@ -5,9 +5,9 @@ import { urlPublica } from "../../lib/media";
 
 const slug = Astro.params.slug ?? "";
 const db = Astro.locals.runtime.env.DB;
-const cao = await db
+const animal = await db
   .prepare(
-    "SELECT nome, historia, custeado, foto_chave, publicado, disponivel_para_adocao FROM caes WHERE slug = ?1",
+    "SELECT nome, historia, custeado, foto_chave, publicado, disponivel_para_adocao FROM animais WHERE slug = ?1",
   )
   .bind(slug)
   .first<{
@@ -19,22 +19,22 @@ const cao = await db
     disponivel_para_adocao: number;
   }>();
 
-if (!cao || cao.publicado !== 1) {
+if (!animal || animal.publicado !== 1) {
   return Astro.rewrite(new URL("/404", Astro.url));
 }
 
 const base = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
-const foto = cao.foto_chave ? urlPublica(base, cao.foto_chave) : null;
+const foto = animal.foto_chave ? urlPublica(base, animal.foto_chave) : null;
 ---
 
-<Publico cheia title={`${cao.nome} — Cão Quixote`} description={cao.historia.slice(0, 120)}>
+<Publico cheia title={`${animal.nome} — Cão Quixote`} description={animal.historia.slice(0, 120)}>
   <div class="miolo detalhe-cao">
-    <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--laranja)" /> Cão ajudado</p>
+    <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--laranja)" /> Animal ajudado</p>
     {
       foto ? (
         <img
           src={foto}
-          alt={`Foto de ${cao.nome}`}
+          alt={`Foto de ${animal.nome}`}
           width="480"
           height="360"
           loading="lazy"
@@ -43,26 +43,26 @@ const foto = cao.foto_chave ? urlPublica(base, cao.foto_chave) : null;
       ) : (
         <div class="foto-placeholder">
           <Icone nome="paw" tamanho={44} cor="var(--boina)" />
-          foto do cão
+          foto do animal
         </div>
       )
     }
     {
-      cao.disponivel_para_adocao === 1 && (
+      animal.disponivel_para_adocao === 1 && (
         <span class="tag tag-adocao">Disponível para adoção</span>
       )
     }
-    <h1>{cao.nome}</h1>
-    <p class="texto">{cao.historia}</p>
+    <h1>{animal.nome}</h1>
+    <p class="texto">{animal.historia}</p>
     <div class="cartao">
       <p class="custeio-rotulo">O sebo custeou</p>
-      <p>{cao.custeado}</p>
+      <p>{animal.custeado}</p>
     </div>
     <p class="acoes">
       <a class="btn btn-prim" href="/doar">Ajude com PIX</a>{" "}
       <a class="btn btn-fantasma" href="/doar-livros">Doe livros</a>
     </p>
-    <p><a href="/caes">Voltar à lista</a></p>
+    <p><a href="/animais">Voltar à lista</a></p>
   </div>
 </Publico>
 

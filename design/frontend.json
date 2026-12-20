@@ -56,9 +56,13 @@
       "path": "/catalogo",
       "seguir": "main a[href^='/catalogo/']"
     },
-    { "nome": "caes", "path": "/caes" },
+    { "nome": "animais", "path": "/animais" },
     { "nome": "adocao", "path": "/adocao" },
-    { "nome": "cao", "path": "/caes", "seguir": "main a[href^='/caes/']" },
+    {
+      "nome": "animal",
+      "path": "/animais",
+      "seguir": "main a[href^='/animais/']"
+    },
     { "nome": "doar-livros", "path": "/doar-livros" },
     { "nome": "doar-pix", "path": "/doar" },
     { "nome": "contato", "path": "/contato" },
@@ -68,7 +72,7 @@
     { "nome": "admin-painel", "path": "/admin" },
     { "nome": "admin-livros", "path": "/admin/livros" },
     { "nome": "admin-livro-novo", "path": "/admin/livros/novo" },
-    { "nome": "admin-caes", "path": "/admin/caes" },
+    { "nome": "admin-animais", "path": "/admin/animais" },
     {
       "nome": "admin-transparencia",
       "path": "/admin/transparencia"

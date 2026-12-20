@@ -1,7 +1,7 @@
 ---
 import Publico from "../layouts/Publico.astro";
 import LivroCard from "../components/LivroCard.astro";
-import CaoCard from "../components/CaoCard.astro";
+import AnimalCard from "../components/AnimalCard.astro";
 import Carrossel from "../components/Carrossel.astro";
 import BarrasMes from "../components/BarrasMes.astro";
 import Icone from "../components/Icone.astro";
@@ -19,7 +19,7 @@ import type { LivroLista } from "../lib/catalogo";
 import { listarPorMes } from "../lib/transparencia";
 import { doacaoCompleta, lerSettings, linhasTexto } from "../lib/settings";
 import { urlPublica } from "../lib/media";
-import { urlReserva } from "../lib/whatsapp";
+import { urlInstagram } from "../lib/instagram";
 import { mesAnoBr } from "../lib/text";
 
 const db = Astro.locals.runtime.env.DB;
@@ -52,7 +52,7 @@ const destaques = listaCaes.filter((c) => c.disponivel_para_adocao === 1);
 <Publico
   cheia
   title="Cão Quixote — Sebo solidário"
-  description="Sebo solidário: vendemos livros usados e ajudamos cães de rua com a renda."
+  description="Sebo solidário: vendemos livros usados e ajudamos animais de rua com a renda."
 >
   <link
     slot="head"
@@ -184,8 +184,8 @@ const destaques = listaCaes.filter((c) => c.disponivel_para_adocao === 1);
                   status={l.status}
                   capaUrl={l.capa_chave ? urlPublica(baseR2, l.capa_chave) : null}
                   reservaHref={
-                    l.status === "disponivel" && settings.whatsapp_e164
-                      ? urlReserva(settings.whatsapp_e164, l.titulo, l.autor, l.codigo)
+                    l.status === "disponivel"
+                      ? urlInstagram(settings.instagram_url)
                       : null
                   }
                 />
@@ -250,14 +250,14 @@ const destaques = listaCaes.filter((c) => c.disponivel_para_adocao === 1);
   <section class="secao-painel">
     <div class="miolo">
       <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--pessego)" /> Ajuda direta</p>
-      <h2>Cães que estamos ajudando</h2>
+      <h2>Animais que estamos ajudando</h2>
       {
         destaques.length > 0 && (
           <Carrossel
             modo="pagina"
             rotulo="Destaque para adoção"
             rotulos={destaques.map((c) => c.nome)}
-            rotuloPontos="Cães em destaque"
+            rotuloPontos="Animais em destaque"
             vagas="um"
             class="carrossel-destaque"
           >
@@ -278,7 +278,7 @@ const destaques = listaCaes.filter((c) => c.disponivel_para_adocao === 1);
                       ) : (
                         <div class="foto-placeholder">
                           <Icone nome="paw" tamanho={44} cor="var(--boina)" />
-                          foto do cão
+                          foto do animal
                         </div>
                       )
                     }
@@ -288,7 +288,7 @@ const destaques = listaCaes.filter((c) => c.disponivel_para_adocao === 1);
                     <h3>{c.nome}</h3>
                     <p class="destaque-historia">{trechoHistoria(c.historia)}</p>
                     <div class="destaque-botoes">
-                      <a class="btn btn-prim" href={`/caes/${c.slug}`}>
+                      <a class="btn btn-prim" href={`/animais/${c.slug}`}>
                         Quero conhecer {c.nome}
                       </a>
                       <a class="btn btn-fantasma" href="/adocao">
@@ -305,18 +305,18 @@ const destaques = listaCaes.filter((c) => c.disponivel_para_adocao === 1);
       {
         listaCaes.length > 0 && (
           <>
-            <p class="sub-caes">Todos os cães ajudados</p>
+            <p class="sub-caes">Todos os animais ajudados</p>
             <Carrossel
               modo="faixa"
-              rotulo="Cães ajudados"
+              rotulo="Animais ajudados"
               rotulos={listaCaes.map((c) => c.nome)}
-              rotuloPontos="Posições dos cães"
+              rotuloPontos="Posições dos animais"
               vagas="caes"
               class="carrossel-caes"
             >
               {listaCaes.map((c) => (
                 <div class="carrossel-item" data-carrossel-item>
-                  <CaoCard
+                  <AnimalCard
                     slug={c.slug}
                     nome={c.nome}
                     historia={c.historia}
@@ -358,7 +358,7 @@ const destaques = listaCaes.filter((c) => c.disponivel_para_adocao === 1);
   }
 
   {
-    settings.whatsapp_e164 && (
+    urlInstagram(settings.instagram_url) && (
       <section class="miolo megafone">
         <div class="megafone-box">
           <span class="icone-mega" aria-hidden="true">
@@ -370,11 +370,11 @@ const destaques = listaCaes.filter((c) => c.disponivel_para_adocao === 1);
           </p>
           <a
             class="btn btn-prim"
-            href={`https://wa.me/${settings.whatsapp_e164}`}
+            href={urlInstagram(settings.instagram_url)!}
             target="_blank"
             rel="noopener noreferrer"
           >
-            Chamar no WhatsApp (sai do site)
+            Chamar no Instagram (sai do site)
           </a>
         </div>
       </section>

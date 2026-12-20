@@ -52,7 +52,7 @@ test("topo 1440 — altura, faixa, botões e navegação", async ({ page }) => {
   ).toBeVisible();
 
   const menu = page.locator("#menu-principal");
-  const labels = ["Cães ajudados", "Adoção", "Transparência", "Contato"];
+  const labels = ["Animais ajudados", "Adoção", "Transparência", "Contato"];
   for (const label of labels) {
     await expect(
       menu.getByRole("link", { name: label, exact: true }),
@@ -69,7 +69,7 @@ test("topo 1440 — altura, faixa, botões e navegação", async ({ page }) => {
   await expect(estante).toHaveCSS("color", "rgb(255, 255, 255)");
 
   await expect(page.locator("#botao-doar")).toBeHidden();
-  await expect(page.locator("header a.faixa-insta")).toHaveCount(0);
+  await expect(page.locator("header a.faixa-insta")).toHaveCount(1);
 
   await semRolagemHorizontal(page);
 });
@@ -83,7 +83,7 @@ test("topo 1024 — altura do cabeçalho", async ({ page }) => {
   expect(box!.height).toBeLessThanOrEqual(132);
 });
 
-test("aria-current em /catalogo e /caes", async ({ page }) => {
+test("aria-current em /catalogo e /animais", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
 
   await page.goto("/catalogo");
@@ -94,8 +94,11 @@ test("aria-current em /catalogo e /caes", async ({ page }) => {
   await expect(estanteCat).toHaveAttribute("aria-current", "page");
   await expect(estanteCat).toHaveCSS("background-color", "rgb(211, 80, 19)");
 
-  await page.goto("/caes");
-  const caes = page.getByRole("link", { name: "Cães ajudados", exact: true });
+  await page.goto("/animais");
+  const caes = page.getByRole("link", {
+    name: "Animais ajudados",
+    exact: true,
+  });
   await expect(caes).toHaveAttribute("aria-current", "page");
   await expect(caes).not.toHaveCSS("background-color", "rgb(248, 206, 153)");
   const marinhoRisco = await caes.evaluate((el) => {
@@ -312,7 +315,12 @@ test("mobile 390 — menu, rolagem e header", async ({ page }) => {
   await expect(
     menu.getByRole("link", { name: "Ir para a estante", exact: true }),
   ).toBeVisible();
-  for (const label of ["Cães ajudados", "Adoção", "Transparência", "Contato"]) {
+  for (const label of [
+    "Animais ajudados",
+    "Adoção",
+    "Transparência",
+    "Contato",
+  ]) {
     await expect(
       menu.getByRole("link", { name: label, exact: true }),
     ).toBeVisible();

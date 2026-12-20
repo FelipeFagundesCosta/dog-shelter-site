@@ -39,7 +39,7 @@ const rotas = [
   "/contato",
   "/doar",
   "/doar-livros",
-  "/caes",
+  "/animais",
   "/adocao",
   "/transparencia",
   "/privacidade",
@@ -416,9 +416,9 @@ test("recusa acesso h1 1440", async ({ page, request }) => {
 
 test("detalhe cão sem foto 1440", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/caes/rex-e2e00001");
+  await page.goto("/animais/rex-e2e00001");
   const ph = page.locator(".foto-placeholder");
-  await expect(ph).toContainText("foto do cão");
+  await expect(ph).toContainText("foto do animal");
   await expect(ph).toHaveCSS("background-color", "rgb(242, 220, 181)");
   const h = await ph.evaluate((el) => el.getBoundingClientRect().height);
   expect(h).toBeGreaterThan(200);
@@ -706,7 +706,7 @@ test("admin excluir e h1 painel 1440", async ({ page }) => {
   await page.goto("/admin");
   await page.waitForURL("**/admin");
   await expect(page.locator(".admin-corpo h1")).toHaveCSS("font-size", "44px");
-  await page.goto("/admin/caes/c1");
+  await page.goto("/admin/animais/c1");
   await expect(page.getByRole("link", { name: "Excluir" })).toHaveClass(
     /btn-perigo/,
   );
@@ -735,12 +735,17 @@ test("pilula de arquivo no painel admin", async ({ page }) => {
       id: "capa",
       accept: "image/jpeg,image/png,image/webp",
     },
-    { path: "/admin/caes/novo", rotulo: "FOTO", id: "foto", accept: "image/*" },
     {
-      path: "/admin/caes/c1",
+      path: "/admin/animais/novo",
+      rotulo: "FOTO",
+      id: "foto",
+      accept: "image/jpeg,image/png,image/webp",
+    },
+    {
+      path: "/admin/animais/c1",
       rotulo: "NOVA FOTO",
       id: "foto",
-      accept: "image/*",
+      accept: "image/jpeg,image/png,image/webp",
     },
   ] as const;
 

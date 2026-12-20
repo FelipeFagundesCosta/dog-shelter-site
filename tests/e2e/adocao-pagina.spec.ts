@@ -62,7 +62,7 @@ test("página /adocao lista adoção", async ({ page }) => {
   await expect(rexCard.getByText("Disponível para adoção")).toBeVisible();
   await expect(rexCard.getByRole("link", { name: /Rex/ })).toHaveAttribute(
     "href",
-    "/caes/rex-e2e00001",
+    "/animais/rex-e2e00001",
   );
 
   const ninaCard = page
@@ -71,7 +71,7 @@ test("página /adocao lista adoção", async ({ page }) => {
   await expect(ninaCard.getByText("Disponível para adoção")).toBeVisible();
   await expect(ninaCard.getByRole("link", { name: /Nina/ })).toHaveAttribute(
     "href",
-    "/caes/nina-e2e00003",
+    "/animais/nina-e2e00003",
   );
 
   await expect(
@@ -85,10 +85,10 @@ test("página /adocao lista adoção", async ({ page }) => {
   await expect(adocaoNav).toHaveAttribute("aria-current", "page");
 });
 
-test("ficha Rex marca Cães ajudados", async ({ page }) => {
-  await page.goto("/caes/rex-e2e00001");
+test("ficha Rex marca Animais ajudados", async ({ page }) => {
+  await page.goto("/animais/rex-e2e00001");
   await expect(
-    page.getByRole("link", { name: "Cães ajudados", exact: true }),
+    page.getByRole("link", { name: "Animais ajudados", exact: true }),
   ).toHaveAttribute("aria-current", "page");
   await expect(
     page.getByRole("link", { name: "Adoção", exact: true }),
@@ -104,7 +104,10 @@ test("home seção disponíveis para adoção", async ({ page }) => {
     page.getByRole("link", { name: "Ver todos", exact: true }),
   ).toHaveCount(0);
   await expect(
-    page.getByRole("heading", { name: "Cães que estamos ajudando", level: 2 }),
+    page.getByRole("heading", {
+      name: "Animais que estamos ajudando",
+      level: 2,
+    }),
   ).toBeVisible();
   await expect(
     page.locator(
@@ -143,7 +146,7 @@ test("aviso vazio com CI", async ({ page }) => {
 
   try {
     execSync(
-      'npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "UPDATE caes SET disponivel_para_adocao = 0"',
+      'npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "UPDATE animais SET disponivel_para_adocao = 0"',
       { cwd: root, stdio: "pipe" },
     );
 
@@ -172,7 +175,7 @@ test("aviso vazio com CI", async ({ page }) => {
     ).toHaveAttribute("href", "/contato");
   } finally {
     execSync(
-      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "UPDATE caes SET disponivel_para_adocao = 1 WHERE id IN ('c1', 'c2', 'c3')"`,
+      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "UPDATE animais SET disponivel_para_adocao = 1 WHERE id IN ('c1', 'c2', 'c3')"`,
       { cwd: root, stdio: "pipe" },
     );
   }

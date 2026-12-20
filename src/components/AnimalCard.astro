@@ -29,7 +29,7 @@ const { slug, nome, historia, custeado, fotoUrl, disponivel_para_adocao = 0, id 
     ) : (
       <div class="foto-placeholder">
         <Icone nome="paw" tamanho={44} cor="var(--boina)" />
-        foto do cão
+        foto do animal
       </div>
     )
   }
@@ -39,7 +39,7 @@ const { slug, nome, historia, custeado, fotoUrl, disponivel_para_adocao = 0, id 
     )
   }
   <h2 class="nome">
-    <a href={`/caes/${slug}`}>{nome}</a>
+    <a href={`/animais/${slug}`}>{nome}</a>
   </h2>
   <p class="historia">{historia}</p>
   <hr class="fio-card" />

@@ -2,6 +2,7 @@
 import Publico from "../layouts/Publico.astro";
 import Icone from "../components/Icone.astro";
 import { lerSettings } from "../lib/settings";
+import { urlInstagram } from "../lib/instagram";
 
 const s = await lerSettings(Astro.locals.runtime.env.DB);
 
@@ -9,10 +10,7 @@ function val(v: string | null): string {
   return v ?? "Ainda não informado";
 }
 
-function hrefInstagram(valor: string): string {
-  if (valor.startsWith("@")) return `https://instagram.com/${valor.slice(1)}`;
-  return valor;
-}
+const linkInstagram = s.instagram_url ? urlInstagram(s.instagram_url) : null;
 ---
 
 <Publico cheia title="Contato — Cão Quixote" description="Fale com a equipe do Cão Quixote.">
@@ -43,8 +41,8 @@ function hrefInstagram(valor: string): string {
           <p class="rotulo">Instagram</p>
           <p class="valor">
             {
-              s.instagram_url ? (
-                <a href={hrefInstagram(s.instagram_url)} target="_blank" rel="noopener noreferrer">
+              linkInstagram && s.instagram_url ? (
+                <a href={linkInstagram} target="_blank" rel="noopener noreferrer">
                   {s.instagram_url} (sai do site)
                 </a>
               ) : (
@@ -61,20 +59,6 @@ function hrefInstagram(valor: string): string {
           <p class="valor">
             {s.email_publico ? <a href={`mailto:${s.email_publico}`}>{s.email_publico}</a> : val(null)}
           </p>
-        </div>
-      </div>
-      <div class="cartao item-contato">
-        <div class="icone-circulo"><Icone nome="pin" tamanho={20} cor="var(--pessego)" /></div>
-        <div>
-          <p class="rotulo">Endereço</p>
-          <p class="valor">{val(s.endereco)}</p>
-        </div>
-      </div>
-      <div class="cartao item-contato">
-        <div class="icone-circulo"><Icone nome="clock" tamanho={20} cor="var(--pessego)" /></div>
-        <div>
-          <p class="rotulo">Horário</p>
-          <p class="valor">{val(s.horario)}</p>
         </div>
       </div>
     </div>

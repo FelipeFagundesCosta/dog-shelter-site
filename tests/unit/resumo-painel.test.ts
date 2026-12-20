@@ -17,7 +17,7 @@ describe("SQL_RESUMO_LIVROS", () => {
 describe("SQL_RESUMO_CAES", () => {
   it("conta caes sem filtro", () => {
     expect(SQL_RESUMO_CAES).toContain("COUNT(*)");
-    expect(SQL_RESUMO_CAES).toContain("FROM caes");
+    expect(SQL_RESUMO_CAES).toContain("FROM animais");
     expect(SQL_RESUMO_CAES).not.toContain("WHERE");
   });
 });

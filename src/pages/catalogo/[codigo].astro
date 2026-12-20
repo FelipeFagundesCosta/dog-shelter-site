@@ -2,7 +2,7 @@
 import Publico from "../../layouts/Publico.astro";
 import { buscarPorCodigo } from "../../lib/catalogo";
 import { lerSettings } from "../../lib/settings";
-import { urlReserva } from "../../lib/whatsapp";
+import { urlInstagram } from "../../lib/instagram";
 import { centavosParaReais, CONSERVACAO_LABEL } from "../../lib/text";
 import { urlPublica } from "../../lib/media";
 import { classeCapa } from "../../lib/capa";
@@ -20,10 +20,8 @@ if (!livro || livro.publicado !== 1) {
 const settings = await lerSettings(db);
 const baseR2 = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
 const capaUrl = livro.capa_chave ? urlPublica(baseR2, livro.capa_chave) : null;
-const podeReservar = livro.status === "disponivel" && settings.whatsapp_e164 != null;
-const waUrl = podeReservar
-  ? urlReserva(settings.whatsapp_e164!, livro.titulo, livro.autor, livro.codigo)
-  : null;
+const instaUrl = urlInstagram(settings.instagram_url);
+const podeReservar = livro.status === "disponivel" && instaUrl != null;
 const classePoster = classeCapa(livro.codigo);
 const tagClass =
   livro.conservacao === "otimo"
@@ -66,10 +64,13 @@ const tagClass =
         <p><span class={tagClass}>{CONSERVACAO_LABEL[livro.conservacao] ?? livro.conservacao}</span></p>
         <p class="preco-ficha">{centavosParaReais(livro.preco_centavos)}</p>
         {
-          podeReservar && waUrl ? (
-            <a class="btn btn-prim" href={waUrl} target="_blank" rel="noopener noreferrer">
-              Reservar no WhatsApp (sai do site)
-            </a>
+          podeReservar && instaUrl ? (
+            <>
+              <a class="btn btn-prim" href={instaUrl} target="_blank" rel="noopener noreferrer">
+                Reservar pelo Instagram (sai do site)
+              </a>
+              <p class="aviso-dm">Cite o código do livro na mensagem (DM).</p>
+            </>
           ) : null
         }
         <ComoComprar endereco={settings.endereco} />

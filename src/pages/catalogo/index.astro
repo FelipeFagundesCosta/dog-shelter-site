@@ -13,7 +13,7 @@ import {
 } from "../../lib/catalogo";
 import { urlPublica } from "../../lib/media";
 import { lerSettings } from "../../lib/settings";
-import { urlReserva } from "../../lib/whatsapp";
+import { urlInstagram } from "../../lib/instagram";
 import { CONSERVACAO_LABEL } from "../../lib/text";
 
 const db = Astro.locals.runtime.env.DB;
@@ -189,8 +189,8 @@ const todosAtivo =
                 status={l.status}
                 capaUrl={l.capa_chave ? urlPublica(baseR2, l.capa_chave) : null}
                 reservaHref={
-                  l.status === "disponivel" && settings.whatsapp_e164
-                    ? urlReserva(settings.whatsapp_e164, l.titulo, l.autor, l.codigo)
+                  l.status === "disponivel"
+                    ? urlInstagram(settings.instagram_url)
                     : null
                 }
                 variante="card"

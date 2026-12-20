@@ -2,12 +2,13 @@
 import Icone from "./Icone.astro";
 import { lerSettings } from "../lib/settings";
 import { rotuloInstagram } from "../lib/instagram-rotulo";
+import { urlInstagram } from "../lib/instagram";
 
 const settings = await lerSettings(Astro.locals.runtime.env.DB);
 
 const path = Astro.url.pathname;
 const linksNav = [
-  { href: "/caes", label: "Cães ajudados" },
+  { href: "/animais", label: "Animais ajudados" },
   { href: "/adocao", label: "Adoção" },
   { href: "/transparencia", label: "Transparência" },
   { href: "/contato", label: "Contato" },
@@ -20,11 +21,9 @@ function ativo(href: string): boolean {
   return path === href || path.startsWith(`${href}/`);
 }
 
-function instagramHref(url: string): string {
-  if (url.startsWith("@")) return `https://instagram.com/${url.slice(1)}`;
-  if (url.startsWith("http")) return url;
-  return `https://instagram.com/${url}`;
-}
+const linkInstagram = settings.instagram_url
+  ? urlInstagram(settings.instagram_url)
+  : null;
 ---
 
 <div class="cabecalho-espaco">
@@ -34,13 +33,13 @@ function instagramHref(url: string): string {
       <span class="texto-longo">Todo livro vendido vira cuidado para um animal comunitário.</span>
       <div class="faixa-acoes">
         {
-          settings.instagram_url && (
+          linkInstagram && (
             <a
               class="faixa-insta"
-              href={instagramHref(settings.instagram_url)}
+              href={linkInstagram}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={rotuloInstagram(settings.instagram_url)}
+              aria-label={rotuloInstagram(settings.instagram_url!)}
             >
               <Icone nome="insta" tamanho={16} cor="var(--pessego)" />
             </a>

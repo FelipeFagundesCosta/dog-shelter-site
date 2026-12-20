@@ -1,6 +1,7 @@
 ---
 import Icone from "./Icone.astro";
 import { lerSettings } from "../lib/settings";
+import { urlInstagram } from "../lib/instagram";
 
 interface Props {
   compacto?: boolean;
@@ -10,11 +11,7 @@ const { compacto = false } = Astro.props;
 const s = await lerSettings(Astro.locals.runtime.env.DB);
 const ano = new Date().getFullYear();
 
-function instagramHref(url: string): string {
-  if (url.startsWith("@")) return `https://instagram.com/${url.slice(1)}`;
-  if (url.startsWith("http")) return url;
-  return `https://instagram.com/${url}`;
-}
+const linkInstagram = s.instagram_url ? urlInstagram(s.instagram_url) : null;
 ---
 
 {
@@ -35,8 +32,8 @@ function instagramHref(url: string): string {
               WhatsApp (sai do site)
             </a>
           )}
-          {s.instagram_url && (
-            <a href={instagramHref(s.instagram_url)} target="_blank" rel="noopener noreferrer">
+          {linkInstagram && (
+            <a href={linkInstagram} target="_blank" rel="noopener noreferrer">
               Instagram (sai do site)
             </a>
           )}
@@ -81,7 +78,7 @@ function instagramHref(url: string): string {
               )
             }
             {
-              s.instagram_url && (
+              linkInstagram && s.instagram_url && (
                 <div class="item-contato">
                   <div class="icone-circulo">
                     <Icone nome="insta" tamanho={20} cor="var(--pessego)" />
@@ -89,11 +86,7 @@ function instagramHref(url: string): string {
                   <div>
                     <p class="rotulo">Instagram</p>
                     <p class="valor">
-                      <a
-                        href={instagramHref(s.instagram_url)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
+                      <a href={linkInstagram} target="_blank" rel="noopener noreferrer">
                         {s.instagram_url} (sai do site)
                       </a>
                     </p>
@@ -112,32 +105,6 @@ function instagramHref(url: string): string {
                     <p class="valor">
                       <a href={`mailto:${s.email_publico}`}>{s.email_publico}</a>
                     </p>
-                  </div>
-                </div>
-              )
-            }
-            {
-              s.endereco && (
-                <div class="item-contato">
-                  <div class="icone-circulo">
-                    <Icone nome="pin" tamanho={20} cor="var(--pessego)" />
-                  </div>
-                  <div>
-                    <p class="rotulo">Endereço</p>
-                    <p class="valor">{s.endereco}</p>
-                  </div>
-                </div>
-              )
-            }
-            {
-              s.horario && (
-                <div class="item-contato">
-                  <div class="icone-circulo">
-                    <Icone nome="clock" tamanho={20} cor="var(--pessego)" />
-                  </div>
-                  <div>
-                    <p class="rotulo">Horário</p>
-                    <p class="valor">{s.horario}</p>
                   </div>
                 </div>
               )

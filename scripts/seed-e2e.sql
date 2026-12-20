@@ -1,7 +1,7 @@
 -- E2E seed (livros, transparência, settings para testes)
 UPDATE site_settings SET
   whatsapp_e164 = '5511999887766',
-  instagram_url = NULL,
+  instagram_url = '@caoquixote.exemplo',
   email_publico = NULL,
   endereco = NULL,
   horario = NULL,
@@ -34,25 +34,25 @@ VALUES
 ('t2', 2025, 6, 'castracao', 'Gastos médicos (exemplo)', 30000, '2025-06-01T00:00:00Z', '2025-06-01T00:00:00Z'),
 ('t3', 2025, 5, 'medicamentos', 'Remédios (exemplo)', 20000, '2025-05-01T00:00:00Z', '2025-05-01T00:00:00Z');
 
-INSERT INTO caes (id, slug, nome, historia, custeado, publicado, ordem, criado_em, atualizado_em)
+INSERT INTO animais (id, slug, nome, historia, custeado, publicado, ordem, criado_em, atualizado_em)
 VALUES ('c1', 'rex-e2e00001', 'Rex (exemplo)', 'História curta (exemplo)', 'Ração e vet (exemplo)', 1, 1, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z');
 
-UPDATE caes SET disponivel_para_adocao = 1 WHERE id = 'c1';
+UPDATE animais SET disponivel_para_adocao = 1 WHERE id = 'c1';
 
-INSERT INTO caes (id, slug, nome, historia, custeado, publicado, ordem, criado_em, atualizado_em)
+INSERT INTO animais (id, slug, nome, historia, custeado, publicado, ordem, criado_em, atualizado_em)
 VALUES ('c2', 'oculto-e2e0002', 'Oculto (exemplo)', 'História curta (exemplo)', 'Ração e vet (exemplo)', 0, 2, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z');
 
-UPDATE caes SET disponivel_para_adocao = 1 WHERE id = 'c2';
+UPDATE animais SET disponivel_para_adocao = 1 WHERE id = 'c2';
 
-INSERT INTO caes (id, slug, nome, historia, custeado, publicado, ordem, criado_em, atualizado_em)
+INSERT INTO animais (id, slug, nome, historia, custeado, publicado, ordem, criado_em, atualizado_em)
 VALUES ('c3', 'nina-e2e00003', 'Nina (exemplo)', 'História curta (exemplo)', 'Ração e vet (exemplo)', 1, 3, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z');
 
-UPDATE caes SET disponivel_para_adocao = 1 WHERE id = 'c3';
+UPDATE animais SET disponivel_para_adocao = 1 WHERE id = 'c3';
 
-INSERT INTO caes (id, slug, nome, historia, custeado, publicado, ordem, criado_em, atualizado_em)
+INSERT INTO animais (id, slug, nome, historia, custeado, publicado, ordem, criado_em, atualizado_em)
 VALUES ('c4', 'thor-e2e00004', 'Thor (exemplo)', 'História curta (exemplo)', 'Ração e vet (exemplo)', 1, 4, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z');
 
-INSERT INTO caes (id, slug, nome, historia, custeado, publicado, ordem, criado_em, atualizado_em)
+INSERT INTO animais (id, slug, nome, historia, custeado, publicado, ordem, criado_em, atualizado_em)
 VALUES ('c5', 'luna-e2e00005', 'Luna (exemplo)', 'História curta (exemplo)', 'Ração e vet (exemplo)', 1, 5, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z');
 
 INSERT INTO livros (id, codigo, numero, titulo, autor, genero, titulo_norm, autor_norm, genero_norm,

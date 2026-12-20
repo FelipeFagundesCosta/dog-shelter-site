@@ -2,6 +2,7 @@
 import Publico from "../layouts/Publico.astro";
 import Icone from "../components/Icone.astro";
 import { doacaoCompleta, lerSettings, linhasTexto } from "../lib/settings";
+import { urlInstagram } from "../lib/instagram";
 
 const s = await lerSettings(Astro.locals.runtime.env.DB);
 const completo = doacaoCompleta(s);
@@ -9,6 +10,7 @@ const passos = linhasTexto(s.doacao_passos);
 const aceitos = linhasTexto(s.doacao_aceitos);
 const recusados = linhasTexto(s.doacao_recusados);
 const entrega = s.doacao_entrega?.trim() ?? "";
+const linkInstagram = urlInstagram(s.instagram_url);
 ---
 
 <Publico cheia title="Doar livros — Cão Quixote" description="Como doar livros ao sebo solidário.">
@@ -60,7 +62,7 @@ const entrega = s.doacao_entrega?.trim() ?? "";
             <p>{entrega}</p>
           </div>
           {
-            s.whatsapp_e164 && (
+            linkInstagram && (
               <section class="megafone">
                 <div class="megafone-box">
                   <span class="icone-mega" aria-hidden="true">
@@ -72,11 +74,11 @@ const entrega = s.doacao_entrega?.trim() ?? "";
                   </p>
                   <a
                     class="btn btn-prim"
-                    href={`https://wa.me/${s.whatsapp_e164}`}
+                    href={linkInstagram}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Chamar no WhatsApp (sai do site)
+                    Chamar no Instagram (sai do site)
                   </a>
                 </div>
               </section>

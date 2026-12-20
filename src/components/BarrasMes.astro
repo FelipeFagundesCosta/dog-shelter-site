@@ -13,12 +13,22 @@ interface Props {
 
 const { mes, mostrarTotal = true, iconePainel = false } = Astro.props;
 const corIcone = iconePainel ? "var(--pessego)" : "var(--marinho)";
-const ordem = ["alimentacao", "castracao", "medicamentos", "cuidados", "outros"];
-const icones: Record<string, "food" | "cross" | "scissors" | "pill" | "sparkle" | "box"> = {
+const ordem = [
+  "alimentacao",
+  "castracao",
+  "medicamentos",
+  "cuidados",
+  "transporte",
+  "hospedagem",
+  "outros",
+];
+const icones: Record<string, "food" | "cross" | "pill" | "sparkle" | "truck" | "pin" | "box"> = {
   alimentacao: "food",
   castracao: "cross",
   medicamentos: "pill",
   cuidados: "sparkle",
+  transporte: "truck",
+  hospedagem: "pin",
   outros: "box",
 };
 

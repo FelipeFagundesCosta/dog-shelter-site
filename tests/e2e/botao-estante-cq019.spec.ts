@@ -6,7 +6,12 @@ const LARANJA_TINTA = "rgb(161, 60, 13)";
 const BRANCO = "rgb(255, 255, 255)";
 const PESSEGO = "rgb(248, 206, 153)";
 
-const LINKS = ["Cães ajudados", "Adoção", "Transparência", "Contato"] as const;
+const LINKS = [
+  "Animais ajudados",
+  "Adoção",
+  "Transparência",
+  "Contato",
+] as const;
 
 async function semRolagemHorizontal(page: Page) {
   const ok = await page.evaluate(() => {
@@ -122,7 +127,10 @@ test("no topo o botão fica à direita e a barra mantém a altura", async ({
     expect(hb!.height).toBeGreaterThanOrEqual(minH);
     expect(hb!.height).toBeLessThanOrEqual(maxH);
 
-    const caes = page.getByRole("link", { name: "Cães ajudados", exact: true });
+    const caes = page.getByRole("link", {
+      name: "Animais ajudados",
+      exact: true,
+    });
     const contato = page.getByRole("link", { name: "Contato", exact: true });
     const link = botao(page);
     await expect(link).toBeVisible();

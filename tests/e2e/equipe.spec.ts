@@ -97,7 +97,7 @@ test("topo admin, tabelas 390 e ícone de nome curto", async ({ page }) => {
     "/admin/equipe",
     "/admin/livros",
     "/admin/historico",
-    "/admin/caes",
+    "/admin/animais",
   ] as const;
   await page.setViewportSize({ width: 390, height: 844 });
   for (const rota of rotasAdmin) {

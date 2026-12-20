@@ -6,7 +6,7 @@ const estaticas = [
   "/doar-livros",
   "/doar",
   "/catalogo",
-  "/caes",
+  "/animais",
   "/adocao",
   "/transparencia",
   "/privacidade",
@@ -19,14 +19,14 @@ export const GET: APIRoute = async ({ locals, site }) => {
   const livros = await db
     .prepare("SELECT codigo FROM livros WHERE publicado = 1")
     .all<{ codigo: string }>();
-  const caes = await db
-    .prepare("SELECT slug FROM caes WHERE publicado = 1")
+  const animais = await db
+    .prepare("SELECT slug FROM animais WHERE publicado = 1")
     .all<{ slug: string }>();
 
   const urls = [
     ...estaticas,
     ...(livros.results ?? []).map((l) => `/catalogo/${l.codigo}`),
-    ...(caes.results ?? []).map((c) => `/caes/${c.slug}`),
+    ...(animais.results ?? []).map((c) => `/animais/${c.slug}`),
   ];
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

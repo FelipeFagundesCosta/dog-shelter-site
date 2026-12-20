@@ -11,7 +11,7 @@ const h3Nina = { role: "heading" as const, name: "Nina (exemplo)", level: 3 };
 test.beforeAll(() => {
   test.skip(process.env.CI !== "1", "só com CI=1");
   execSync(
-    `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "DELETE FROM caes WHERE nome LIKE '%Sem Marca%'"`,
+    `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "DELETE FROM animais WHERE nome LIKE '%Sem Marca%'"`,
     { cwd: root, stdio: "pipe" },
   );
 });
@@ -111,7 +111,7 @@ test("cartaz com um adotável não tem setas", async ({ page }) => {
   test.skip(process.env.CI !== "1", "só com CI=1");
   try {
     execSync(
-      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "UPDATE caes SET disponivel_para_adocao = 0 WHERE id != 'c1'"`,
+      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "UPDATE animais SET disponivel_para_adocao = 0 WHERE id != 'c1'"`,
       { cwd: root, stdio: "pipe" },
     );
     await page.goto("/");
@@ -120,7 +120,7 @@ test("cartaz com um adotável não tem setas", async ({ page }) => {
     ).toHaveCount(0);
   } finally {
     execSync(
-      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "UPDATE caes SET disponivel_para_adocao = 1 WHERE id IN ('c1', 'c3')"`,
+      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "UPDATE animais SET disponivel_para_adocao = 1 WHERE id IN ('c1', 'c3')"`,
       { cwd: root, stdio: "pipe" },
     );
   }

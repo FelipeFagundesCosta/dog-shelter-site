@@ -1,6 +1,6 @@
 ---
 import Publico from "../layouts/Publico.astro";
-import CaoCard from "../components/CaoCard.astro";
+import AnimalCard from "../components/AnimalCard.astro";
 import EstadoVazio from "../components/EstadoVazio.astro";
 import Icone from "../components/Icone.astro";
 import { SQL_CAES_ADOCAO } from "../lib/impacto";
@@ -36,7 +36,7 @@ const lista = caes.results ?? [];
         <>
           <div class="grade-caes">
             {lista.map((c) => (
-              <CaoCard
+              <AnimalCard
                 slug={c.slug}
                 nome={c.nome}
                 historia={c.historia}

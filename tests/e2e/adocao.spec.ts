@@ -10,7 +10,7 @@ test("home e lista pública", async ({ page }) => {
   await expect(page.getByText("animais para adoção")).toBeVisible();
   const fraseAntiga = ["castra", "ções pagas"].join("");
   await expect(page.locator("body")).not.toContainText(fraseAntiga);
-  await page.goto("/caes");
+  await page.goto("/animais");
   await expect(page.getByText("Disponível para adoção").first()).toBeVisible();
   await expect(page.getByText("Oculto (exemplo)")).toHaveCount(0);
   await page.getByRole("link", { name: /Rex/ }).click();
@@ -20,7 +20,7 @@ test("home e lista pública", async ({ page }) => {
 
 test("marca de adoção no painel", async ({ page }) => {
   await entrarPainel(page);
-  await page.goto("/admin/caes/novo");
+  await page.goto("/admin/animais/novo");
   const checkbox = page.locator('input[name="disponivel_para_adocao"]');
   await expect(checkbox).not.toBeChecked();
 
@@ -29,27 +29,27 @@ test("marca de adoção no painel", async ({ page }) => {
   await page.locator("#custeado").fill("Custos (exemplo)");
   await page.locator('input[name="publicado"]').check();
   await page.getByRole("button", { name: "Salvar" }).click();
-  await page.waitForURL("/admin/caes");
+  await page.waitForURL("/admin/animais");
 
-  await page.goto("/caes");
+  await page.goto("/animais");
   await expect(page.getByText("Cão Sem Marca (exemplo)")).toBeVisible();
   const card = page
     .locator(".cao-card")
     .filter({ hasText: "Cão Sem Marca (exemplo)" });
   await expect(card.getByText("Disponível para adoção")).toHaveCount(0);
 
-  await page.goto("/admin/caes");
+  await page.goto("/admin/animais");
   const linha = page.locator("tr", { hasText: "Cão Sem Marca (exemplo)" });
   await expect(linha).toContainText("Não");
   await linha.getByRole("link", { name: "Editar" }).click();
   await page.locator('input[name="disponivel_para_adocao"]').check();
   await page.getByRole("button", { name: "Salvar" }).click();
 
-  await page.goto("/admin/caes");
+  await page.goto("/admin/animais");
   await expect(
     page.locator("tr", { hasText: "Cão Sem Marca (exemplo)" }),
   ).toContainText("Sim");
-  await page.goto("/caes");
+  await page.goto("/animais");
   await expect(
     page
       .locator(".cao-card")
@@ -57,14 +57,14 @@ test("marca de adoção no painel", async ({ page }) => {
       .getByText("Disponível para adoção"),
   ).toBeVisible();
 
-  await page.goto("/admin/caes");
+  await page.goto("/admin/animais");
   await page
     .locator("tr", { hasText: "Cão Sem Marca (exemplo)" })
     .getByRole("link", { name: "Editar" })
     .click();
   await page.locator('input[name="disponivel_para_adocao"]').uncheck();
   await page.getByRole("button", { name: "Salvar" }).click();
-  await page.goto("/caes");
+  await page.goto("/animais");
   await expect(
     page
       .locator(".cao-card")
