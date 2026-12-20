@@ -25,6 +25,8 @@ npm run test:e2e
 
 Falha pré-existente aceita só se for **apenas** `tests/e2e/cabecalho-disposicao-cq019c.spec.ts` na barra rolada a 1024 px (folga < 24 px). Qualquer outra falha reprova.
 
+O `gates.sh` do pipeline ainda marca `e2e` como FAIL enquanto esse caso falhar; os critérios da spec (SC-009) aceitam a exceção isolada. Correção de layout do cabeçalho fica em CQ-019c, não nesta branch.
+
 ## Aceitação protegida
 
 ```bash
