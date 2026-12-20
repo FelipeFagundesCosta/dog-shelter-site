@@ -2,7 +2,7 @@
 import Admin from "../../../layouts/Admin.astro";
 import { csrfDoForm } from "../../../lib/admin/csrf-post";
 import { criarCao } from "../../../lib/caes";
-import { validarImagem, gravarMidia } from "../../../lib/midia";
+import { validarImagem, gravarMedia } from "../../../lib/media";
 
 const csrf = Astro.locals.csrf!;
 let erros: string[] = [];
@@ -27,7 +27,7 @@ if (Astro.request.method === "POST") {
     const bytes = new Uint8Array(await arquivo.arrayBuffer());
     if (validarImagem(bytes)) {
       foto_chave = `caes/${crypto.randomUUID()}`;
-      await gravarMidia(Astro.locals.runtime.env.MIDIA, foto_chave, bytes, arquivo.type);
+      await gravarMedia(Astro.locals.runtime.env.MEDIA, foto_chave, bytes, arquivo.type);
     } else erros.push("Foto inválida.");
   }
   if (!nome || !historia || !custeado) erros.push("Preencha os campos obrigatórios.");

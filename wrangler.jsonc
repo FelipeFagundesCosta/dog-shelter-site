@@ -22,8 +22,8 @@
   ],
   "r2_buckets": [
     {
-      "binding": "MIDIA",
-      "bucket_name": "cao-quixote-midia",
+      "binding": "MEDIA",
+      "bucket_name": "cao-quixote-media",
     },
   ],
   "vars": {
@@ -46,28 +46,28 @@
       ],
       "r2_buckets": [
         {
-          "binding": "MIDIA",
-          "bucket_name": "cao-quixote-midia-preview",
+          "binding": "MEDIA",
+          "bucket_name": "cao-quixote-media-preview",
         },
       ],
     },
     "production": {
       "vars": {
         "AMBIENTE": "producao",
-        "R2_PUBLIC_BASE_URL": "https://midia.caoquixote.org.br",
+        "R2_PUBLIC_BASE_URL": "https://media.caoquixote.org",
       },
       "d1_databases": [
         {
           "binding": "DB",
           "database_name": "cao-quixote-db-production",
-          "database_id": "00000000-0000-0000-0000-000000000001",
+          "database_id": "2ca0ca88-4551-41b3-b6ab-e75e5435cf7e",
           "migrations_dir": "migrations",
         },
       ],
       "r2_buckets": [
         {
-          "binding": "MIDIA",
-          "bucket_name": "cao-quixote-midia-production",
+          "binding": "MEDIA",
+          "bucket_name": "cao-quixote-media-production",
         },
       ],
     },

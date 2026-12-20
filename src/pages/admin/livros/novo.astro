@@ -2,7 +2,7 @@
 import Admin from "../../../layouts/Admin.astro";
 import { csrfDoForm } from "../../../lib/admin/csrf-post";
 import { criarLivro, precoValido } from "../../../lib/livros";
-import { validarImagem, gravarMidia } from "../../../lib/midia";
+import { validarImagem, gravarMedia } from "../../../lib/media";
 import { reaisParaCentavos } from "../../../lib/text";
 
 let erros: string[] = [];
@@ -36,7 +36,7 @@ if (Astro.request.method === "POST") {
     } else {
       capa_chave = `capas/${crypto.randomUUID()}`;
       const tipo = arquivo.type || "image/png";
-      await gravarMidia(Astro.locals.runtime.env.MIDIA, capa_chave, bytes, tipo);
+      await gravarMedia(Astro.locals.runtime.env.MEDIA, capa_chave, bytes, tipo);
     }
   }
 

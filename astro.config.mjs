@@ -2,7 +2,7 @@ import { defineConfig } from "astro/config";
 import cloudflare from "@astrojs/cloudflare";
 
 // URL pública do site (sitemap e canonical/og:url). Pode ser trocada por PUBLIC_SITE_URL no build.
-const site = process.env.PUBLIC_SITE_URL?.trim() || "https://caoquixote.org.br";
+const site = process.env.PUBLIC_SITE_URL?.trim() || "https://caoquixote.org";
 
 export default defineConfig({
   site,

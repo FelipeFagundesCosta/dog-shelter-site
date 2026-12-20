@@ -2,7 +2,7 @@
 import Admin from "../../../layouts/Admin.astro";
 import { csrfDoForm } from "../../../lib/admin/csrf-post";
 import { atualizarCao } from "../../../lib/caes";
-import { urlPublica, validarImagem, gravarMidia } from "../../../lib/midia";
+import { urlPublica, validarImagem, gravarMedia } from "../../../lib/media";
 
 const id = Astro.params.id ?? "";
 const db = Astro.locals.runtime.env.DB;
@@ -23,7 +23,7 @@ if (Astro.request.method === "POST") {
     const bytes = new Uint8Array(await arquivo.arrayBuffer());
     if (validarImagem(bytes)) {
       foto = `caes/${crypto.randomUUID()}`;
-      await gravarMidia(Astro.locals.runtime.env.MIDIA, foto, bytes, arquivo.type);
+      await gravarMedia(Astro.locals.runtime.env.MEDIA, foto, bytes, arquivo.type);
     }
   }
   await atualizarCao(

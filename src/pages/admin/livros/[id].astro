@@ -2,7 +2,7 @@
 import Admin from "../../../layouts/Admin.astro";
 import { csrfDoForm } from "../../../lib/admin/csrf-post";
 import { atualizarLivro, precoValido } from "../../../lib/livros";
-import { urlPublica, validarImagem, gravarMidia } from "../../../lib/midia";
+import { urlPublica, validarImagem, gravarMedia } from "../../../lib/media";
 import { reaisParaCentavos } from "../../../lib/text";
 
 const id = Astro.params.id ?? "";
@@ -41,8 +41,8 @@ if (Astro.request.method === "POST") {
     if (!validarImagem(bytes)) erros.push("Capa inválida.");
     else {
       capa_chave = `capas/${crypto.randomUUID()}`;
-      await gravarMidia(
-        Astro.locals.runtime.env.MIDIA,
+      await gravarMedia(
+        Astro.locals.runtime.env.MEDIA,
         capa_chave,
         bytes,
         arquivo.type || "image/png",

@@ -125,7 +125,7 @@ test("sitemap contém /adocao", async ({ page }) => {
   expect(res?.ok()).toBe(true);
   const body = await res!.text();
   expect(body).toContain("/adocao");
-  expect(body).toContain("<loc>https://caoquixote.org.br/adocao</loc>");
+  expect(body).toContain("<loc>https://caoquixote.org/adocao</loc>");
   expect(body).not.toContain("127.0.0.1");
 });
 

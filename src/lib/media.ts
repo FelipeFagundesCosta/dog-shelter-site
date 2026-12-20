@@ -37,7 +37,7 @@ export function urlPublica(base: string, chave: string): string {
   return `${b}/${chave}`;
 }
 
-export async function gravarMidia(
+export async function gravarMedia(
   bucket: R2Bucket,
   chave: string,
   bytes: Uint8Array,
