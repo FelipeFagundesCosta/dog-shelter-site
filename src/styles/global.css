@@ -1553,6 +1553,18 @@ a.marca:any-link:active {
   }
 }
 
+/* CQ-020: rótulo "Animais ajudados" alargou os links; recupera folga >= 24 px
+   entre o último link e o botão na barra rolada entre 1024 e 1199 px. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  html.js .site-cabecalho.compacto .barra-nav {
+    padding-inline: 8px;
+  }
+
+  html.js .site-cabecalho.compacto .nav-direita {
+    gap: 4px;
+  }
+}
+
 @media (min-width: 768px) and (max-width: 1023px) {
   .barra-nav {
     padding-inline: 40px;
