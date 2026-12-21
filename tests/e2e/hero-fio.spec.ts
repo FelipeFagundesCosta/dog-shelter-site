@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test("fio centralizado em 1440", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  await expect(page.locator(".causa")).toContainText("castração");
+  await expect(page.locator(".hero-destinos")).toContainText("Castração");
   const fio = page.locator(".hero-fio-vertical");
   await expect(fio).toBeVisible();
   const chamada = page.locator(".hero-chamada");

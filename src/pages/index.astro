@@ -85,7 +85,7 @@ const destaques = listaCaes.filter((c) => c.disponivel_para_adocao === 1);
         <path d="M2 22H16"></path>
         <path d="M4 36 16 30"></path>
       </svg>
-      <h1>Seus livros parados podem ser mais úteis do que você imagina!</h1>
+      <h1>Aqui você doa, nós vendemos e os animais comunitários se beneficiam!</h1>
       <svg
         class="hero-tracos"
         width="34"
@@ -113,11 +113,24 @@ const destaques = listaCaes.filter((c) => c.disponivel_para_adocao === 1);
           <Icone nome="paw" tamanho={40} cor="var(--marinho)" />
           Todo dinheiro arrecadado vira
         </p>
-        <p class="causa">
-          <span class="marca-texto"
-            >alimentação, castração, medicação &amp; cuidados básicos!</span
-          >
-        </p>
+        <ul class="hero-destinos">
+          <li>
+            <Icone nome="paw" tamanho={18} cor="var(--laranja-escuro)" />
+            <span class="marca-texto">Alimentação</span>
+          </li>
+          <li>
+            <Icone nome="paw" tamanho={18} cor="var(--laranja-escuro)" />
+            <span class="marca-texto">Castração</span>
+          </li>
+          <li>
+            <Icone nome="paw" tamanho={18} cor="var(--laranja-escuro)" />
+            <span class="marca-texto">Medicação</span>
+          </li>
+          <li>
+            <Icone nome="paw" tamanho={18} cor="var(--laranja-escuro)" />
+            <span class="marca-texto">Cuidados básicos</span>
+          </li>
+        </ul>
         <div class="hero-botoes">
           <a class="btn btn-prim" href="/catalogo">
             Ver a estante <Icone nome="book" tamanho={18} cor="var(--branco)" />

@@ -34,11 +34,13 @@ test("home estrutura", async ({ page }) => {
       page.locator(`a[href="${path}"]:visible`).first(),
     ).toBeVisible();
   }
-  const causa = page.locator(".causa");
-  await expect(causa).toContainText("alimentação");
-  await expect(causa).toContainText("castração");
-  await expect(causa).toContainText("medicação");
-  await expect(causa).toContainText("cuidados");
+  const causa = page.locator(".hero-destinos");
+  await expect(causa.locator("li")).toHaveText([
+    "Alimentação",
+    "Castração",
+    "Medicação",
+    "Cuidados básicos",
+  ]);
   await expect(page.getByText("livros vendidos")).toBeVisible();
   await expect(
     page.locator(".stat-card").getByText("animais ajudados", { exact: true }),
