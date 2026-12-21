@@ -42,7 +42,7 @@ const faixa30 = filtros.precoMin === 3000 && filtros.precoMax == null;
 const temClassicos = generos.some((g) => g.genero_norm === "classicos");
 const todosAtivo =
   !filtros.q &&
-  filtros.genero === "todos" &&
+  filtros.generos.length === 0 &&
   filtros.precoMin == null &&
   filtros.precoMax == null &&
   filtros.ordem === "recentes" &&
@@ -72,6 +72,7 @@ const todosAtivo =
         {filtros.ordem !== "recentes" && <input type="hidden" name="ordem" value={filtros.ordem} />}
         {filtros.precoMin != null && <input type="hidden" name="preco_min" value={filtros.precoMin / 100} />}
         {filtros.precoMax != null && <input type="hidden" name="preco_max" value={filtros.precoMax / 100} />}
+        {filtros.generos.map((g) => <input type="hidden" name="genero" value={g} />)}
       </form>
     </div>
     <p class="estante-contagem">{total} título{total === 1 ? "" : "s"} encontrado{total === 1 ? "" : "s"}</p>
@@ -86,23 +87,22 @@ const todosAtivo =
         {filtros.precoMax != null && <input type="hidden" name="preco_max" value={filtros.precoMax / 100} />}
 
         <div class="grupo-filtro">
-          <p class="rotulo-filtro">Gênero</p>
-          <label class="opcao">
-            <input class="escolha" type="radio" name="genero" value="todos" checked={filtros.genero === "todos"} />
-            Todos
-          </label>
+          <fieldset class="grupo-generos">
+          <legend class="rotulo-filtro">Gênero</legend>
+          <p class="ajuda-filtro">Marque um ou mais gêneros.</p>
           {generos.map((g) => (
             <label class="opcao">
               <input
-                class="escolha"
-                type="radio"
+                class="caixa-marcar"
+                type="checkbox"
                 name="genero"
                 value={g.genero_norm}
-                checked={filtros.genero === g.genero_norm}
+                checked={filtros.generos.includes(g.genero_norm)}
               />
               {g.genero}
             </label>
           ))}
+          </fieldset>
         </div>
 
         <div class="grupo-filtro">

@@ -9,6 +9,7 @@ import {
   buscarIndicadores,
   SQL_ESTANTE_HOME,
   SQL_CAES_HOME,
+  ordenarEstanteHome,
 } from "../lib/impacto";
 import {
   ordenarCaesHome,
@@ -25,7 +26,7 @@ import { mesAnoBr } from "../lib/text";
 const db = Astro.locals.runtime.env.DB;
 const baseR2 = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
 const indicadores = await buscarIndicadores(db);
-const livros = await db.prepare(SQL_ESTANTE_HOME).all<LivroLista>();
+const livros = await db.prepare(SQL_ESTANTE_HOME).all<LivroLista & { genero_norm: string }>();
 const caes = await db
   .prepare(SQL_CAES_HOME)
   .all<{
@@ -36,6 +37,12 @@ const caes = await db
     foto_chave: string | null;
     disponivel_para_adocao: number;
     ordem: number;
+    vermifugado: number;
+    antipulgas: number;
+    castrado: number;
+    vacinado: number;
+    porte: string;
+    idade: string | null;
   }>();
 const meses = await listarPorMes(db);
 const mesDestaque = meses[0] ?? null;
@@ -44,7 +51,7 @@ const completo = doacaoCompleta(settings);
 const passos = linhasTexto(settings.doacao_passos);
 const aceitos = linhasTexto(settings.doacao_aceitos);
 const recusados = linhasTexto(settings.doacao_recusados);
-const listaLivros = livros.results ?? [];
+const listaLivros = ordenarEstanteHome((livros.results ?? []) as (LivroLista & { genero_norm: string })[]);
 const listaCaes = ordenarCaesHome(caes.results ?? []);
 const destaques = listaCaes.filter((c) => c.disponivel_para_adocao === 1);
 ---
@@ -322,6 +329,7 @@ const destaques = listaCaes.filter((c) => c.disponivel_para_adocao === 1);
                     custeado={c.custeado}
                     fotoUrl={c.foto_chave ? urlPublica(baseR2, c.foto_chave) : null}
                     disponivel_para_adocao={c.disponivel_para_adocao}
+                    adocao={c}
                     id={`cao-${c.slug}`}
                   />
                 </div>

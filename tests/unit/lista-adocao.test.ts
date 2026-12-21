@@ -22,9 +22,13 @@ describe("lista adoção SQL", () => {
     expect(impacto.SQL_CAES_HOME).not.toContain("LIMIT");
   });
 
-  it("SQL_ESTANTE_HOME limita a oito disponíveis", () => {
+  it("SQL_ESTANTE_HOME pega o último disponível de cada uma das 8 categorias", () => {
     expect(impacto.SQL_ESTANTE_HOME).toContain("status = 'disponivel'");
-    expect(impacto.SQL_ESTANTE_HOME).toContain("LIMIT 8");
+    expect(impacto.SQL_ESTANTE_HOME).toContain("publicado = 1");
+    expect(impacto.SQL_ESTANTE_HOME).toContain("MAX(m.numero)");
+    for (const g of impacto.GENEROS_CARROSSEL) {
+      expect(impacto.SQL_ESTANTE_HOME).toContain(`'${g.toLowerCase()}'`);
+    }
   });
 
   it("contagens de impacto inalteradas", () => {

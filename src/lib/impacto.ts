@@ -12,18 +12,52 @@ export const SQL_ANIMAIS = `SELECT COUNT(*) as n FROM animais WHERE publicado = 
 export const SQL_ANIMAIS_ADOCAO = `SELECT COUNT(*) as n FROM animais
 WHERE publicado = 1 AND disponivel_para_adocao = 1`;
 
-export const SQL_ESTANTE_HOME = `SELECT id, codigo, titulo, autor, genero, preco_centavos, status, capa_chave
-FROM livros
-WHERE publicado = 1 AND status = 'disponivel'
-ORDER BY numero DESC
-LIMIT 8`;
+/** Categorias do carrossel "Na estante agora", na ordem de exibição. */
+export const GENEROS_CARROSSEL = [
+  "Romance",
+  "Suspense",
+  "Fantasia",
+  "Autoajuda",
+  "Drama",
+  "Aventura",
+  "Infantil",
+  "Biografia",
+] as const;
 
-export const SQL_CAES_HOME = `SELECT id, slug, nome, historia, custeado, foto_chave, disponivel_para_adocao, ordem
+const GENEROS_CARROSSEL_NORM = GENEROS_CARROSSEL.map((g) =>
+  g.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase(),
+);
+
+// Um livro por categoria: o de maior `numero` (código sequencial) entre os
+// publicados e disponíveis. Categoria sem livro disponível não aparece.
+export const SQL_ESTANTE_HOME = `SELECT id, codigo, titulo, autor, genero, genero_norm, preco_centavos, status, capa_chave
+FROM livros l
+WHERE publicado = 1 AND status = 'disponivel'
+  AND genero_norm IN (${GENEROS_CARROSSEL_NORM.map((g) => `'${g}'`).join(", ")})
+  AND numero = (
+    SELECT MAX(m.numero) FROM livros m
+    WHERE m.publicado = 1 AND m.status = 'disponivel' AND m.genero_norm = l.genero_norm
+  )`;
+
+/** Ordena os livros do carrossel pela ordem fixa das categorias. */
+export function ordenarEstanteHome<T extends { genero_norm: string }>(
+  lista: T[],
+): T[] {
+  const posicao = (g: string) => {
+    const i = GENEROS_CARROSSEL_NORM.indexOf(g);
+    return i === -1 ? GENEROS_CARROSSEL_NORM.length : i;
+  };
+  return [...lista].sort(
+    (a, b) => posicao(a.genero_norm) - posicao(b.genero_norm),
+  );
+}
+
+export const SQL_CAES_HOME = `SELECT id, slug, nome, historia, custeado, foto_chave, disponivel_para_adocao, ordem, vermifugado, antipulgas, castrado, vacinado, porte, idade
 FROM animais
 WHERE publicado = 1
 ORDER BY ordem ASC, nome ASC`;
 
-export const SQL_CAES_ADOCAO = `SELECT id, slug, nome, historia, custeado, foto_chave, disponivel_para_adocao
+export const SQL_CAES_ADOCAO = `SELECT id, slug, nome, historia, custeado, foto_chave, disponivel_para_adocao, vermifugado, antipulgas, castrado, vacinado, porte, idade
 FROM animais
 WHERE publicado = 1 AND disponivel_para_adocao = 1
 ORDER BY ordem ASC, nome ASC`;

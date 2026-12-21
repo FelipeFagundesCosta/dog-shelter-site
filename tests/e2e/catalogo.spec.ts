@@ -49,10 +49,13 @@ test("gêneros publicados", async ({ page }) => {
   await page.goto("/catalogo");
   const romance = page.locator('input[name="genero"][value="romance"]');
   const aventura = page.locator('input[name="genero"][value="aventura"]');
-  const todos = page.locator('input[name="genero"][value="todos"]');
   await expect(romance).toBeVisible();
   await expect(aventura).toBeVisible();
-  await expect(todos).toBeVisible();
+  // 019: gênero virou caixa de seleção múltipla, sem a opção "Todos".
+  await expect(romance).toHaveAttribute("type", "checkbox");
+  await expect(page.locator('input[name="genero"][value="todos"]')).toHaveCount(
+    0,
+  );
 });
 
 test("404 código", async ({ page }) => {

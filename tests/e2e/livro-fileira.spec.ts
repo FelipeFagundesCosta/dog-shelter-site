@@ -1,7 +1,25 @@
+import { execSync } from "node:child_process";
 import { test, expect } from "@playwright/test";
 
 const tituloLongo =
   "Um título comprido de propósito para alinhar a fileira (exemplo)";
+
+// 019: o carrossel mostra só o último livro disponível de cada categoria.
+// Durante estes testes, o livro de título longo (CQ-0004) vira o último Romance.
+function sql(comando: string) {
+  execSync(
+    `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "${comando}"`,
+    { stdio: "pipe" },
+  );
+}
+
+test.beforeAll(() => {
+  sql("UPDATE livros SET numero = 950 WHERE id = 'e2e-l4'");
+});
+
+test.afterAll(() => {
+  sql("UPDATE livros SET numero = 4 WHERE id = 'e2e-l4'");
+});
 
 test("fios alinhados e título longo visível em 1440", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

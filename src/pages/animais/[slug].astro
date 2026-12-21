@@ -2,12 +2,13 @@
 import Publico from "../../layouts/Publico.astro";
 import Icone from "../../components/Icone.astro";
 import { urlPublica } from "../../lib/media";
+import { selosAdocao } from "../../lib/caes";
 
 const slug = Astro.params.slug ?? "";
 const db = Astro.locals.runtime.env.DB;
 const animal = await db
   .prepare(
-    "SELECT nome, historia, custeado, foto_chave, publicado, disponivel_para_adocao FROM animais WHERE slug = ?1",
+    "SELECT nome, historia, custeado, foto_chave, publicado, disponivel_para_adocao, vermifugado, antipulgas, castrado, vacinado, porte, idade FROM animais WHERE slug = ?1",
   )
   .bind(slug)
   .first<{
@@ -17,6 +18,12 @@ const animal = await db
     foto_chave: string | null;
     publicado: number;
     disponivel_para_adocao: number;
+    vermifugado: number;
+    antipulgas: number;
+    castrado: number;
+    vacinado: number;
+    porte: string;
+    idade: string | null;
   }>();
 
 if (!animal || animal.publicado !== 1) {
@@ -24,6 +31,7 @@ if (!animal || animal.publicado !== 1) {
 }
 
 const base = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
+const selos = selosAdocao(animal);
 const foto = animal.foto_chave ? urlPublica(base, animal.foto_chave) : null;
 ---
 
@@ -53,6 +61,15 @@ const foto = animal.foto_chave ? urlPublica(base, animal.foto_chave) : null;
       )
     }
     <h1>{animal.nome}</h1>
+    {
+      selos.length > 0 && (
+        <ul class="selos-adocao" aria-label="Informações para adoção">
+          {selos.map((s) => (
+            <li class="tag tag-cuidado">{s}</li>
+          ))}
+        </ul>
+      )
+    }
     <p class="texto">{animal.historia}</p>
     <div class="cartao">
       <p class="custeio-rotulo">O sebo custeou</p>

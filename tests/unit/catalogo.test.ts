@@ -20,7 +20,7 @@ describe("catalogo", () => {
     expect(q.q).toBe("Quíxote");
     const { sql, binds } = montarQuery({
       ...q,
-      genero: "todos",
+      generos: [],
       precoMin: null,
       precoMax: null,
     });
@@ -103,5 +103,36 @@ describe("catalogo", () => {
     );
     expect(href).toContain("ordem=preco_asc");
     expect(href).toContain("pagina=2");
+  });
+});
+
+describe("catalogo: vários gêneros", () => {
+  it("lê genero repetido e ignora todos e duplicados", () => {
+    const p = new URLSearchParams();
+    p.append("genero", "Romance");
+    p.append("genero", "aventura");
+    p.append("genero", "romance");
+    p.append("genero", "todos");
+    expect(parseFiltros(p).generos).toEqual(["romance", "aventura"]);
+    expect(parseFiltros(new URLSearchParams()).generos).toEqual([]);
+  });
+
+  it("monta IN com um bind por gênero", () => {
+    const f = parseFiltros(
+      new URLSearchParams("genero=romance&genero=aventura"),
+    );
+    const { sql, binds } = montarQuery(f);
+    expect(sql).toContain("genero_norm IN (?, ?)");
+    expect(binds).toEqual(["romance", "aventura"]);
+    expect(sql).toContain("status = 'disponivel'");
+  });
+
+  it("paginação preserva os gêneros", () => {
+    const href = hrefPaginacao(
+      new URLSearchParams("genero=romance&genero=aventura&pagina=1"),
+      2,
+    );
+    expect(href).toContain("genero=romance");
+    expect(href).toContain("genero=aventura");
   });
 });

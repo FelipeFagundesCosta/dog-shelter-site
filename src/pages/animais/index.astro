@@ -9,7 +9,7 @@ const db = Astro.locals.runtime.env.DB;
 const base = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
 const animais = await db
   .prepare(
-    "SELECT slug, nome, historia, custeado, foto_chave, disponivel_para_adocao FROM animais WHERE publicado = 1 ORDER BY ordem ASC, nome ASC",
+    "SELECT slug, nome, historia, custeado, foto_chave, disponivel_para_adocao, vermifugado, antipulgas, castrado, vacinado, porte, idade FROM animais WHERE publicado = 1 ORDER BY ordem ASC, nome ASC",
   )
   .all<{
     slug: string;
@@ -18,6 +18,12 @@ const animais = await db
     custeado: string;
     foto_chave: string | null;
     disponivel_para_adocao: number;
+    vermifugado: number;
+    antipulgas: number;
+    castrado: number;
+    vacinado: number;
+    porte: string;
+    idade: string | null;
   }>();
 const lista = animais.results ?? [];
 ---
@@ -40,6 +46,7 @@ const lista = animais.results ?? [];
                 custeado={c.custeado}
                 fotoUrl={c.foto_chave ? urlPublica(base, c.foto_chave) : null}
                 disponivel_para_adocao={c.disponivel_para_adocao}
+                adocao={c}
               />
             ))}
           </div>

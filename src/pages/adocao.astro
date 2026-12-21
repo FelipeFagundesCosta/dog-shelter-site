@@ -15,6 +15,12 @@ const caes = await db.prepare(SQL_CAES_ADOCAO).all<{
   custeado: string;
   foto_chave: string | null;
   disponivel_para_adocao: number;
+  vermifugado: number;
+  antipulgas: number;
+  castrado: number;
+  vacinado: number;
+  porte: string;
+  idade: string | null;
 }>();
 const lista = caes.results ?? [];
 ---
@@ -43,6 +49,7 @@ const lista = caes.results ?? [];
                 custeado={c.custeado}
                 fotoUrl={c.foto_chave ? urlPublica(base, c.foto_chave) : null}
                 disponivel_para_adocao={c.disponivel_para_adocao}
+                adocao={c}
               />
             ))}
           </div>

@@ -19,7 +19,7 @@ WHERE id = 1;
 INSERT INTO livros (id, codigo, numero, titulo, autor, genero, titulo_norm, autor_norm, genero_norm,
   conservacao, preco_centavos, status, publicado, capa_chave, criado_em, atualizado_em)
 VALUES
-('e2e-l1', 'CQ-0001', 1, 'Dom Casmurro', 'Machado de Assis', 'Romance', 'dom casmurro', 'machado de assis', 'romance',
+('e2e-l1', 'CQ-0001', 1, 'Dom Casmurro', 'Machado de Assis', 'Fantasia', 'dom casmurro', 'machado de assis', 'fantasia',
  'bom', 2500, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'),
 ('e2e-l2', 'CQ-0002', 2, 'O Cortiço', 'Aluísio Azevedo', 'Romance', 'o cortico', 'aluisio azevedo', 'romance',
  'regular', 1500, 'reservado', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'),
@@ -58,11 +58,14 @@ VALUES ('c5', 'luna-e2e00005', 'Luna (exemplo)', 'História curta (exemplo)', 'R
 INSERT INTO livros (id, codigo, numero, titulo, autor, genero, titulo_norm, autor_norm, genero_norm,
   conservacao, preco_centavos, status, publicado, capa_chave, criado_em, atualizado_em)
 VALUES
-('e2e-l4', 'CQ-0004', 4, 'Um título comprido de propósito para alinhar a fileira (exemplo)', 'Autor (exemplo)', 'Romance',
- 'um titulo comprido de proposito para alinhar a fileira (exemplo)', 'autor (exemplo)', 'romance',
+('e2e-l4', 'CQ-0004', 4, 'Um título comprido de propósito para alinhar a fileira (exemplo)', 'Autor (exemplo)', 'Suspense',
+ 'um titulo comprido de proposito para alinhar a fileira (exemplo)', 'autor (exemplo)', 'suspense',
  'bom', 900, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'),
 ('e2e-l5', 'CQ-0005', 5, 'Vidas Secas (exemplo)', 'Graciliano Ramos (exemplo)', 'Romance',
  'vidas secas (exemplo)', 'graciliano ramos (exemplo)', 'romance',
  'bom', 1800, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z');
 
 UPDATE sequencias SET valor = 5 WHERE nome = 'livro';
+
+-- 019: sequência acima dos números usados pelos testes do carrossel (CQ-0006..0009).
+UPDATE sequencias SET valor = 15 WHERE nome = 'livro';

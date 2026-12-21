@@ -1,7 +1,7 @@
 ---
 import Admin from "../../../layouts/Admin.astro";
 import { csrfDoForm } from "../../../lib/admin/csrf-post";
-import { atualizarCao } from "../../../lib/caes";
+import { atualizarCao, porteValido, PORTES, ROTULO_PORTE, IDADE_MAX, type Porte } from "../../../lib/caes";
 import { urlPublica, validarImagem, gravarMedia } from "../../../lib/media";
 
 const id = Astro.params.id ?? "";
@@ -20,6 +20,13 @@ let custeado = String(registro.custeado ?? "");
 let ordem = Number(registro.ordem ?? 0);
 let publicadoMarcado = registro.publicado === 1;
 let adocaoMarcado = registro.disponivel_para_adocao === 1;
+let vermifugadoMarcado = registro.vermifugado === 1;
+let antipulgasMarcado = registro.antipulgas === 1;
+let castradoMarcado = registro.castrado === 1;
+let vacinadoMarcado = registro.vacinado === 1;
+const porteRegistro = String(registro.porte ?? "nao_se_aplica");
+let porte: Porte = porteValido(porteRegistro) ? porteRegistro : "nao_se_aplica";
+let idade = String(registro.idade ?? "");
 
 function validarTextos(n: string, h: string, c: string): string[] {
   const lista: string[] = [];
@@ -50,6 +57,20 @@ if (Astro.request.method === "POST") {
   adocaoMarcado = form.get("disponivel_para_adocao") === "1";
   const publicado = publicadoMarcado ? 1 : 0;
   const disponivel_para_adocao = adocaoMarcado ? 1 : 0;
+  vermifugadoMarcado = form.get("vermifugado") === "1";
+  antipulgasMarcado = form.get("antipulgas") === "1";
+  castradoMarcado = form.get("castrado") === "1";
+  vacinadoMarcado = form.get("vacinado") === "1";
+  const porteForm = form.get("porte")?.toString() ?? "nao_se_aplica";
+  if (porteValido(porteForm)) {
+    porte = porteForm;
+  } else {
+    erros.push("Porte inválido.");
+  }
+  idade = form.get("idade")?.toString().trim() ?? "";
+  if (idade.length > IDADE_MAX) {
+    erros.push(`Idade deve ter até ${IDADE_MAX} caracteres.`);
+  }
   let foto = (registro.foto_chave as string | null) ?? null;
   const arquivo = form.get("foto");
   if (arquivo instanceof File && arquivo.size > 0) {
@@ -74,6 +95,12 @@ if (Astro.request.method === "POST") {
         publicado,
         disponivel_para_adocao,
         foto_chave: foto,
+        vermifugado: vermifugadoMarcado ? 1 : 0,
+        antipulgas: antipulgasMarcado ? 1 : 0,
+        castrado: castradoMarcado ? 1 : 0,
+        vacinado: vacinadoMarcado ? 1 : 0,
+        porte,
+        idade: idade || null,
       },
       Astro.locals.admin!.id,
       Astro.locals.admin!.email,
@@ -134,6 +161,30 @@ const urlFoto = mostrarPrevia ? urlPublica(basePublica, fotoChave) : "";
         checked={adocaoMarcado}
       /> Disponível para adoção</label
     >
+    <fieldset class="grupo-adocao">
+      <legend>Adoção</legend>
+      <label for="idade">Idade (texto livre, ex.: 2 anos, 8 meses)</label>
+      <input class="campo" id="idade" name="idade" maxlength={IDADE_MAX} value={idade} />
+      <label for="porte">Porte</label>
+      <select class="campo" id="porte" name="porte">
+        {PORTES.map((p) => (
+          <option value={p} selected={porte === p}>{ROTULO_PORTE[p]}</option>
+        ))}
+      </select>
+      <p class="arquivo-ajuda">Cuidados de saúde (marque os que se aplicam):</p>
+      <label
+        ><input class="caixa-marcar" name="vermifugado" type="checkbox" value="1" checked={vermifugadoMarcado} /> Vermífugo</label
+      >
+      <label
+        ><input class="caixa-marcar" name="antipulgas" type="checkbox" value="1" checked={antipulgasMarcado} /> Antipulgas/carrapatos</label
+      >
+      <label
+        ><input class="caixa-marcar" name="castrado" type="checkbox" value="1" checked={castradoMarcado} /> Castrado</label
+      >
+      <label
+        ><input class="caixa-marcar" name="vacinado" type="checkbox" value="1" checked={vacinadoMarcado} /> Vacinado</label
+      >
+    </fieldset>
     <label for="foto">Nova foto</label>
     <p class="arquivo-ajuda">JPEG, PNG ou WebP, até 5 MB.</p>
     {

@@ -5,7 +5,8 @@ export type OrdemCatalogo = "recentes" | "preco_asc" | "preco_desc" | "titulo";
 
 export type FiltrosCatalogo = {
   q: string;
-  genero: string;
+  /** Gêneros normalizados escolhidos (OU entre eles). Vazio = todos. */
+  generos: string[];
   precoMin: number | null;
   precoMax: number | null;
   pagina: number;
@@ -32,7 +33,13 @@ export function parseFiltros(params: URLSearchParams): FiltrosCatalogo {
   const qRaw = (params.get("q") ?? "").slice(0, 40);
   const q = qRaw.trim();
 
-  const genero = params.get("genero")?.trim() || "todos";
+  const generos: string[] = [];
+  for (const bruto of params.getAll("genero")) {
+    const g = bruto.trim();
+    if (!g || g.toLowerCase() === "todos") continue;
+    const n = norm(g);
+    if (n && !generos.includes(n)) generos.push(n);
+  }
 
   const precoMin = reaisParaCentavos(params.get("preco_min") ?? "");
   const precoMax = reaisParaCentavos(params.get("preco_max") ?? "");
@@ -50,7 +57,7 @@ export function parseFiltros(params: URLSearchParams): FiltrosCatalogo {
 
   return {
     q,
-    genero,
+    generos,
     precoMin,
     precoMax,
     pagina,
@@ -89,9 +96,9 @@ export function montarQuery(f: FiltrosCatalogo): {
     const like = `%${n}%`;
     binds.push(like, like, like);
   }
-  if (f.genero !== "todos") {
-    where.push("genero_norm = ?");
-    binds.push(norm(f.genero));
+  if (f.generos.length > 0) {
+    where.push(`genero_norm IN (${f.generos.map(() => "?").join(", ")})`);
+    binds.push(...f.generos);
   }
   if (f.precoMin != null) {
     where.push("preco_centavos >= ?");

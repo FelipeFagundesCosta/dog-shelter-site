@@ -509,7 +509,7 @@ test("estante página 2 em 1440 encosta nas bordas", async ({ page }) => {
       .poll(() => regiao.locator(".carrossel-trilho").getAttribute("data-fase"))
       .toBe("assentado");
   }
-  await expect.poll(() => primeiroTituloEstante(page)).toBe("Dom Casmurro");
+  await expect.poll(() => primeiroTituloEstante(page)).toBe("Quixote");
 
   const dados = await page.evaluate(async () => {
     await document.fonts.ready;
@@ -950,7 +950,7 @@ async function assertEstanteUmInteiro(
 test("estante com oito livros mostra três inteiros em 1024 e 1440", async ({
   page,
 }) => {
-  const sqlInsert = `INSERT INTO livros (id, codigo, numero, titulo, autor, genero, titulo_norm, autor_norm, genero_norm, conservacao, preco_centavos, status, publicado, capa_chave, criado_em, atualizado_em) VALUES ('e2e-l6', 'CQ-0006', 6, 'O Mulato (exemplo)', 'Aluísio Azevedo (exemplo)', 'Romance', 'o mulato (exemplo)', 'aluisio azevedo (exemplo)', 'romance', 'bom', 2200, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'), ('e2e-l7', 'CQ-0007', 7, 'Memórias Póstumas (exemplo)', 'Machado (exemplo)', 'Romance', 'memorias postumas (exemplo)', 'machado (exemplo)', 'romance', 'bom', 1800, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'), ('e2e-l8', 'CQ-0008', 8, 'Cinco Minutos (exemplo)', 'Alencar (exemplo)', 'Conto', 'cinco minutos (exemplo)', 'alencar (exemplo)', 'conto', 'bom', 900, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'), ('e2e-l9', 'CQ-0009', 9, 'Dom Quixote extra (exemplo)', 'Cervantes (exemplo)', 'Aventura', 'dom quixote extra (exemplo)', 'cervantes (exemplo)', 'aventura', 'bom', 3000, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z');`;
+  const sqlInsert = `INSERT INTO livros (id, codigo, numero, titulo, autor, genero, titulo_norm, autor_norm, genero_norm, conservacao, preco_centavos, status, publicado, capa_chave, criado_em, atualizado_em) VALUES ('e2e-l6', 'CQ-0006', 6, 'O Mulato (exemplo)', 'Aluísio Azevedo (exemplo)', 'Infantil', 'o mulato (exemplo)', 'aluisio azevedo (exemplo)', 'infantil', 'bom', 2200, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'), ('e2e-l7', 'CQ-0007', 7, 'Memórias Póstumas (exemplo)', 'Machado (exemplo)', 'Biografia', 'memorias postumas (exemplo)', 'machado (exemplo)', 'biografia', 'bom', 1800, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'), ('e2e-l8', 'CQ-0008', 8, 'Cinco Minutos (exemplo)', 'Alencar (exemplo)', 'Autoajuda', 'cinco minutos (exemplo)', 'alencar (exemplo)', 'autoajuda', 'bom', 900, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'), ('e2e-l9', 'CQ-0009', 9, 'Dom Quixote extra (exemplo)', 'Cervantes (exemplo)', 'Drama', 'dom quixote extra (exemplo)', 'cervantes (exemplo)', 'drama', 'bom', 3000, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z');`;
   try {
     execSync(
       `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "${sqlInsert}"`,
@@ -1030,14 +1030,14 @@ test("estante com oito livros mostra três inteiros em 1024 e 1440", async ({
     }
   } finally {
     execSync(
-      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "DELETE FROM livros WHERE id IN ('e2e-l6','e2e-l7','e2e-l8','e2e-l9'); UPDATE sequencias SET valor = 5 WHERE nome = 'livro';"`,
+      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "DELETE FROM livros WHERE id IN ('e2e-l6','e2e-l7','e2e-l8','e2e-l9'); UPDATE sequencias SET valor = 15 WHERE nome = 'livro';"`,
       { cwd: root, stdio: "pipe" },
     );
   }
 });
 
 test("estante com oito livros mostra um inteiro em 390", async ({ page }) => {
-  const sqlInsert = `INSERT INTO livros (id, codigo, numero, titulo, autor, genero, titulo_norm, autor_norm, genero_norm, conservacao, preco_centavos, status, publicado, capa_chave, criado_em, atualizado_em) VALUES ('e2e-l6', 'CQ-0006', 6, 'O Mulato (exemplo)', 'Aluísio Azevedo (exemplo)', 'Romance', 'o mulato (exemplo)', 'aluisio azevedo (exemplo)', 'romance', 'bom', 2200, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'), ('e2e-l7', 'CQ-0007', 7, 'Memórias Póstumas (exemplo)', 'Machado (exemplo)', 'Romance', 'memorias postumas (exemplo)', 'machado (exemplo)', 'romance', 'bom', 1800, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'), ('e2e-l8', 'CQ-0008', 8, 'Cinco Minutos (exemplo)', 'Alencar (exemplo)', 'Conto', 'cinco minutos (exemplo)', 'alencar (exemplo)', 'conto', 'bom', 900, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'), ('e2e-l9', 'CQ-0009', 9, 'Dom Quixote extra (exemplo)', 'Cervantes (exemplo)', 'Aventura', 'dom quixote extra (exemplo)', 'cervantes (exemplo)', 'aventura', 'bom', 3000, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z');`;
+  const sqlInsert = `INSERT INTO livros (id, codigo, numero, titulo, autor, genero, titulo_norm, autor_norm, genero_norm, conservacao, preco_centavos, status, publicado, capa_chave, criado_em, atualizado_em) VALUES ('e2e-l6', 'CQ-0006', 6, 'O Mulato (exemplo)', 'Aluísio Azevedo (exemplo)', 'Infantil', 'o mulato (exemplo)', 'aluisio azevedo (exemplo)', 'infantil', 'bom', 2200, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'), ('e2e-l7', 'CQ-0007', 7, 'Memórias Póstumas (exemplo)', 'Machado (exemplo)', 'Biografia', 'memorias postumas (exemplo)', 'machado (exemplo)', 'biografia', 'bom', 1800, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'), ('e2e-l8', 'CQ-0008', 8, 'Cinco Minutos (exemplo)', 'Alencar (exemplo)', 'Autoajuda', 'cinco minutos (exemplo)', 'alencar (exemplo)', 'autoajuda', 'bom', 900, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z'), ('e2e-l9', 'CQ-0009', 9, 'Dom Quixote extra (exemplo)', 'Cervantes (exemplo)', 'Drama', 'dom quixote extra (exemplo)', 'cervantes (exemplo)', 'drama', 'bom', 3000, 'disponivel', 1, NULL, '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z');`;
   try {
     execSync(
       `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "${sqlInsert}"`,
@@ -1111,7 +1111,7 @@ test("estante com oito livros mostra um inteiro em 390", async ({ page }) => {
       .toBe(true);
   } finally {
     execSync(
-      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "DELETE FROM livros WHERE id IN ('e2e-l6','e2e-l7','e2e-l8','e2e-l9'); UPDATE sequencias SET valor = 5 WHERE nome = 'livro';"`,
+      `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command "DELETE FROM livros WHERE id IN ('e2e-l6','e2e-l7','e2e-l8','e2e-l9'); UPDATE sequencias SET valor = 15 WHERE nome = 'livro';"`,
       { cwd: root, stdio: "pipe" },
     );
   }
