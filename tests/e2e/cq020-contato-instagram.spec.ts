@@ -40,10 +40,10 @@ test.describe("CQ-020 Instagram e contato", () => {
     ).toBeVisible();
   });
 
-  test("livro reservado continua sem botao de reserva", async ({ page }) => {
+  test("livro reservado nao aparece no publico", async ({ page }) => {
     sqlSettings("@caoquixote.exemplo");
-    await page.goto("/catalogo/CQ-0002");
-    await expect(page.getByRole("link", { name: /Reservar/ })).toHaveCount(0);
+    const r = await page.goto("/catalogo/CQ-0002");
+    expect(r?.status()).toBe(404);
   });
 
   test("cartao da estante cita Instagram no nome acessivel", async ({

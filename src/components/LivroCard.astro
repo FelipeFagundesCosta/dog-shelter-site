@@ -1,5 +1,5 @@
 ---
-import { centavosParaReais, CONSERVACAO_LABEL } from "../lib/text";
+import { centavosParaReais } from "../lib/text";
 import { classeCapa } from "../lib/capa";
 import Icone from "./Icone.astro";
 
@@ -7,7 +7,6 @@ interface Props {
   codigo: string;
   titulo: string;
   autor: string;
-  conservacao: string;
   preco_centavos: number;
   status: string;
   capaUrl: string | null;
@@ -19,19 +18,12 @@ const {
   codigo,
   titulo,
   autor,
-  conservacao,
   preco_centavos,
   capaUrl,
   reservaHref,
   variante = "card",
 } = Astro.props;
 
-const tagClass =
-  conservacao === "otimo"
-    ? "tag tag-otimo"
-    : conservacao === "bom"
-      ? "tag tag-bom"
-      : "tag tag-marcas";
 const classePoster = classeCapa(codigo);
 const linha = variante === "linha";
 ---
@@ -57,9 +49,6 @@ const linha = variante === "linha";
     }
   </a>
   <div class:list={[{ "corpo-linha": linha }]}>
-    <div class="meta-linha">
-      <span class={tagClass}>{CONSERVACAO_LABEL[conservacao] ?? conservacao}</span>
-    </div>
     <h2 class="titulo-livro">
       <a href={`/catalogo/${codigo}`}>{titulo}</a>
     </h2>

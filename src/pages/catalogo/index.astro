@@ -14,7 +14,6 @@ import {
 import { urlPublica } from "../../lib/media";
 import { lerSettings } from "../../lib/settings";
 import { urlInstagram } from "../../lib/instagram";
-import { CONSERVACAO_LABEL } from "../../lib/text";
 
 const db = Astro.locals.runtime.env.DB;
 const baseR2 = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
@@ -44,8 +43,6 @@ const temClassicos = generos.some((g) => g.genero_norm === "classicos");
 const todosAtivo =
   !filtros.q &&
   filtros.genero === "todos" &&
-  filtros.conservacao === "todas" &&
-  filtros.disponibilidade === "disponivel" &&
   filtros.precoMin == null &&
   filtros.precoMax == null &&
   filtros.ordem === "recentes" &&
@@ -109,45 +106,12 @@ const todosAtivo =
         </div>
 
         <div class="grupo-filtro">
-          <p class="rotulo-filtro">Estado</p>
-          {(["todas", "otimo", "bom", "regular", "gasto"] as const).map((v) => (
-            <label class="opcao">
-              <input class="escolha" type="radio" name="conservacao" value={v} checked={filtros.conservacao === v} />
-              {v === "todas" ? "Qualquer" : (CONSERVACAO_LABEL[v] ?? v)}
-            </label>
-          ))}
-        </div>
-
-        <div class="grupo-filtro">
           <p class="rotulo-filtro">Preço</p>
           <div class="faixas-preco">
             <a class:list={{ ativo: faixa15 }} href={linkComPreco(null, 15)}>Até R$ 15</a>
             <a class:list={{ ativo: faixa1530 }} href={linkComPreco(15, 30)}>R$ 15–30</a>
             <a class:list={{ ativo: faixa30 }} href={linkComPreco(30, null)}>Acima de R$ 30</a>
           </div>
-        </div>
-
-        <div class="grupo-filtro">
-          <p class="rotulo-filtro">Disponibilidade</p>
-          {(
-            [
-              ["disponivel", "Disponíveis"],
-              ["reservado", "Reservados"],
-              ["vendido", "Vendidos"],
-              ["todos", "Todos"],
-            ] as const
-          ).map(([v, label]) => (
-            <label class="opcao">
-              <input
-                class="escolha"
-                type="radio"
-                name="disponibilidade"
-                value={v}
-                checked={filtros.disponibilidade === v}
-              />
-              {label}
-            </label>
-          ))}
         </div>
 
         <p><button type="submit" class="btn btn-marinho">Aplicar</button></p>
@@ -184,7 +148,6 @@ const todosAtivo =
                 codigo={l.codigo}
                 titulo={l.titulo}
                 autor={l.autor}
-                conservacao={l.conservacao}
                 preco_centavos={l.preco_centavos}
                 status={l.status}
                 capaUrl={l.capa_chave ? urlPublica(baseR2, l.capa_chave) : null}

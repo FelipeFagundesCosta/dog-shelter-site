@@ -17,7 +17,9 @@ export const GET: APIRoute = async ({ locals, site }) => {
   const origin = (site?.href ?? "http://127.0.0.1:4321").replace(/\/$/, "");
 
   const livros = await db
-    .prepare("SELECT codigo FROM livros WHERE publicado = 1")
+    .prepare(
+      "SELECT codigo FROM livros WHERE publicado = 1 AND status = 'disponivel'",
+    )
     .all<{ codigo: string }>();
   const animais = await db
     .prepare("SELECT slug FROM animais WHERE publicado = 1")

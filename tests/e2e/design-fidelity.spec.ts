@@ -1,3 +1,4 @@
+import { execSync } from "node:child_process";
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -302,7 +303,7 @@ test("catalogo como comprar e grade 1440", async ({ page }) => {
     expect(right).toBeLessThanOrEqual(vw + 1);
   }
 
-  for (const rotulo of ["Gênero", "Estado", "Preço", "Disponibilidade"]) {
+  for (const rotulo of ["Gênero", "Preço"]) {
     await expect(page.getByText(rotulo, { exact: true })).toBeVisible();
   }
 
@@ -425,14 +426,28 @@ test("detalhe cão sem foto 1440", async ({ page }) => {
   await expect(page.locator(".detalhe-cao h1")).toHaveCSS("font-size", "52px");
 });
 
+function statusLivro(codigo: string, status: string) {
+  execSync(
+    `npx wrangler d1 execute DB --local --persist-to .wrangler/e2e-state --command \"UPDATE livros SET status = '${status}' WHERE codigo = '${codigo}'\"`,
+    { stdio: "pipe" },
+  );
+}
+
 test("ficha autor laranja CQ-0002 1440", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/catalogo/CQ-0002");
-  const autor = page.locator(".ficha-capa .capa-autor");
-  await expect(autor).toBeVisible();
-  await expect(autor).toHaveCSS("font-size", "19px");
-  await expect(autor).toHaveCSS("font-weight", "700");
-  await expect(autor).toHaveCSS("color", "rgb(249, 233, 200)");
+  // CQ-0002 é o exemplar com capa laranja (capa-idx-1); reservado não abre no público,
+  // então fica disponível só durante este teste.
+  statusLivro("CQ-0002", "disponivel");
+  try {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/catalogo/CQ-0002");
+    const autor = page.locator(".ficha-capa .capa-autor");
+    await expect(autor).toBeVisible();
+    await expect(autor).toHaveCSS("font-size", "19px");
+    await expect(autor).toHaveCSS("font-weight", "700");
+    await expect(autor).toHaveCSS("color", "rgb(249, 233, 200)");
+  } finally {
+    statusLivro("CQ-0002", "reservado");
+  }
 });
 
 test("ficha capa título Lilita CQ-0001 1440", async ({ page }) => {

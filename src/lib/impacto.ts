@@ -12,7 +12,7 @@ export const SQL_ANIMAIS = `SELECT COUNT(*) as n FROM animais WHERE publicado = 
 export const SQL_ANIMAIS_ADOCAO = `SELECT COUNT(*) as n FROM animais
 WHERE publicado = 1 AND disponivel_para_adocao = 1`;
 
-export const SQL_ESTANTE_HOME = `SELECT id, codigo, titulo, autor, genero, conservacao, preco_centavos, status, capa_chave
+export const SQL_ESTANTE_HOME = `SELECT id, codigo, titulo, autor, genero, preco_centavos, status, capa_chave
 FROM livros
 WHERE publicado = 1 AND status = 'disponivel'
 ORDER BY numero DESC

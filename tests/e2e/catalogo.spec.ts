@@ -12,7 +12,8 @@ test("filtro preço", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Dom Casmurro" }),
   ).toBeVisible();
-  await expect(page.getByRole("heading", { name: "O Cortiço" })).toBeVisible();
+  // O Cortiço está reservado: não aparece no catálogo público.
+  await expect(page.getByRole("heading", { name: "O Cortiço" })).toHaveCount(0);
 });
 
 test("reservar Instagram", async ({ page }) => {
@@ -27,9 +28,21 @@ test("reservar Instagram", async ({ page }) => {
   await expect(link).toContainText("sai do site");
 });
 
-test("reservado sem botão", async ({ page }) => {
-  await page.goto("/catalogo/CQ-0002");
-  await expect(page.getByRole("link", { name: /Reservar/ })).toHaveCount(0);
+test("reservado não aparece no público", async ({ page }) => {
+  const r = await page.goto("/catalogo/CQ-0002");
+  expect(r?.status()).toBe(404);
+});
+
+test("catálogo sem filtro de status nem conservação", async ({ page }) => {
+  await page.goto("/catalogo?disponibilidade=vendido&conservacao=bom");
+  await expect(page.locator('input[name="disponibilidade"]')).toHaveCount(0);
+  await expect(page.locator('input[name="conservacao"]')).toHaveCount(0);
+  await expect(page.locator("#conservacao")).toHaveCount(0);
+  await expect(page.locator(".livro-card .meta-linha")).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Dom Casmurro" }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "O Cortiço" })).toHaveCount(0);
 });
 
 test("gêneros publicados", async ({ page }) => {

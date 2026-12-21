@@ -3,7 +3,7 @@ import Publico from "../../layouts/Publico.astro";
 import { buscarPorCodigo } from "../../lib/catalogo";
 import { lerSettings } from "../../lib/settings";
 import { urlInstagram } from "../../lib/instagram";
-import { centavosParaReais, CONSERVACAO_LABEL } from "../../lib/text";
+import { centavosParaReais } from "../../lib/text";
 import { urlPublica } from "../../lib/media";
 import { classeCapa } from "../../lib/capa";
 import Icone from "../../components/Icone.astro";
@@ -13,7 +13,7 @@ const codigo = Astro.params.codigo ?? "";
 const db = Astro.locals.runtime.env.DB;
 const livro = await buscarPorCodigo(db, codigo);
 
-if (!livro || livro.publicado !== 1) {
+if (!livro || livro.publicado !== 1 || livro.status !== "disponivel") {
   return Astro.rewrite(new URL("/404", Astro.url));
 }
 
@@ -23,12 +23,6 @@ const capaUrl = livro.capa_chave ? urlPublica(baseR2, livro.capa_chave) : null;
 const instaUrl = urlInstagram(settings.instagram_url);
 const podeReservar = livro.status === "disponivel" && instaUrl != null;
 const classePoster = classeCapa(livro.codigo);
-const tagClass =
-  livro.conservacao === "otimo"
-    ? "tag tag-otimo"
-    : livro.conservacao === "bom"
-      ? "tag tag-bom"
-      : "tag tag-marcas";
 ---
 
 <Publico
@@ -61,7 +55,6 @@ const tagClass =
       <div>
         <h1>{livro.titulo}</h1>
         <p class="autor-ficha">{livro.autor}</p>
-        <p><span class={tagClass}>{CONSERVACAO_LABEL[livro.conservacao] ?? livro.conservacao}</span></p>
         <p class="preco-ficha">{centavosParaReais(livro.preco_centavos)}</p>
         {
           podeReservar && instaUrl ? (

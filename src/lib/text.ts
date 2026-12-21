@@ -48,13 +48,6 @@ export const CATEGORIA_LABEL: Record<string, string> = {
   outros: "Outros",
 };
 
-export const CONSERVACAO_LABEL: Record<string, string> = {
-  otimo: "Ótimo",
-  bom: "Bom",
-  regular: "Regular",
-  gasto: "Gasto",
-};
-
 export const STATUS_LABEL: Record<string, string> = {
   disponivel: "Disponível",
   reservado: "Reservado",

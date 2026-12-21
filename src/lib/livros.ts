@@ -24,7 +24,6 @@ export type DadosLivro = {
   titulo: string;
   autor: string;
   genero: string;
-  conservacao: string;
   preco_centavos: number;
   status: string;
   publicado: number;
@@ -37,6 +36,8 @@ export async function criarLivro(
   adminId: string,
   adminEmail: string,
 ): Promise<string> {
+  // A coluna conservacao continua no banco (NOT NULL), mas não é mais usada:
+  // livros novos recebem o valor padrão 'bom'.
   const id = crypto.randomUUID();
   const { numero, codigo } = await proximoCodigo(db);
   const agora = agoraIso();
@@ -57,7 +58,7 @@ export async function criarLivro(
         norm(dados.titulo),
         norm(dados.autor),
         norm(dados.genero),
-        dados.conservacao,
+        "bom",
         dados.preco_centavos,
         dados.status,
         dados.publicado,
@@ -91,7 +92,7 @@ export async function atualizarLivro(
     db
       .prepare(
         `UPDATE livros SET titulo=?2, autor=?3, genero=?4, titulo_norm=?5, autor_norm=?6, genero_norm=?7,
-         conservacao=?8, preco_centavos=?9, status=?10, publicado=?11, capa_chave=?12, atualizado_em=?13
+         preco_centavos=?8, status=?9, publicado=?10, capa_chave=?11, atualizado_em=?12
          WHERE id=?1`,
       )
       .bind(
@@ -102,7 +103,6 @@ export async function atualizarLivro(
         norm(dados.titulo),
         norm(dados.autor),
         norm(dados.genero),
-        dados.conservacao,
         dados.preco_centavos,
         dados.status,
         dados.publicado,

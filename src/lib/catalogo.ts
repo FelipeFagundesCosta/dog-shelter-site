@@ -6,10 +6,8 @@ export type OrdemCatalogo = "recentes" | "preco_asc" | "preco_desc" | "titulo";
 export type FiltrosCatalogo = {
   q: string;
   genero: string;
-  conservacao: string;
   precoMin: number | null;
   precoMax: number | null;
-  disponibilidade: string;
   pagina: number;
   ordem: OrdemCatalogo;
 };
@@ -22,7 +20,6 @@ export type LivroLista = {
   titulo: string;
   autor: string;
   genero: string;
-  conservacao: string;
   preco_centavos: number;
   status: string;
   capa_chave: string | null;
@@ -36,8 +33,6 @@ export function parseFiltros(params: URLSearchParams): FiltrosCatalogo {
   const q = qRaw.trim();
 
   const genero = params.get("genero")?.trim() || "todos";
-  const conservacao = params.get("conservacao")?.trim() || "todas";
-  const disponibilidade = params.get("disponibilidade")?.trim() || "disponivel";
 
   const precoMin = reaisParaCentavos(params.get("preco_min") ?? "");
   const precoMax = reaisParaCentavos(params.get("preco_max") ?? "");
@@ -56,10 +51,8 @@ export function parseFiltros(params: URLSearchParams): FiltrosCatalogo {
   return {
     q,
     genero,
-    conservacao,
     precoMin,
     precoMax,
-    disponibilidade,
     pagina,
     ordem,
   };
@@ -84,7 +77,8 @@ export function montarQuery(f: FiltrosCatalogo): {
   countSql: string;
   countBinds: (string | number)[];
 } {
-  const where: string[] = ["publicado = 1"];
+  // O catálogo público mostra apenas livros disponíveis.
+  const where: string[] = ["publicado = 1", "status = 'disponivel'"];
   const binds: (string | number)[] = [];
 
   if (f.q) {
@@ -99,10 +93,6 @@ export function montarQuery(f: FiltrosCatalogo): {
     where.push("genero_norm = ?");
     binds.push(norm(f.genero));
   }
-  if (f.conservacao !== "todas") {
-    where.push("conservacao = ?");
-    binds.push(f.conservacao);
-  }
   if (f.precoMin != null) {
     where.push("preco_centavos >= ?");
     binds.push(f.precoMin);
@@ -111,15 +101,11 @@ export function montarQuery(f: FiltrosCatalogo): {
     where.push("preco_centavos <= ?");
     binds.push(f.precoMax);
   }
-  if (f.disponibilidade !== "todos") {
-    where.push("status = ?");
-    binds.push(f.disponibilidade);
-  }
 
   const whereSql = where.join(" AND ");
   const offset = (f.pagina - 1) * ITENS_POR_PAGINA;
   const orderBy = clausulaOrdem(f.ordem);
-  const sql = `SELECT id, codigo, titulo, autor, genero, conservacao, preco_centavos, status, capa_chave
+  const sql = `SELECT id, codigo, titulo, autor, genero, preco_centavos, status, capa_chave
     FROM livros WHERE ${whereSql}
     ORDER BY ${orderBy} LIMIT ${ITENS_POR_PAGINA} OFFSET ${offset}`;
   const countSql = `SELECT COUNT(*) as total FROM livros WHERE ${whereSql}`;
@@ -149,7 +135,7 @@ export async function listarGeneros(
     .prepare(
       `SELECT MIN(genero) AS genero, genero_norm
        FROM livros
-       WHERE publicado = 1
+       WHERE publicado = 1 AND status = 'disponivel'
        GROUP BY genero_norm
        ORDER BY genero`,
     )
@@ -169,7 +155,7 @@ export async function buscarPorCodigo(
 ): Promise<(LivroLista & { publicado: number }) | null> {
   return db
     .prepare(
-      `SELECT id, codigo, titulo, autor, genero, conservacao, preco_centavos, status, capa_chave, publicado
+      `SELECT id, codigo, titulo, autor, genero, preco_centavos, status, capa_chave, publicado
        FROM livros WHERE codigo = ?1`,
     )
     .bind(codigo)

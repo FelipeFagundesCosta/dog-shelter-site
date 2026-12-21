@@ -9,7 +9,8 @@ import { norm } from "../../src/lib/text";
 describe("catalogo", () => {
   it("padrão disponivel", () => {
     const f = parseFiltros(new URLSearchParams());
-    expect(f.disponibilidade).toBe("disponivel");
+    const { sql } = montarQuery(f);
+    expect(sql).toContain("status = 'disponivel'");
     expect(f.pagina).toBe(1);
   });
 
@@ -20,7 +21,6 @@ describe("catalogo", () => {
     const { sql, binds } = montarQuery({
       ...q,
       genero: "todos",
-      conservacao: "todas",
       precoMin: null,
       precoMax: null,
     });
@@ -28,16 +28,19 @@ describe("catalogo", () => {
     expect(binds[0]).toContain(norm("Quíxote"));
   });
 
-  it("preço e conservação combinam", () => {
+  it("preço combina e ignora filtros antigos de conservação e status", () => {
     const f = parseFiltros(
       new URLSearchParams({
         conservacao: "bom",
+        disponibilidade: "vendido",
         preco_min: "5",
         preco_max: "80",
       }),
     );
     const { sql } = montarQuery(f);
-    expect(sql).toContain("conservacao = ?");
+    expect(sql).not.toContain("conservacao");
+    expect(sql).toContain("status = 'disponivel'");
+    expect(sql).not.toContain("status = ?");
     expect(sql).toContain("preco_centavos >=");
     expect(sql).toContain("preco_centavos <=");
   });
