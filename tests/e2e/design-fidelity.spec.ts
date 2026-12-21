@@ -226,6 +226,35 @@ test("home 1440 hero e PIX", async ({ page }) => {
   expect(box!.width).toBeGreaterThan(200);
 });
 
+for (const largura of [390, 768, 1024, 1440]) {
+  test(`home ${largura} mantém "animal de rua" junto no título`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: largura, height: 900 });
+    await page.goto("/");
+    const h1 = page.locator(".hero-home h1");
+    await expect(h1).toHaveText(
+      "Sua próxima leitura pode ajudar um animal de rua",
+    );
+    await page.evaluate(() => document.fonts.ready);
+    const grupo = h1.locator(".sem-quebra");
+    await expect(grupo).toHaveText("animal de rua");
+    const linhas = await grupo.evaluate((el) => {
+      const r = document.createRange();
+      r.selectNodeContents(el);
+      return new Set([...r.getClientRects()].map((b) => Math.round(b.top)))
+        .size;
+    });
+    expect(linhas).toBe(1);
+    const estouro = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    );
+    expect(estouro).toBeLessThanOrEqual(0);
+  });
+}
+
 test("livro em linha 390 catalogo e home", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const rota of ["/catalogo", "/"]) {

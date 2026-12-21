@@ -2076,6 +2076,11 @@ a.capa-wrap:any-link:visited {
   margin-inline: auto;
 }
 
+/* Mantém "animal de rua" junto na mesma linha do título. */
+.sem-quebra {
+  white-space: nowrap;
+}
+
 .hero-titulo-linha {
   text-align: center;
 }
