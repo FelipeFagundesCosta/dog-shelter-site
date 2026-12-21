@@ -175,11 +175,11 @@ test("home 1440 hero e PIX", async ({ page }) => {
     await expect(pix.nth(i)).toHaveAttribute("href", "/doar");
   }
   await expect(page.locator(".hero-home h1")).toHaveText(
-    "Aqui você doa, nós vendemos e os animais comunitários se beneficiam!",
+    "Sua próxima leitura pode ajudar um animal de rua",
   );
   await expect(
     page.getByText(
-      "Aqui você doa, a gente vende e algum animal comunitário se beneficia!",
+      "Aqui você doa, nós vendemos e os animais comunitários se beneficiam!",
     ),
   ).toBeVisible();
   await expect(page.locator(".hero-destinos li")).toHaveText([
