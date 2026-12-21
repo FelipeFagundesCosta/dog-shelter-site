@@ -188,6 +188,38 @@ test("home 1440 hero e PIX", async ({ page }) => {
     "Medicação",
     "Cuidados básicos",
   ]);
+  // Textos do hero na mesma fonte do menu (Nunito).
+  for (const sel of [
+    ".hero-lead",
+    ".hero-vira",
+    ".hero-destinos .marca-texto",
+  ]) {
+    await expect(page.locator(sel).first()).toHaveCSS("font-family", /Nunito/);
+  }
+  await expect(page.locator(".nav-links a").first()).toHaveCSS(
+    "font-family",
+    /Nunito/,
+  );
+  // Espaçamento vertical entre os elementos do hero.
+  const espacos = await page.evaluate(() => {
+    const r = (sel: string) =>
+      document.querySelector(sel)!.getBoundingClientRect();
+    const lis = [...document.querySelectorAll(".hero-destinos li")].map((e) =>
+      e.getBoundingClientRect(),
+    );
+    return {
+      fraseFio: r(".hero-chamada > .fio").top - r(".hero-lead").bottom,
+      fioVira: r(".hero-vira").top - r(".hero-chamada > .fio").bottom,
+      viraTopicos: r(".hero-destinos").top - r(".hero-vira").bottom,
+      entreTopicos: lis[1].top - lis[0].bottom,
+      topicosBotoes: r(".hero-botoes").top - r(".hero-destinos").bottom,
+    };
+  });
+  expect(espacos.fraseFio).toBeGreaterThanOrEqual(16);
+  expect(espacos.fioVira).toBeGreaterThanOrEqual(16);
+  expect(espacos.viraTopicos).toBeGreaterThanOrEqual(16);
+  expect(espacos.entreTopicos).toBeGreaterThanOrEqual(10);
+  expect(espacos.topicosBotoes).toBeGreaterThanOrEqual(28);
   const painel = page.locator(".hero-painel");
   const box = await painel.boundingBox();
   expect(box).not.toBeNull();
