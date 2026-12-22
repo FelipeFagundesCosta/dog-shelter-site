@@ -1922,6 +1922,14 @@ a.capa-wrap:any-link:visited {
   height: 100%;
 }
 
+.cao-card .foto-link {
+  display: block;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 12px;
+}
+
 .cao-card .foto {
   width: 100%;
   height: 250px;

@@ -22,21 +22,29 @@ const selos = selosAdocao({ ...(adocao ?? {}), disponivel_para_adocao });
 
 <article class="cao-card" id={id}>
   {
-    fotoUrl ? (
-      <img
-        class="foto"
-        src={fotoUrl}
-        alt={`Foto de ${nome}`}
-        width="396"
-        height="250"
-        loading="lazy"
-      />
-    ) : (
-      <div class="foto-placeholder">
-        <Icone nome="paw" tamanho={44} cor="var(--boina)" />
-        foto do animal
-      </div>
-    )
+    <a
+      class="foto-link"
+      href={`/animais/${slug}`}
+      tabindex="-1"
+      aria-hidden="true"
+    >
+      {fotoUrl ? (
+        <img
+          class="foto"
+          src={fotoUrl}
+          alt={`Foto de ${nome}`}
+          width="396"
+          height="250"
+          loading="lazy"
+          draggable="false"
+        />
+      ) : (
+        <div class="foto-placeholder">
+          <Icone nome="paw" tamanho={44} cor="var(--boina)" />
+          foto do animal
+        </div>
+      )}
+    </a>
   }
   {
     disponivel_para_adocao === 1 && (
