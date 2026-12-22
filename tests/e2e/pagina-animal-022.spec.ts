@@ -27,7 +27,7 @@ test("animal disponível: opção B com cartão e linha do tempo de adoção", a
   const secao = page.locator(".linha-tempo");
   await expect(secao).toBeVisible();
   await expect(secao.locator(".lt-titulo")).toHaveText(
-    "Como adotar o Rex (exemplo)?",
+    "Como adotar Rex (exemplo)?",
   );
   await expect(secao.locator("li")).toHaveCount(3);
   await expect(secao.locator("li h3")).toHaveText([
@@ -36,12 +36,12 @@ test("animal disponível: opção B com cartão e linha do tempo de adoção", a
     "Se estiver tudo certo, levamos seu novo amiguinho até você",
   ]);
   const botao = secao.getByRole("link", {
-    name: "Quero adotar o Rex (exemplo)",
+    name: "Quero adotar Rex (exemplo)",
   });
   const href = await botao.getAttribute("href");
   expect(href).toContain("https://wa.me/5511999887766?text=");
   expect(decodeURIComponent(href!.split("text=")[1])).toBe(
-    "Olá! Quero adotar o Rex (exemplo) e gostaria de saber mais sobre o processo de adoção.",
+    "Olá! Quero adotar Rex (exemplo) e gostaria de saber mais sobre o processo de adoção.",
   );
   const card = await page.locator(".cartao-info").boundingBox();
   const linha = await secao.boundingBox();
@@ -174,28 +174,28 @@ test.describe.serial("configuração da seção de adoção", () => {
     ).toBeVisible();
     await expect(page.locator("#adocao_ativo")).toBeChecked();
     await expect(page.locator("#adocao_titulo")).toHaveValue(
-      "Como adotar o {nome}?",
+      "Como adotar {nome}?",
     );
-    await page.locator("#adocao_titulo").fill("Quer adotar o {nome}?");
+    await page.locator("#adocao_titulo").fill("Quer adotar {nome}?");
     await page
       .locator("#adocao_passo4_titulo")
       .fill("Leve seu novo amigo <b>para casa</b>");
     await page
       .locator("#adocao_passo4_descricao")
       .fill("Combinamos o dia da entrega.");
-    await page.locator("#adocao_botao").fill("Adotar o {nome}");
+    await page.locator("#adocao_botao").fill("Adotar {nome}");
     await page
       .locator("#adocao_mensagem")
       .fill("Oi! Tenho interesse no {nome} & cia");
     await page.getByRole("button", { name: "Salvar" }).click();
     await page.waitForURL(/configuracoes$/);
     await expect(page.locator("#adocao_titulo")).toHaveValue(
-      "Quer adotar o {nome}?",
+      "Quer adotar {nome}?",
     );
 
     await page.goto("/animais/nina-e2e00003");
     await expect(page.locator(".lt-titulo")).toHaveText(
-      "Quer adotar o Nina (exemplo)?",
+      "Quer adotar Nina (exemplo)?",
     );
     await expect(page.locator(".linha-tempo li")).toHaveCount(4);
     await expect(
@@ -207,7 +207,7 @@ test.describe.serial("configuração da seção de adoção", () => {
     );
     const href = await page.locator(".btn-contato").getAttribute("href");
     expect(await page.locator(".btn-contato").innerText()).toContain(
-      "Adotar o Nina (exemplo)",
+      "Adotar Nina (exemplo)",
     );
     expect(decodeURIComponent(href!.split("text=")[1])).toBe(
       "Oi! Tenho interesse no Nina (exemplo) & cia",
@@ -228,7 +228,7 @@ test.describe.serial("configuração da seção de adoção", () => {
     expect(resp.status()).toBe(400);
     await page.goto("/animais/nina-e2e00003");
     await expect(page.locator(".lt-titulo")).toHaveText(
-      "Quer adotar o Nina (exemplo)?",
+      "Quer adotar Nina (exemplo)?",
     );
   });
 

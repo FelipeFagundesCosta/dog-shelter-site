@@ -14,10 +14,10 @@
 - **Quem vê a seção de adoção**: só animais com `disponivel_para_adocao = 1` (campo já existente, 0/1) e com a seção ligada nas configurações. Animais só "ajudados" continuam com o layout em duas colunas, sem a seção.
 - **Armazenamento**: reaproveita `site_settings` (linha única id=1). Não existe tabela chave-valor. É preciso a migration **0009**, só schema: uma coluna `adocao_config TEXT` (JSON) anulável. Nenhum dado/conteúdo na migration; os padrões ficam no código.
 - **Padrões (no código, quando nada foi salvo)**:
-  - título: `Como adotar o {nome}?`
+  - título: `Como adotar {nome}?`
   - passos: `Chame a gente no WhatsApp ou no Instagram` / `Responda algumas perguntas rápidas para sabermos se você está apto` / `Se estiver tudo certo, levamos seu novo amiguinho até você`
-  - botão: `Quero adotar o {nome}`
-  - mensagem: `Olá! Quero adotar o {nome} e gostaria de saber mais sobre o processo de adoção.`
+  - botão: `Quero adotar {nome}`
+  - mensagem: `Olá! Quero adotar {nome} e gostaria de saber mais sobre o processo de adoção.`
 - **WhatsApp**: usa `site_settings.whatsapp_e164` (só dígitos). Sem número configurado, o botão leva a `/contato`.
 - **Salvar**: o formulário de Configurações continua sendo um só; os campos novos são gravados junto, com o mesmo CSRF, autenticação (middleware do admin) e auditoria.
 

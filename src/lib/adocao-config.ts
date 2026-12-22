@@ -22,7 +22,7 @@ export const LIMITES = {
 
 export const PADRAO_ADOCAO: AdocaoConfig = {
   ativo: true,
-  titulo: "Como adotar o {nome}?",
+  titulo: "Como adotar {nome}?",
   passos: [
     { titulo: "Chame a gente no WhatsApp ou no Instagram", descricao: "" },
     {
@@ -35,9 +35,9 @@ export const PADRAO_ADOCAO: AdocaoConfig = {
       descricao: "",
     },
   ],
-  botao: "Quero adotar o {nome}",
+  botao: "Quero adotar {nome}",
   mensagem:
-    "Olá! Quero adotar o {nome} e gostaria de saber mais sobre o processo de adoção.",
+    "Olá! Quero adotar {nome} e gostaria de saber mais sobre o processo de adoção.",
 };
 
 function texto(v: unknown): string {

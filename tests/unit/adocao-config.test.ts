@@ -34,19 +34,17 @@ describe("lerAdocaoConfig", () => {
 
 describe("comNome", () => {
   it("troca {nome} pelo nome do animal", () => {
-    expect(comNome("Como adotar o {nome}?", "Bilbo")).toBe(
-      "Como adotar o Bilbo?",
-    );
+    expect(comNome("Como adotar {nome}?", "Bilbo")).toBe("Como adotar Bilbo?");
     expect(comNome("{nome} e { nome }", "Rex")).toBe("Rex e Rex");
   });
 });
 
 describe("linkContatoAdocao", () => {
   it("monta o link do WhatsApp com a mensagem codificada", () => {
-    const l = linkContatoAdocao("5511999887766", "Olá! Quero adotar o Bilbo?");
+    const l = linkContatoAdocao("5511999887766", "Olá! Quero adotar Bilbo?");
     expect(l.externo).toBe(true);
     expect(l.href).toBe(
-      "https://wa.me/5511999887766?text=Ol%C3%A1!%20Quero%20adotar%20o%20Bilbo%3F",
+      "https://wa.me/5511999887766?text=Ol%C3%A1!%20Quero%20adotar%20Bilbo%3F",
     );
   });
   it("sem número, leva para /contato", () => {
@@ -68,7 +66,7 @@ describe("adocaoDoForm", () => {
     const r = adocaoDoForm(
       form({
         adocao_ativo: "on",
-        adocao_titulo: "Como adotar o {nome}?",
+        adocao_titulo: "Como adotar {nome}?",
         adocao_passo1_titulo: "Um",
         adocao_passo2_titulo: "",
         adocao_passo3_titulo: "Três",
