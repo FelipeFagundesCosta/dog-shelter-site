@@ -3,6 +3,12 @@ import Publico from "../../layouts/Publico.astro";
 import Icone from "../../components/Icone.astro";
 import { urlPublica } from "../../lib/media";
 import { selosAdocao } from "../../lib/caes";
+import { lerSettings } from "../../lib/settings";
+import {
+  comNome,
+  lerAdocaoConfig,
+  linkContatoAdocao,
+} from "../../lib/adocao-config";
 
 const slug = Astro.params.slug ?? "";
 const db = Astro.locals.runtime.env.DB;
@@ -33,53 +39,122 @@ if (!animal || animal.publicado !== 1) {
 const base = Astro.locals.runtime.env.R2_PUBLIC_BASE_URL;
 const selos = selosAdocao(animal);
 const foto = animal.foto_chave ? urlPublica(base, animal.foto_chave) : null;
+
+const disponivel = animal.disponivel_para_adocao === 1;
+const settings = await lerSettings(db);
+const linha = disponivel
+  ? await db
+      .prepare("SELECT adocao_config FROM site_settings WHERE id = 1")
+      .first<{ adocao_config: string | null }>()
+  : null;
+const cfg = lerAdocaoConfig(linha?.adocao_config);
+const mostrarAdocao = disponivel && cfg.ativo && cfg.passos.length > 0;
+const tituloAdocao = comNome(cfg.titulo, animal.nome);
+const botaoAdocao = comNome(cfg.botao, animal.nome);
+const contato = linkContatoAdocao(
+  settings.whatsapp_e164,
+  comNome(cfg.mensagem, animal.nome),
+);
+const iconesPasso = ["chat", "clipboard", "home", "heart"] as const;
 ---
 
 <Publico cheia title={`${animal.nome} — Cão Quixote`} description={animal.historia.slice(0, 120)}>
-  <div class="miolo detalhe-cao">
+  <div class="miolo detalhe-cao pagina-animal">
     <p class="kicker"><Icone nome="paw" tamanho={18} cor="var(--laranja)" /> Animal ajudado</p>
-    {
-      foto ? (
-        <img
-          src={foto}
-          alt={`Foto de ${animal.nome}`}
-          width="480"
-          height="360"
-          loading="lazy"
-          class="foto-cao"
-        />
-      ) : (
-        <div class="foto-placeholder">
-          <Icone nome="paw" tamanho={44} cor="var(--boina)" />
-          foto do animal
+    <div class="topo-animal">
+      <div class="coluna-foto">
+        {
+          foto ? (
+            <img
+              src={foto}
+              alt={`Foto de ${animal.nome}`}
+              width="480"
+              height="360"
+              loading="lazy"
+              class="foto-cao"
+            />
+          ) : (
+            <div class="foto-placeholder">
+              <Icone nome="paw" tamanho={44} cor="var(--boina)" />
+              foto do animal
+            </div>
+          )
+        }
+      </div>
+      <div class="coluna-info">
+        <div class="cartao-info info-animal">
+          {
+            disponivel && (
+              <span class="tag tag-adocao">Disponível para adoção</span>
+            )
+          }
+          <h1>{animal.nome}</h1>
+          {
+            selos.length > 0 && (
+              <ul class="selos-adocao" aria-label="Informações para adoção">
+                {selos.map((s) => (
+                  <li class="tag tag-cuidado">{s}</li>
+                ))}
+              </ul>
+            )
+          }
+          <p class="texto">{animal.historia}</p>
+          <div class="cartao">
+            <p class="custeio-rotulo">O sebo custeou</p>
+            <p>{animal.custeado}</p>
+          </div>
+          <p class="acoes">
+            <a class="btn btn-prim" href="/doar">Ajude com PIX</a>{" "}
+            <a class="btn btn-fantasma" href="/doar-livros">Doe livros</a>
+          </p>
+          <p class="voltar"><a href="/animais">Voltar à lista</a></p>
         </div>
-      )
-    }
-    {
-      animal.disponivel_para_adocao === 1 && (
-        <span class="tag tag-adocao">Disponível para adoção</span>
-      )
-    }
-    <h1>{animal.nome}</h1>
-    {
-      selos.length > 0 && (
-        <ul class="selos-adocao" aria-label="Informações para adoção">
-          {selos.map((s) => (
-            <li class="tag tag-cuidado">{s}</li>
-          ))}
-        </ul>
-      )
-    }
-    <p class="texto">{animal.historia}</p>
-    <div class="cartao">
-      <p class="custeio-rotulo">O sebo custeou</p>
-      <p>{animal.custeado}</p>
+        {
+          mostrarAdocao && (
+            <section class="como-adotar linha-tempo" aria-labelledby="titulo-adocao">
+              <p class="kicker">
+                <Icone nome="paw" tamanho={18} cor="var(--laranja)" /> Adoção
+              </p>
+              <h2 class="lt-titulo" id="titulo-adocao">
+                {tituloAdocao}
+              </h2>
+              <ol>
+                {cfg.passos.map((passo, i) => (
+                  <li>
+                    <div class="lt-num">
+                      <Icone
+                        nome={iconesPasso[i % iconesPasso.length]}
+                        tamanho={26}
+                        cor="var(--creme)"
+                      />
+                    </div>
+                    <div class="lt-card">
+                      <span class="num-passo">{String(i + 1).padStart(2, "0")}</span>
+                      <div class="lt-texto">
+                        <h3>{comNome(passo.titulo, animal.nome)}</h3>
+                        {passo.descricao && (
+                          <p class="passo-desc">{comNome(passo.descricao, animal.nome)}</p>
+                        )}
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <p class="cta-adocao">
+                <a
+                  class="btn btn-prim btn-contato"
+                  href={contato.href}
+                  target={contato.externo ? "_blank" : undefined}
+                  rel={contato.externo ? "noopener noreferrer" : undefined}
+                >
+                  <Icone nome="chat" tamanho={22} /> {botaoAdocao}
+                </a>
+              </p>
+            </section>
+          )
+        }
+      </div>
     </div>
-    <p class="acoes">
-      <a class="btn btn-prim" href="/doar">Ajude com PIX</a>{" "}
-      <a class="btn btn-fantasma" href="/doar-livros">Doe livros</a>
-    </p>
-    <p><a href="/animais">Voltar à lista</a></p>
   </div>
 </Publico>
 

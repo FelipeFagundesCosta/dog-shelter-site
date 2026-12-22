@@ -5,11 +5,23 @@ import { lerSettings } from "../../lib/settings";
 import { agoraIso } from "../../lib/db";
 import { stmtAuditoria } from "../../lib/auditoria";
 import { removerAcentoAscii, removerAcentoCidade } from "../../lib/pix";
+import {
+  MAX_PASSOS,
+  PADRAO_ADOCAO,
+  adocaoDoForm,
+  lerAdocaoConfig,
+  type AdocaoConfig,
+} from "../../lib/adocao-config";
 
 const db = Astro.locals.runtime.env.DB;
 const csrf = Astro.locals.csrf!;
 const s = await lerSettings(db);
 let erros: string[] = [];
+const linhaAdocao = await db
+  .prepare("SELECT adocao_config FROM site_settings WHERE id = 1")
+  .first<{ adocao_config: string | null }>();
+let adocao: AdocaoConfig = lerAdocaoConfig(linhaAdocao?.adocao_config);
+let adocaoJson: string | null = null;
 
 function pixCoerente(tipo: string, chave: string): boolean {
   if (tipo === "email") return chave.includes("@");
@@ -43,6 +55,14 @@ if (Astro.request.method === "POST") {
   if (pix_nome && removerAcentoAscii(pix_nome).length > 25) erros.push("Nome PIX longo demais.");
   if (pix_cidade && removerAcentoCidade(pix_cidade).length > 15) erros.push("Cidade PIX longa demais.");
 
+  const resAdocao = adocaoDoForm(form);
+  if (resAdocao.ok) {
+    adocaoJson = resAdocao.json;
+  } else {
+    erros.push(...resAdocao.erros);
+  }
+  if (!resAdocao.ok) adocao = resAdocao.config;
+
   if (erros.length === 0) {
     const agora = agoraIso();
     await db.batch([
@@ -52,7 +72,7 @@ if (Astro.request.method === "POST") {
            whatsapp_e164=?1, instagram_url=?2, email_publico=?3, endereco=?4, horario=?5,
            pix_tipo=?6, pix_chave=?7, pix_nome=?8, pix_cidade=?9,
            doacao_passos=?10, doacao_aceitos=?11, doacao_recusados=?12, doacao_entrega=?13,
-           atualizado_em=?14 WHERE id=1`,
+           atualizado_em=?14, adocao_config=?15 WHERE id=1`,
         )
         .bind(
           form.get("whatsapp_e164")?.toString().replace(/\D/g, "") || null,
@@ -69,6 +89,7 @@ if (Astro.request.method === "POST") {
           form.get("doacao_recusados")?.toString().trim() || null,
           form.get("doacao_entrega")?.toString().trim() || null,
           agora,
+          adocaoJson,
         ),
       stmtAuditoria(
         db,
@@ -88,6 +109,17 @@ if (Astro.request.method === "POST") {
 
 <Admin title="Configurações">
   <h1>Configurações</h1>
+  {
+    erros.length > 0 && (
+      <div class="erros-config" role="alert">
+        <ul>
+          {erros.map((e) => (
+            <li>{e}</li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
   <form method="post" class="config-secoes">
     <input type="hidden" name="csrf" value={csrf} />
     <h2>Contato</h2>
@@ -125,6 +157,86 @@ if (Astro.request.method === "POST") {
     <textarea class="campo" id="doacao_recusados" name="doacao_recusados" rows="3">{s.doacao_recusados ?? ""}</textarea>
     <label for="doacao_entrega">Entrega</label>
     <textarea class="campo" id="doacao_entrega" name="doacao_entrega" rows="3">{s.doacao_entrega ?? ""}</textarea>
+    <h2>Adoção de animais</h2>
+    <p class="adocao-ajuda">
+      Estes textos aparecem na seção “Como adotar” da página de cada animal disponível para adoção.
+    </p>
+    <label class="adocao-mostrar">
+      <input
+        type="checkbox"
+        class="caixa-marcar"
+        id="adocao_ativo"
+        name="adocao_ativo"
+        checked={adocao.ativo}
+      />
+      Mostrar a seção de adoção na página do animal
+    </label>
+    <label for="adocao_titulo">Título da seção</label>
+    <input
+      class="campo"
+      id="adocao_titulo"
+      name="adocao_titulo"
+      maxlength="120"
+      placeholder={PADRAO_ADOCAO.titulo}
+      value={adocao.titulo}
+    />
+    <p class="adocao-ajuda">
+      Use <strong>{'{nome}'}</strong> para inserir o nome do animal, por exemplo “Como adotar o {'{nome}'}?”.
+      Se ficar em branco, vale o padrão.
+    </p>
+    {
+      Array.from({ length: MAX_PASSOS }, (_, i) => {
+        const passo = adocao.passos[i];
+        const n = i + 1;
+        return (
+          <div class={passo ? "adocao-passo-admin" : "adocao-passo-admin vazio"}>
+            <div class="adocao-passo-topo">
+              <span class="adocao-passo-num">{String(n).padStart(2, "0")}</span>
+              <span class="adocao-passo-nome">{n === MAX_PASSOS ? `Passo ${n} (opcional)` : `Passo ${n}`}</span>
+            </div>
+            <label for={`adocao_passo${n}_titulo`}>Título</label>
+            <input
+              class="campo"
+              id={`adocao_passo${n}_titulo`}
+              name={`adocao_passo${n}_titulo`}
+              maxlength="120"
+              placeholder={n === MAX_PASSOS ? "Deixe em branco para não usar este passo" : ""}
+              value={passo?.titulo ?? ""}
+            />
+            <label for={`adocao_passo${n}_descricao`}>Descrição (opcional)</label>
+            <textarea
+              class="campo"
+              id={`adocao_passo${n}_descricao`}
+              name={`adocao_passo${n}_descricao`}
+              rows="2"
+              maxlength="300"
+            >{passo?.descricao ?? ""}</textarea>
+          </div>
+        );
+      })
+    }
+    <label for="adocao_botao">Texto do botão</label>
+    <input
+      class="campo"
+      id="adocao_botao"
+      name="adocao_botao"
+      maxlength="60"
+      placeholder={PADRAO_ADOCAO.botao}
+      value={adocao.botao}
+    />
+    <label for="adocao_mensagem">Mensagem do WhatsApp</label>
+    <textarea
+      class="campo"
+      id="adocao_mensagem"
+      name="adocao_mensagem"
+      rows="2"
+      maxlength="500"
+      placeholder={PADRAO_ADOCAO.mensagem}
+    >{adocao.mensagem}</textarea>
+    <p class="adocao-ajuda">
+      O botão abre o WhatsApp do sebo com esta mensagem já preenchida. <strong>{'{nome}'}</strong> é
+      trocado pelo nome do animal.
+    </p>
     <button type="submit" class="btn btn-prim">Salvar</button>
   </form>
 </Admin>

@@ -8,13 +8,13 @@ const fonte = readFileSync(
 );
 
 describe("UPDATE site_settings em configuracoes.astro", () => {
-  it("usa os placeholders ?1 a ?14 sem ?15", () => {
+  it("usa os placeholders ?1 a ?14 sem ?16", () => {
     const inicio = fonte.indexOf("UPDATE site_settings");
     expect(inicio).toBeGreaterThan(-1);
     const trecho = fonte.slice(inicio, inicio + 600);
     const indices = [...trecho.matchAll(/\?(\d+)/g)].map((m) => Number(m[1]));
     const unicos = [...new Set(indices)].sort((a, b) => a - b);
-    expect(unicos).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
-    expect(indices).not.toContain(15);
+    expect(unicos).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+    expect(indices).not.toContain(16);
   });
 });
