@@ -10,7 +10,7 @@
 
 ## Decisões
 
-- **Layout (opção B)**: foto à esquerda; à direita, cartão de informações (selo, nome, chips, história, "O sebo custeou", botões PIX / Doe livros, "Voltar à lista") fixo (`position: sticky`) no desktop; abaixo do cartão, na mesma coluna, a seção de adoção em linha do tempo vertical. No celular tudo empilhado (foto, cartão, linha do tempo) e o cartão deixa de ser fixo.
+- **Layout (opção B)**: foto à esquerda; à direita, cartão de informações (selo, nome, chips, história, "O sebo custeou", botões PIX / Doe livros, "Voltar à lista"); abaixo do cartão, na mesma coluna, a seção de adoção em linha do tempo vertical. **Atualização (t128u)**: o cartão de informações não é mais fixo (`position: sticky`), porque ao rolar ele descia por cima da linha do tempo; cartão e linha do tempo rolam juntos, e nenhum elemento é fixo. Abaixo de 1200 px as colunas empilham (antes era abaixo de 1024 px), para a linha do tempo não ficar estreita. No celular tudo empilhado (foto, cartão, linha do tempo).
 - **Quem vê a seção de adoção**: só animais com `disponivel_para_adocao = 1` (campo já existente, 0/1) e com a seção ligada nas configurações. Animais só "ajudados" continuam com o layout em duas colunas, sem a seção.
 - **Armazenamento**: reaproveita `site_settings` (linha única id=1). Não existe tabela chave-valor. É preciso a migration **0009**, só schema: uma coluna `adocao_config TEXT` (JSON) anulável. Nenhum dado/conteúdo na migration; os padrões ficam no código.
 - **Padrões (no código, quando nada foi salvo)**:

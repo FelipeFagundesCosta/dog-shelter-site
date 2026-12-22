@@ -23,7 +23,7 @@ test("animal disponível: opção B com cartão e linha do tempo de adoção", a
   const foto = await page.locator(".coluna-foto").boundingBox();
   const info = await page.locator(".cartao-info").boundingBox();
   expect(foto && info && info.x > foto.x + foto.width - 1).toBeTruthy();
-  await expect(page.locator(".cartao-info")).toHaveCSS("position", "sticky");
+  await expect(page.locator(".cartao-info")).toHaveCSS("position", "static");
   const secao = page.locator(".linha-tempo");
   await expect(secao).toBeVisible();
   await expect(secao.locator(".lt-titulo")).toHaveText(
@@ -80,15 +80,15 @@ for (const width of [390, 768]) {
   });
 }
 
-test("página do animal lado a lado e sem rolagem horizontal @ 1024px", async ({
+test("página do animal empilhada e sem rolagem horizontal @ 1024px", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1024, height: 900 });
   await page.goto("/animais/rex-e2e00001");
   const foto = await page.locator(".coluna-foto").boundingBox();
   const info = await page.locator(".cartao-info").boundingBox();
-  expect(foto && info && info.x >= foto.x + foto.width - 1).toBeTruthy();
-  await expect(page.locator(".cartao-info")).toHaveCSS("position", "sticky");
+  expect(foto && info && info.y >= foto.y + foto.height - 1).toBeTruthy();
+  await expect(page.locator(".cartao-info")).toHaveCSS("position", "static");
   const overflow = await page.evaluate(
     () =>
       document.documentElement.scrollWidth -
@@ -96,6 +96,73 @@ test("página do animal lado a lado e sem rolagem horizontal @ 1024px", async ({
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+for (const width of [1280, 1440]) {
+  test(`ao rolar, o cartão de informações não cobre a linha do tempo @ ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 720 });
+    await page.goto("/animais/rex-e2e00001");
+    const altura = await page.evaluate(
+      () => document.documentElement.scrollHeight,
+    );
+    for (let y = 0; y <= altura; y += 120) {
+      await page.evaluate((v) => window.scrollTo(0, v), y);
+      await page.waitForTimeout(50);
+      const card = await page.locator(".cartao-info").boundingBox();
+      const linha = await page.locator(".linha-tempo").boundingBox();
+      if (!card || !linha) throw new Error("cartão ou linha do tempo ausente");
+      const cruza =
+        card.x < linha.x + linha.width &&
+        linha.x < card.x + card.width &&
+        card.y < linha.y + linha.height &&
+        linha.y < card.y + card.height;
+      expect(cruza, `sobreposição com scroll ${y}`).toBe(false);
+    }
+  });
+}
+
+for (const width of [1024, 1100, 1280, 1440]) {
+  test(`cartões da linha do tempo dentro da coluna e da tela @ ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/animais/rex-e2e00001");
+    const m = await page.evaluate(() => {
+      const col = document
+        .querySelector(".coluna-info")!
+        .getBoundingClientRect();
+      const cards = [
+        ...document.querySelectorAll(".lt-card, .lt-num, .btn-contato"),
+      ].map((e) => {
+        const r = e.getBoundingClientRect();
+        return { left: r.left, right: r.right };
+      });
+      const textos = [...document.querySelectorAll(".lt-card h3")].map(
+        (e) => e.scrollWidth - e.clientWidth,
+      );
+      return {
+        colLeft: col.left,
+        colRight: col.right,
+        vw: document.documentElement.clientWidth,
+        overflow:
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+        cards,
+        textos,
+      };
+    });
+    expect(m.cards.length).toBeGreaterThanOrEqual(7);
+    for (const c of m.cards) {
+      expect(c.left).toBeGreaterThanOrEqual(m.colLeft - 1);
+      expect(c.right).toBeLessThanOrEqual(m.colRight + 1);
+      expect(c.right).toBeLessThanOrEqual(m.vw);
+      expect(c.left).toBeGreaterThanOrEqual(0);
+    }
+    for (const t of m.textos) expect(t).toBeLessThanOrEqual(1);
+    expect(m.overflow).toBeLessThanOrEqual(0);
+  });
+}
 
 test.describe.serial("configuração da seção de adoção", () => {
   test("admin mostra a seção Adoção de animais e salva alterações", async ({

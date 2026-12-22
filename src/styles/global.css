@@ -3795,7 +3795,7 @@ fieldset.grupo-generos {
   color: var(--boina);
 }
 
-/* 022: página do animal, opção B (foto à esquerda, cartão fixo + linha do tempo à direita) */
+/* 022: página do animal, opção B (foto à esquerda, cartão de informações + linha do tempo à direita) */
 .pagina-animal .kicker {
   margin-bottom: 16px;
 }
@@ -3822,8 +3822,6 @@ fieldset.grupo-generos {
   border: 2px solid var(--marinho);
   border-radius: 24px;
   padding: 32px 36px 28px;
-  position: sticky;
-  top: 72px;
 }
 .pagina-animal h1 {
   margin: 0 0 16px;
@@ -3912,7 +3910,13 @@ fieldset.grupo-generos {
   border: 3px solid var(--creme);
   box-sizing: border-box;
 }
+.pagina-animal .linha-tempo li > * {
+  min-width: 0;
+}
 .pagina-animal .lt-card {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   background: var(--creme-claro);
   border: 2px solid var(--marinho);
   border-radius: 20px;
@@ -3935,6 +3939,7 @@ fieldset.grupo-generos {
   text-transform: none;
   margin: 0;
   line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 .pagina-animal .passo-desc {
   font-family: var(--fonte-texto);
@@ -3953,7 +3958,8 @@ fieldset.grupo-generos {
   margin-top: 0;
 }
 
-@media (max-width: 1023px) {
+/* Entre 1024 e 1199 px a coluna da direita fica estreita demais para a linha do tempo: empilha antes. */
+@media (max-width: 1199px) {
   .pagina-animal .topo-animal {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
@@ -3961,9 +3967,21 @@ fieldset.grupo-generos {
   .pagina-animal .coluna-foto {
     max-width: 520px;
   }
+  .pagina-animal .coluna-info {
+    max-width: 760px;
+  }
   .pagina-animal .cartao-info {
-    position: static;
     padding: 24px 20px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .pagina-animal .topo-animal {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .pagina-animal .coluna-foto {
+    max-width: 520px;
   }
   .pagina-animal .cta-adocao {
     margin-left: 0;
