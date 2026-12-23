@@ -2,12 +2,23 @@
 import Admin from "../../../layouts/Admin.astro";
 import { STATUS_LABEL } from "../../../lib/text";
 import { centavosParaReais } from "../../../lib/text";
+import {
+  BUSCA_ADMIN_MAX,
+  clausulaBuscaLivros,
+  lerBusca,
+  textoContagem,
+} from "../../../lib/busca-admin";
 
 const db = Astro.locals.runtime.env.DB;
+const q = lerBusca(Astro.url.searchParams);
+const busca = clausulaBuscaLivros(q);
 const livros = await db
   .prepare(
-    "SELECT id, codigo, titulo, status, publicado, preco_centavos FROM livros ORDER BY numero DESC",
+    `SELECT id, codigo, titulo, status, publicado, preco_centavos FROM livros ${
+      busca.where ? `WHERE ${busca.where}` : ""
+    } ORDER BY numero DESC`,
   )
+  .bind(...busca.binds)
   .all<{
     id: string;
     codigo: string;
@@ -16,37 +27,70 @@ const livros = await db
     publicado: number;
     preco_centavos: number;
   }>();
+const lista = livros.results ?? [];
 ---
 
 <Admin title="Livros">
   <h1>Livros</h1>
   <p><a class="btn btn-prim" href="/admin/livros/novo">Novo livro</a></p>
-  <div class="tabela-rolar">
-    <table class="tabela">
-    <thead>
-      <tr>
-        <th>Código</th>
-        <th>Título</th>
-        <th>Preço</th>
-        <th>Status</th>
-        <th>Visível</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      {(livros.results ?? []).map((l) => (
-        <tr>
-          <td>{l.codigo}</td>
-          <td>{l.titulo}</td>
-          <td>{centavosParaReais(l.preco_centavos)}</td>
-          <td>{STATUS_LABEL[l.status] ?? l.status}</td>
-          <td>{l.publicado ? "Sim" : "Rascunho"}</td>
-          <td>
-            <a href={`/admin/livros/${l.id}`}>Editar</a>
-          </td>
-        </tr>
-      ))}
-    </tbody>
-    </table>
-  </div>
+  <form class="busca-admin" method="get" action="/admin/livros" role="search">
+    <label class="busca-admin-rotulo" for="busca-livros">Buscar livros</label>
+    <div class="busca-admin-linha">
+      <input
+        class="campo"
+        id="busca-livros"
+        name="q"
+        type="search"
+        maxlength={BUSCA_ADMIN_MAX}
+        value={q}
+        placeholder="Título, autor, gênero ou código"
+      />
+      <button class="btn btn-marinho" type="submit">Buscar</button>
+      {q && <a class="busca-admin-limpar" href="/admin/livros">Limpar busca</a>}
+    </div>
+  </form>
+  {
+    q && (
+      <p class="busca-admin-contagem" role="status">
+        {textoContagem(lista.length, "livro", "livros")} para “{q}”
+      </p>
+    )
+  }
+  {
+    q && lista.length === 0 ? (
+      <p class="busca-admin-vazio">
+        Nenhum livro encontrado para “{q}”. Tente outro título, autor, gênero ou
+        código.
+      </p>
+    ) : (
+      <div class="tabela-rolar">
+        <table class="tabela">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Título</th>
+            <th>Preço</th>
+            <th>Status</th>
+            <th>Visível</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {lista.map((l) => (
+            <tr>
+              <td>{l.codigo}</td>
+              <td>{l.titulo}</td>
+              <td>{centavosParaReais(l.preco_centavos)}</td>
+              <td>{STATUS_LABEL[l.status] ?? l.status}</td>
+              <td>{l.publicado ? "Sim" : "Rascunho"}</td>
+              <td>
+                <a href={`/admin/livros/${l.id}`}>Editar</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+        </table>
+      </div>
+    )
+  }
 </Admin>

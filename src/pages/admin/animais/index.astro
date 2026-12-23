@@ -1,5 +1,11 @@
 ---
 import Admin from "../../../layouts/Admin.astro";
+import {
+  BUSCA_ADMIN_MAX,
+  filtrarPorNome,
+  lerBusca,
+  textoContagem,
+} from "../../../lib/busca-admin";
 
 const animais = await Astro.locals.runtime.env.DB.prepare(
   "SELECT id, nome, publicado, disponivel_para_adocao, ordem FROM animais ORDER BY ordem, nome",
@@ -10,27 +16,60 @@ const animais = await Astro.locals.runtime.env.DB.prepare(
   disponivel_para_adocao: number;
   ordem: number;
 }>();
+const q = lerBusca(Astro.url.searchParams);
+const lista = filtrarPorNome(animais.results ?? [], q);
 ---
 
 <Admin title="Animais">
   <h1>Animais</h1>
   <p><a class="btn btn-prim" href="/admin/animais/novo">Novo animal</a></p>
-  <div class="tabela-rolar">
-    <table class="tabela">
-    <thead>
-      <tr><th>Nome</th><th>Ordem</th><th>Publicado</th><th>Adoção</th><th></th></tr>
-    </thead>
-    <tbody>
-      {(animais.results ?? []).map((c) => (
-        <tr>
-          <td>{c.nome}</td>
-          <td>{c.ordem}</td>
-          <td>{c.publicado ? "Sim" : "Não"}</td>
-          <td>{c.disponivel_para_adocao ? "Sim" : "Não"}</td>
-          <td><a href={`/admin/animais/${c.id}`}>Editar animal</a></td>
-        </tr>
-      ))}
-    </tbody>
-    </table>
-  </div>
+  <form class="busca-admin" method="get" action="/admin/animais" role="search">
+    <label class="busca-admin-rotulo" for="busca-animais">Buscar animais</label>
+    <div class="busca-admin-linha">
+      <input
+        class="campo"
+        id="busca-animais"
+        name="q"
+        type="search"
+        maxlength={BUSCA_ADMIN_MAX}
+        value={q}
+        placeholder="Nome do animal"
+      />
+      <button class="btn btn-marinho" type="submit">Buscar</button>
+      {q && <a class="busca-admin-limpar" href="/admin/animais">Limpar busca</a>}
+    </div>
+  </form>
+  {
+    q && (
+      <p class="busca-admin-contagem" role="status">
+        {textoContagem(lista.length, "animal", "animais")} para “{q}”
+      </p>
+    )
+  }
+  {
+    q && lista.length === 0 ? (
+      <p class="busca-admin-vazio">
+        Nenhum animal encontrado para “{q}”. Tente outro nome.
+      </p>
+    ) : (
+      <div class="tabela-rolar">
+        <table class="tabela">
+        <thead>
+          <tr><th>Nome</th><th>Ordem</th><th>Publicado</th><th>Adoção</th><th></th></tr>
+        </thead>
+        <tbody>
+          {lista.map((c) => (
+            <tr>
+              <td>{c.nome}</td>
+              <td>{c.ordem}</td>
+              <td>{c.publicado ? "Sim" : "Não"}</td>
+              <td>{c.disponivel_para_adocao ? "Sim" : "Não"}</td>
+              <td><a href={`/admin/animais/${c.id}`}>Editar animal</a></td>
+            </tr>
+          ))}
+        </tbody>
+        </table>
+      </div>
+    )
+  }
 </Admin>
